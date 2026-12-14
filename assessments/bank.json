@@ -912,7 +912,7 @@
     {
       "id": "q-cap-zone-case",
       "type": "single",
-      "prompt": "A fictional national utility runs a bilingual billing assistant on a self-hosted model. A load test gives 3.0 good requests a second per replica at the operating point. The busiest hour of the year, on the day bills are issued, brings 13.5 requests a second. Today the service runs 6 replicas in two zones: 4 in one zone and 2 in the other. One replica-hour costs SAR 40, and a month is 720 hours. The service owner wants bill questions to keep their first-token objective if any one zone is lost, asks for the cheapest design, and accepts that general questions are shed during a loss. The cluster offers three zones. A replay shows that, with general questions shed first, bill questions keep the objective only while the survivors' offered load stays at or below 95% of their goodput. Which design should the reliability engineer recommend?",
+      "prompt": "A fictional national utility runs a bilingual billing assistant on a self-hosted model. A load test gives 3.0 good requests a second per replica at the operating point. The busiest hour of the year, on the day bills are issued, brings 13.5 requests a second. Today the service runs 6 replicas in two zones: 4 in one zone and 2 in the other. One replica-hour costs SAR 40, and a month is 720 hours. The service owner wants bill questions to keep their first-token objective if any one zone is lost, asks for the cheapest design, and accepts that general questions are shed during a loss. The cluster offers three zones. A replay shows that, with general questions shed first, bill questions keep the objective only while the total offered load (all 13.5 requests a second at the peak) stays at or below 95% of the surviving replicas' goodput; without shedding, the limit is 80%. Which design should the reliability engineer recommend?",
       "options": [
         "Keep 4 and 2 replicas in two zones, and shed general questions during a loss",
         "Use three zones of 2 replicas, 6 in all, at no extra monthly cost",
@@ -1005,17 +1005,17 @@
     {
       "id": "q-deg-zone-chaos",
       "type": "single",
-      "prompt": "A team runs its service behind a priority gateway and has placed 9 replicas in three zones. It tests the hypothesis that 95% of P1 requests get a first token within 1.5 s after any one zone is lost at the busiest hour.\nRun A, zone a lost, gateway off: P1 93.1% in time; P2 93.4% in time.\nRun B, zone a lost, gateway on: P1 97.8% in time; P2 8.5% shed.\nRun C, zone b lost, gateway on: P1 97.5% in time; P2 9.1% shed.\nWhat should the team record?",
+      "prompt": "A team runs its service behind a priority gateway and has placed 9 replicas in three zones, 3 in each. It tests the hypothesis that 95% of P1 requests get a first token within 1.5 s after any one zone is lost at the busiest hour.\nRun A, zone a lost, gateway off: P1 93.1% in time; P2 93.4% in time.\nRun B, zone a lost, gateway on: P1 97.8% in time; P2 8.5% shed.\nRun C, zone b lost, gateway on: P1 97.5% in time; P2 9.1% shed.\nRun D, zone c lost, gateway on: P1 97.6% in time; P2 8.8% shed.\nWhat should the team record?",
       "options": [
         "The hypothesis holds with the gateway, and shedding 8.5% to 9.1% of P2 is the cost of a lost zone",
         "The hypothesis fails, because run A shows P1 at 93.1% after a zone is lost",
-        "The hypothesis holds and users notice nothing, because P1 stays above 97% in both runs B and C with the gateway",
+        "The hypothesis holds and users notice nothing, because P1 stays above 97% in every run with the gateway",
         "The experiment is not valid, because losing different zones gave different numbers"
       ],
       "correct": [
         0
       ],
-      "explanation": "The service as built includes the gateway, so runs B and C test the hypothesis: P1 at 97.8% and 97.5% is above 95%. The price is written down: 8.5% to 9.1% of P2 requests shed while a zone is lost.",
+      "explanation": "The service as built includes the gateway, so runs B, C and D test the hypothesis, one for each zone: P1 at 97.8%, 97.5% and 97.6% is above 95%. The price is written down: 8.5% to 9.1% of P2 requests shed while a zone is lost.",
       "misconceptions": [
         "",
         "Reads a run without the gateway as the design, although the service runs behind it",
@@ -1131,7 +1131,7 @@
     {
       "id": "q-slo-freeze-thaw",
       "type": "single",
-      "prompt": "An Arabic quality objective uses a rolling 30-day window, and the remaining budget on each day is computed over the 30 days before it. The budget allows about 4,500 bad answers in any 30 days. Ordinary days have about 90 bad answers each. An incident adds 1,800 bad answers on day 40 and another 1,800 on day 41. Releases freeze below 25% of the budget remaining. With no new incident, on which day does the freeze end?",
+      "prompt": "An Arabic quality objective uses a rolling 30-day window, and the remaining budget on each day is computed over the 30 days before it, not counting that day. The budget allows about 4,500 bad answers in any 30 days. Ordinary days have about 90 bad answers each. An incident adds 1,800 bad answers on day 40 and another 1,800 on day 41. Releases freeze below 25% of the budget remaining. With no new incident, on which day does the freeze end?",
       "options": [
         "Day 42, because the incident is over and ordinary days have resumed",
         "Day 56, because half of the 30-day window is then free of the incident",

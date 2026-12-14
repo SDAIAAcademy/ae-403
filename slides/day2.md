@@ -133,7 +133,7 @@ Lab 2.1 · 25 min
 
 Load-test the simulated self-hosted engine at rising concurrency, find where goodput falls, set the operating point and size the replicas for the busiest hour with a margin.
 
-[D2_1_goodput_operating_point.ipynb](https://sdaiaacademy.github.io/ae-403/labs/D2_1_goodput_operating_point.ipynb)
+[D2_1_goodput_operating_point.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_1_goodput_operating_point.ipynb)
 
 - [ ] Run one load step and read its latencies (4 min)
 - [ ] Sweep concurrency and compute goodput (7 min)
@@ -217,7 +217,7 @@ Lab 2.2 · 25 min
 
 Add a concurrency cap and three priority classes in front of the engine, then replay the overload trace and check that priority traffic still meets its objective.
 
-[D2_2_admission_shedding.ipynb](https://sdaiaacademy.github.io/ae-403/labs/D2_2_admission_shedding.ipynb)
+[D2_2_admission_shedding.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_2_admission_shedding.ipynb)
 
 - [ ] Replay the overload trace with no admission control (4 min)
 - [ ] Add the concurrency cap and a bounded queue (7 min)
@@ -304,7 +304,7 @@ Lab 2.3 · 25 min
 
 Configure a smaller fallback model and a cached-answer mode, route by health signals, measure quality in each mode by language and keep personal tracking answers out of the cache.
 
-[D2_3_degraded_modes.ipynb](https://sdaiaacademy.github.io/ae-403/labs/D2_3_degraded_modes.ipynb)
+[D2_3_degraded_modes.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_3_degraded_modes.ipynb)
 
 - [ ] Grade the full mode on the question set (4 min)
 - [ ] Grade the fallback model by language (6 min)
@@ -398,7 +398,7 @@ Lab 2.4 · 25 min
 
 Inject a retrieval outage, a provider timeout and a retry storm into the simulated service and check that the minimum service holds in each.
 
-[D2_4_chaos.ipynb](https://sdaiaacademy.github.io/ae-403/labs/D2_4_chaos.ipynb)
+[D2_4_chaos.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_4_chaos.ipynb)
 
 - [ ] Write the hypothesis and the minimum service (4 min)
 - [ ] Retrieval outage: does the cached mode hold? (6 min)

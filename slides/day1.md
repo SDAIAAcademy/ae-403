@@ -141,7 +141,7 @@ Lab 1.1 · 25 min
 
 Read a week of Athar telemetry and list the incidents an uptime check would miss, with their duration and the indicator that shows each one.
 
-[D1_1_uptime_blind_spots.ipynb](https://sdaiaacademy.github.io/ae-403/labs/D1_1_uptime_blind_spots.ipynb)
+[D1_1_uptime_blind_spots.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_1_uptime_blind_spots.ipynb)
 
 - [ ] Load the week and plot requests, probe and errors (4 min)
 - [ ] Find the minutes where the probe was green and users were not (7 min)
@@ -242,7 +242,7 @@ Lab 1.2 · 25 min
 
 Define first-token time, per-token time, availability and a sampled quality grade on a day of request logs, with the exclusions written down and quality sliced by language with an interval.
 
-[D1_2_indicators.ipynb](https://sdaiaacademy.github.io/ae-403/labs/D1_2_indicators.ipynb)
+[D1_2_indicators.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_2_indicators.ipynb)
 
 - [ ] Read the request log and its fields (3 min)
 - [ ] Write the valid-event filter and its exclusions (6 min)
@@ -343,7 +343,7 @@ Lab 1.3 · 25 min
 
 Set objectives for Athar, compute the budget burned over a supplied month and write the release policy that decides five pending release requests.
 
-[D1_3_error_budgets.ipynb](https://sdaiaacademy.github.io/ae-403/labs/D1_3_error_budgets.ipynb)
+[D1_3_error_budgets.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_3_error_budgets.ipynb)
 
 - [ ] Write the four objectives with their windows (5 min)
 - [ ] Compute the budget and what the month burned (7 min)
@@ -460,7 +460,7 @@ Lab 1.4 · 25 min
 
 Define completion, cost and escalation indicators for the redelivery booking flow from 2,000 recorded sessions, and show what per-call success hides.
 
-[D1_4_task_objectives.ipynb](https://sdaiaacademy.github.io/ae-403/labs/D1_4_task_objectives.ipynb)
+[D1_4_task_objectives.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_4_task_objectives.ipynb)
 
 - [ ] Read the sessions and their steps (3 min)
 - [ ] Per-call success against per-task completion (7 min)

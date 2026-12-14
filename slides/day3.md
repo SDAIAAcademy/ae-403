@@ -141,7 +141,7 @@ Lab 3.1 · 25 min
 
 Build a burn-rate alert on the sampled quality indicator and locate the regression in a replayed day, first on all traffic and then by language.
 
-[D3_1_quality_burn_rate.ipynb](https://sdaiaacademy.github.io/ae-403/labs/D3_1_quality_burn_rate.ipynb)
+[D3_1_quality_burn_rate.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_1_quality_burn_rate.ipynb)
 
 - [ ] Quality burn rate per five minutes (5 min)
 - [ ] Two windows and two burn rates (7 min)
@@ -223,7 +223,7 @@ Lab 3.2 · 25 min
 
 Run a game day on a model-update regression as incident lead, operator and scribe, without AI assistance, keeping a decision log and deciding on breach notification.
 
-[D3_2_game_day.ipynb](https://sdaiaacademy.github.io/ae-403/labs/D3_2_game_day.ipynb)
+[D3_2_game_day.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_2_game_day.ipynb)
 
 - [ ] Read the roles and the first page (3 min)
 - [ ] Detect and declare: first decisions (6 min)
@@ -303,7 +303,7 @@ Lab 3.3 · 25 min
 
 Release two candidate model versions as canaries with automated rollback on a latency and quality gate: one promotes, one rolls back on Arabic quality.
 
-[D3_3_canary_rollback.ipynb](https://sdaiaacademy.github.io/ae-403/labs/D3_3_canary_rollback.ipynb)
+[D3_3_canary_rollback.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_3_canary_rollback.ipynb)
 
 - [ ] Read the steps and the gate (3 min)
 - [ ] Write the analysis for one step (7 min)
@@ -396,7 +396,7 @@ Lab 3.4 · 25 min
 
 Write a blameless review of a supplied incident and turn its failing cases into a regression test that fails on the bad version and passes on the fixed one.
 
-[D3_4_blameless_review.ipynb](https://sdaiaacademy.github.io/ae-403/labs/D3_4_blameless_review.ipynb)
+[D3_4_blameless_review.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_4_blameless_review.ipynb)
 
 - [ ] Read the incident record (4 min)
 - [ ] Timeline and contributing factors (7 min)

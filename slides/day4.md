@@ -122,7 +122,7 @@ Lab 4.1 · 25 min
 
 Trace the provenance of three model artefacts and find the tampered file by its hash.
 
-[D4_1_provenance.ipynb](https://sdaiaacademy.github.io/ae-403/labs/D4_1_provenance.ipynb)
+[D4_1_provenance.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_1_provenance.ipynb)
 
 - [ ] Read the three provenance records (5 min)
 - [ ] Hash every file of each artefact (6 min)
@@ -206,7 +206,7 @@ Lab 4.2 · 25 min
 
 Sign a manifest of model files with a key, verify it, and show that a changed file fails verification.
 
-[D4_2_signing.ipynb](https://sdaiaacademy.github.io/ae-403/labs/D4_2_signing.ipynb)
+[D4_2_signing.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_2_signing.ipynb)
 
 - [ ] Generate a key pair (3 min)
 - [ ] Sign the model folder (6 min)
@@ -300,7 +300,7 @@ Lab 4.3 · 25 min
 
 Write a bill of materials for the valid artefact and a policy that rejects unsigned, tampered or unlicensed models, then run the gate on all three with logs.
 
-[D4_3_bom_admission.ipynb](https://sdaiaacademy.github.io/ae-403/labs/D4_3_bom_admission.ipynb)
+[D4_3_bom_admission.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_3_bom_admission.ipynb)
 
 - [ ] Write the ML-BOM and validate it (8 min)
 - [ ] Write the admission rules (7 min)
@@ -392,7 +392,7 @@ Lab 4.4 · 25 min
 
 Apply the readiness checklist to Taqdir, the cross-border team's delivery-estimate assistant, and rank the findings by risk.
 
-[D4_4_readiness_review.ipynb](https://sdaiaacademy.github.io/ae-403/labs/D4_4_readiness_review.ipynb)
+[D4_4_readiness_review.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_4_readiness_review.ipynb)
 
 - [ ] Read the checklist and the evidence pack (5 min)
 - [ ] Score each item from the evidence (7 min)

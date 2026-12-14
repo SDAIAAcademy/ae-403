@@ -33,15 +33,13 @@ import pandas as pd
 # | P2 | general help questions | 1,500 ms for 95% |
 # | P3 | staff summaries of long complaint threads (batch, can wait) | 30 s |
 #
-# The operating point from Lab 2.1 is 16 requests in flight per replica (loaded below).
+# The operating point is 16 requests in flight per replica: the capacity standard measured it
+# with a load test and Lab 2.1 sized the zones from it (loaded below).
 
 # %%
 trace = U.load("overload_trace")
 OBJ = {"P1": 1500, "P2": 1500, "P3": 30000}
-try:
-    op = U.reference("lab_2_1_operating_point")
-except FileNotFoundError:
-    op = {"concurrency": 16}
+op = {"concurrency": U.load("capacity_standard")["operating_point_in_flight"]}
 engine = U.Engine()
 if U.QUICK:
     trace = trace[trace.second < 900]
@@ -51,7 +49,7 @@ print(U.class_report(base, OBJ).to_string(index=False))
 # %% [markdown]
 # **Look at** the first-token p95: minutes, for every class. With no admission, the engine admits
 # everything into its own queue, the cache overflows, requests are preempted and recomputed, and
-# all three classes miss together. This is the retry storm's breeding ground (Lab 2.4).
+# all three classes miss together. Users who give up and ask again add still more load.
 #
 # ## 2 · Add the concurrency cap and a bounded queue
 #
@@ -146,4 +144,4 @@ U.ok(bool(final.set_index("cls").loc["P1", "meets"]), "priority traffic meets it
 # 3. Why shed a request at the gateway instead of letting it time out in the engine?
 #    <details><summary>Answer</summary>A shed request costs almost nothing and returns at once with a clear message; a timed-out one used capacity and still failed.</details>
 #
-# **Carry forward** · The gateway settings are in `data/reference/lab_2_2_verdict.json`; Lab 2.4 reuses the idea against a retry storm.
+# **Carry forward** · The gateway settings are in `data/reference/lab_2_2_verdict.json`; Lab 2.4 uses them while a zone is lost.

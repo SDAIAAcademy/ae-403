@@ -383,6 +383,87 @@ def traffic():
     write_csv(DATA / "overload_trace.csv", trace)
 
 
+# ---------------------------------------------------------------- capacity and failure domains (Labs 2.1, 2.2, 2.4)
+
+def capacity_and_domains():
+    # The model platform team's measurement of one replica (the AE-205 method: a load test of one
+    # replica at rising concurrency, on Rasael's language mix). The labs start from it.
+    write_json(DATA / "capacity_standard.json", {
+        "measured_by": "model platform team, load test of one replica on the real language mix",
+        "operating_point_in_flight": 16, "goodput_rps_per_replica": 2.13, "ttft_p95_ms_at_operating_point": 211,
+        "peak_goodput_rps_per_replica": 2.16, "headroom_all_up": 0.25,
+        "replicas_today": {"zone-a": 3, "zone-b": 2}, "replica_hour_sar": 45,
+    })
+    # Where each part of Athar runs. A part in one zone is a failure domain shared by every feature that needs it.
+    deps = [
+        ("gateway", "zone-a zone-b zone-c", "tracking help", "the request path; no degraded mode", "platform team"),
+        ("engine replicas", "zone-a zone-b", "help", "the fallback model or the cache (Session 3)", "model platform team"),
+        ("retrieval index", "zone-a", "help", "cached answers for part of the help questions, plain declines for the rest", "search team"),
+        ("answer cache", "zone-a zone-b zone-c", "help", "none needed: a miss goes to the model", "platform team"),
+        ("tracking API", "zone-a zone-b zone-c", "tracking", "none: tracking answers need it", "tracking API team"),
+        ("tracking database primary", "zone-b", "tracking", "none: writes and fresh reads stop until a failover", "tracking API team"),
+        ("model weight store", "zone-a zone-b zone-c", "start-up", "running replicas keep serving; new ones cannot start", "model platform team"),
+        ("quality grading queue", "zone-c", "monitoring", "users unaffected; the quality indicator goes blind", "answer-quality team"),
+    ]
+    write_csv(DATA / "dependencies.csv", [
+        {"part": p, "zones": z, "needed_for": n, "if_lost": i, "owner": o} for p, z, n, i, o in deps])
+
+
+# ---------------------------------------------------------------- a quarter of budgets and releases (Lab 3.3)
+
+def quarter():
+    r = rng("quarter")
+    targets = {"availability": 0.995, "ttft": 0.95, "quality_ar": 0.95, "quality_en": 0.95}
+    rows = []
+    for day in range(1, 121):
+        weekday = 1.0 + (0.08 if day % 7 in (5, 6) else 0.0)
+        valid = int(round(140000 * weekday * r.uniform(0.96, 1.04)))
+        # availability: a tracking database failover on day 61 (dependency, 150 minutes)
+        bad_av = binom(r, valid, 0.0008)
+        inc_av = 13500 + r.randint(-300, 300) if day == 61 else 0
+        ok = valid - bad_av - inc_av
+        # first token: two slow evenings on days 98 and 99 (load)
+        slow = day in (98, 99)
+        bad_tt = binom(r, ok, 0.015)
+        inc_tt = binom(r, ok, 0.13) if slow else 0
+        # quality: an Arabic index refresh (release R-05) breaks Arabic answers on days 74, 75 and half of 76
+        graded_ar = binom(r, int(valid * 0.6), 0.06)
+        graded_en = binom(r, int(valid * 0.4), 0.06)
+        bad_ar = binom(r, graded_ar, 0.028)
+        drop = {74: 1.0, 75: 1.0, 76: 0.5}.get(day, 0.0)
+        inc_ar = int(round(binom(r, graded_ar, 0.172) * drop)) if drop else 0
+        bad_en = binom(r, graded_en, 0.022)
+        for obj, v, b, ib, inc in (
+                ("availability", valid, bad_av, inc_av, "INC-0802" if inc_av else ""),
+                ("ttft", ok, bad_tt, inc_tt, "INC-0838" if inc_tt else ""),
+                ("quality_ar", graded_ar, bad_ar, inc_ar, "INC-0815" if inc_ar else ""),
+                ("quality_en", graded_en, bad_en, 0, "")):
+            rows.append({"day": day, "objective": obj, "target": targets[obj], "valid": v,
+                         "bad": b + ib, "incident_bad": ib, "incident": inc})
+    write_csv(DATA / "quarter_budget.csv", rows)
+    write_csv(DATA / "quarter_incidents.csv", [
+        {"id": "INC-0802", "first_day": 61, "last_day": 61, "objective": "availability", "cause_class": "dependency",
+         "cause": "tracking database failover in zone-b, 150 minutes", "owner": "tracking API team", "owner_froze_releases": "yes"},
+        {"id": "INC-0815", "first_day": 74, "last_day": 76, "objective": "quality_ar", "cause_class": "release",
+         "cause": "R-05 Arabic help index refresh dropped digit normalisation", "owner": "search team", "owner_froze_releases": "no"},
+        {"id": "INC-0838", "first_day": 98, "last_day": 99, "objective": "ttft", "cause_class": "load",
+         "cause": "two campaign evenings above the busiest hour of the capacity standard", "owner": "model platform team", "owner_froze_releases": "no"},
+    ])
+    write_csv(DATA / "quarter_requests.csv", [
+        {"id": "R-01", "day": 35, "change": "Shorter English system prompt", "change_class": "prompt", "touches": "quality_en", "fixes": ""},
+        {"id": "R-02", "day": 48, "change": "Raise the engine's batch size to 24", "change_class": "engine", "touches": "ttft availability", "fixes": ""},
+        {"id": "R-03", "day": 63, "change": "New gateway rate limits for staff summaries", "change_class": "config", "touches": "availability", "fixes": ""},
+        {"id": "R-04", "day": 66, "change": "Gateway security patch", "change_class": "security", "touches": "availability", "fixes": ""},
+        {"id": "R-05", "day": 72, "change": "Arabic help index refresh", "change_class": "index", "touches": "quality_ar", "fixes": ""},
+        {"id": "R-06", "day": 78, "change": "Model v2.6 for all languages", "change_class": "model", "touches": "quality_ar quality_en ttft", "fixes": ""},
+        {"id": "R-07", "day": 80, "change": "Restore digit normalisation in the Arabic index", "change_class": "reliability", "touches": "quality_ar", "fixes": "INC-0815"},
+        {"id": "R-08", "day": 86, "change": "New English greeting text", "change_class": "prompt", "touches": "quality_en", "fixes": ""},
+        {"id": "R-09", "day": 95, "change": "Model v2.6 for all languages, second request", "change_class": "model", "touches": "quality_ar quality_en ttft", "fixes": ""},
+        {"id": "R-10", "day": 101, "change": "Engine scheduler upgrade", "change_class": "engine", "touches": "ttft", "fixes": ""},
+        {"id": "R-11", "day": 108, "change": "Model v2.6 for all languages, third request", "change_class": "model", "touches": "quality_ar quality_en ttft", "fixes": ""},
+    ])
+
+
 # ---------------------------------------------------------------- the replayed day (Lab 3.1)
 
 def replay_day():
@@ -550,6 +631,8 @@ def main():
     telemetry_month()
     sessions()
     traffic()
+    capacity_and_domains()
+    quarter()
     replay_day()
     incident()
     models()

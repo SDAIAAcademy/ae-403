@@ -1,0 +1,13 @@
+{
+ "goodput_rps_per_replica": 2.13,
+ "headroom_all_up": 0.25,
+ "measured_by": "model platform team, load test of one replica on the real language mix",
+ "operating_point_in_flight": 16,
+ "peak_goodput_rps_per_replica": 2.16,
+ "replica_hour_sar": 45,
+ "replicas_today": {
+  "zone-a": 3,
+  "zone-b": 2
+ },
+ "ttft_p95_ms_at_operating_point": 211
+}

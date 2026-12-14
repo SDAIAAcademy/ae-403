@@ -1,0 +1,89 @@
+{
+ "__frame__": true,
+ "columns": [
+  "id",
+  "day",
+  "change_class",
+  "decision",
+  "reason"
+ ],
+ "rows": [
+  [
+   "R-01",
+   35,
+   "prompt",
+   "go",
+   "lowest remaining budget is quality_en at 55%"
+  ],
+  [
+   "R-02",
+   48,
+   "engine",
+   "go",
+   "lowest remaining budget is ttft at 70%"
+  ],
+  [
+   "R-03",
+   63,
+   "config",
+   "go",
+   "lowest remaining budget is availability at 84%"
+  ],
+  [
+   "R-04",
+   66,
+   "security",
+   "go",
+   "security fixes go during a freeze"
+  ],
+  [
+   "R-05",
+   72,
+   "index",
+   "canary",
+   "quality_ar has 44% left: release behind the canary gate"
+  ],
+  [
+   "R-06",
+   78,
+   "model",
+   "freeze",
+   "quality_ar has 15% left: only fixes until it is back above 25%"
+  ],
+  [
+   "R-07",
+   80,
+   "reliability",
+   "go",
+   "reliability fixes go during a freeze"
+  ],
+  [
+   "R-08",
+   86,
+   "prompt",
+   "go",
+   "lowest remaining budget is quality_en at 56%"
+  ],
+  [
+   "R-09",
+   95,
+   "model",
+   "freeze",
+   "quality_ar has 15% left: only fixes until it is back above 25%"
+  ],
+  [
+   "R-10",
+   101,
+   "engine",
+   "go",
+   "lowest remaining budget is ttft at 53%"
+  ],
+  [
+   "R-11",
+   108,
+   "model",
+   "canary",
+   "quality_ar has 45% left: release behind the canary gate"
+  ]
+ ]
+}

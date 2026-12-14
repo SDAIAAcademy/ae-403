@@ -8,7 +8,7 @@
    "id": "C1",
    "condition": "Load test up to the busiest hour with headroom",
    "within_days": 14,
-   "proof": "a goodput curve to the busiest hour and the replica plan"
+   "proof": "a placement that survives the loss of a zone at the busiest hour, with its replay"
   },
   {
    "id": "S1",

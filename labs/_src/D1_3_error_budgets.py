@@ -110,46 +110,44 @@ d = month[(month.day.between(15, 21))].groupby("day")[["ok", "ttft_good"]].sum()
 print("week 3, share within 1,500 ms by day:\n", (d.ttft_good / d.ok).round(3).to_dict())
 
 # %% [markdown]
-# ## 4 · Write the release policy and decide five requests
+# ## 4 · Measure the normal burn of each budget
 #
-# ✏️ **Exercise** · Write `decide(request, remaining)` where `remaining` maps each objective to
-# its remaining budget share. Policy: a security or reliability fix always goes; otherwise look
-# at the objectives the change touches and take the lowest remaining budget among them:
-# 50% or more `go`, 25% to 50% `go with canary`, below 25% `freeze`. Return the decision and the
-# reason in one sentence.
+# A **normal burn rate** says how fast an ordinary day spends the budget: the bad share of a
+# typical day divided by the budget share (1 minus the target). At 1.0 a month of ordinary days
+# spends exactly the whole budget; at 0.5 it spends half and leaves half for incidents and changes.
+#
+# ✏️ **Exercise** · For each objective, compute the bad share of every day, take the median day,
+# and return the normal bad share, the normal burn rate and the room left (1 minus the burn rate).
 
 # %%
-def decide(request: dict, remaining: dict) -> tuple[str, str]:
+def normal_burn(month: pd.DataFrame, o: dict) -> dict:
     # BEGIN SOLUTION
-    if request["kind"] in ("security", "reliability"):
-        return "go", f"{request['kind']} fixes are exempt from the freeze"
-    touched = request["touches"].split()
-    name = min(touched, key=lambda t: remaining[t])
-    low = remaining[name]
-    if low >= 0.50:
-        return "go", f"lowest remaining budget is {name} at {low:.0%}"
-    if low >= 0.25:
-        return "go with canary", f"{name} has {low:.0%} left: release behind a canary"
-    return "freeze", f"{name} has {low:.0%} of its budget left: only fixes until it recovers"
+    x = month if o["lang"] is None else month[month.lang == o["lang"]]
+    daily = x.groupby("day")[[o["valid"], o["good"]]].sum()
+    bad_share = float(((daily[o["valid"]] - daily[o["good"]]) / daily[o["valid"]]).median())
+    burn = bad_share / (1 - o["target"])
+    return {"objective": o["name"], "normal_bad_share": round(bad_share, 4), "normal_burn": round(burn, 2),
+            "room_left": round(1 - burn, 2)}
     # END SOLUTION
 
 # %%
-requests = U.load("release_requests")
-remaining = dict(zip(report.objective, report.remaining))
 try:
-    decisions = pd.DataFrame([{"id": r.id, "change": r.change, **dict(zip(("decision", "reason"), decide(r._asdict(), remaining)))}
-                              for r in requests.itertuples()])
+    normal = pd.DataFrame([normal_burn(month, o) for o in OBJ])
 except NotImplementedError:
-    decisions = U.reference("lab_1_3_decisions")
-U.keep("lab_1_3_decisions", decisions)
-print(decisions.to_string(index=False))
-U.ok(list(decisions.decision) == ["freeze", "go", "go", "go", "freeze"], "the model update and the Arabic index refresh wait")
+    normal = U.reference("lab_1_3_normal")
+U.keep("lab_1_3_normal", normal)
+print(normal.to_string(index=False))
+tightest = normal.sort_values("normal_burn").iloc[-1]
+U.ok(tightest.objective == "quality_ar" and tightest.normal_burn > 0.5,
+     f"{tightest.objective}: ordinary days alone spend {tightest.normal_burn:.0%} of the budget")
 
 # %% [markdown]
-# **Look at** RR-1: a new model version is the change most likely to *fix* Arabic quality, and
-# the policy freezes it. Policies need an escape the owner can use on evidence: Lab 3.3's canary.
+# **Look at** Arabic quality: before any incident or change, ordinary days spend more than half
+# its budget. One bad release spends the rest. That is why Day 3 alerts on this objective first,
+# and why the release policy of Day 3 reads its remaining budget before every change.
 #
-# ✱ **Stretch** · Add a policy line for a budget spent by a dependency, not by a release.
+# ✱ **Stretch** · Convert the availability budget into minutes of full outage: 0.5% of a 30-day
+# month, at even traffic. Then say why the minutes are only a guide when traffic is not even.
 
 # %% [markdown]
 # ## Check yourself
@@ -158,7 +156,7 @@ U.ok(list(decisions.decision) == ["freeze", "go", "go", "go", "freeze"], "the mo
 #    <details><summary>Answer</summary>About 64%: 0.18% bad out of the 0.5% allowed is 36% burned.</details>
 # 2. Why does a 95% quality objective leave little room when Arabic normally passes 97.2%?
 #    <details><summary>Answer</summary>Normal operation already burns more than half the budget (2.8% of 5%); one two-day drop spends the rest.</details>
-# 3. Why is a freeze decided per objective, not for the whole service?
-#    <details><summary>Answer</summary>A change that only touches an objective with budget left (RR-3) carries no risk to the one that is exhausted.</details>
+# 3. Arabic quality has a normal burn rate of about 0.58. What does that leave?
+#    <details><summary>Answer</summary>Ordinary days spend about 58% of the month's budget, so about 42% is left for incidents and risky changes together.</details>
 #
-# **Carry forward** · The objectives are in `data/reference/lab_1_3_objectives.json`; Day 3 alerts on the quality one.
+# **Carry forward** · The objectives and budgets are in `data/reference/lab_1_3_objectives.json` and `lab_1_3_budget.json`; Lab 3.1 alerts on the quality one and Lab 3.3 decides releases from the remaining budgets.

@@ -96,10 +96,10 @@ U.ok(list(ranked.id[:3]) == ["C1", "S1", "O2"], "busiest-hour capacity, the unsi
 
 # %%
 PROOF = {"objectives": "the objective per language with its samples and interval",
-         "capacity": "a goodput curve to the busiest hour and the replica plan",
+         "capacity": "a placement that survives the loss of a zone at the busiest hour, with its replay",
          "degradation": "chaos results for each mode, quality measured per language",
          "incidents": "a runbook with roles and the log of one game day",
-         "release": "a canary run that rolls back a seeded regression",
+         "release": "the release gate's log against the remaining budget, and a canary run that rolls back a seeded regression",
          "integrity": "an admission log showing a verified signature and an allowed licence"}
 
 

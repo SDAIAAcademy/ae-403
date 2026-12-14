@@ -27,15 +27,15 @@ Nothing downloads a model and no key is needed. A laptop CPU is enough; no GPU a
 | Setup | Before Day 1 | [`00_setup_check.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/00_setup_check.ipynb) |
 | Day 1 | 1.1 · What the uptime check missed | [`D1_1_uptime_blind_spots.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_1_uptime_blind_spots.ipynb) |
 | Day 1 | 1.2 · Four indicators from one day | [`D1_2_indicators.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_2_indicators.ipynb) |
-| Day 1 | 1.3 · Objectives, budget and release policy | [`D1_3_error_budgets.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_3_error_budgets.ipynb) |
+| Day 1 | 1.3 · Objectives and their budgets | [`D1_3_error_budgets.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_3_error_budgets.ipynb) |
 | Day 1 | 1.4 · Indicators for the redelivery flow | [`D1_4_task_objectives.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_4_task_objectives.ipynb) |
-| Day 2 | 2.1 · Goodput curve and operating point | [`D2_1_goodput_operating_point.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_1_goodput_operating_point.ipynb) |
+| Day 2 | 2.1 · Capacity after losing a zone | [`D2_1_failure_domains.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_1_failure_domains.ipynb) |
 | Day 2 | 2.2 · A cap and priority shedding | [`D2_2_admission_shedding.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_2_admission_shedding.ipynb) |
 | Day 2 | 2.3 · Fallback model and cached answers | [`D2_3_degraded_modes.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_3_degraded_modes.ipynb) |
-| Day 2 | 2.4 · Outage, timeout and retry storm | [`D2_4_chaos.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_4_chaos.ipynb) |
+| Day 2 | 2.4 · Outage, timeout and a lost zone | [`D2_4_chaos.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_4_chaos.ipynb) |
 | Day 3 | 3.1 · A burn-rate alert on quality | [`D3_1_quality_burn_rate.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_1_quality_burn_rate.ipynb) |
 | Day 3 | 3.2 · Game day: a model-update regression | [`D3_2_game_day.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_2_game_day.ipynb) |
-| Day 3 | 3.3 · Canary with automated rollback | [`D3_3_canary_rollback.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_3_canary_rollback.ipynb) |
+| Day 3 | 3.3 · The release policy over a quarter | [`D3_3_release_policy.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_3_release_policy.ipynb) |
 | Day 3 | 3.4 · Blameless review and regression test | [`D3_4_blameless_review.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_4_blameless_review.ipynb) |
 | Day 4 | 4.1 · Provenance and the tampered file | [`D4_1_provenance.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_1_provenance.ipynb) |
 | Day 4 | 4.2 · Sign and verify a model folder | [`D4_2_signing.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_2_signing.ipynb) |
@@ -55,13 +55,14 @@ Nothing downloads a model and no key is needed. A laptop CPU is enough; no GPU a
 ## The model, and why there is no GPU
 
 The case runs Athar on a self-hosted open-weight model. The labs do not download one: `relia.py`
-holds a calibrated simulator of a continuous-batching engine (a KV cache, preemption, time to
+holds a calibrated simulator of a continuous-batching engine (a key-value cache, preemption, time to
 first token and per-token time), a gateway with a concurrency cap and priority queues, the
-service's dependencies with injectable faults, and a canary. Answers are recorded and graded by
+service's dependencies with injectable faults, and a replay of the busiest hour on the replicas
+that survive a lost zone. Answers are recorded and graded by
 code against the facts of each question. `relia.live_answer` calls a free hosted model on
 OpenRouter when `OPENROUTER_API_KEY` is set and falls back to the recording otherwise. The cluster
-tools appear as supplied files in `release/` (an Argo Rollouts analysis template and a Kyverno
-admission policy) that the labs read and map to their gates.
+tools appear as supplied files in `release/` (a Kyverno admission policy) that the labs read and
+map to their gates.
 
 ## The data
 
@@ -76,8 +77,10 @@ only; run it again and every file comes out byte for byte the same.
 | `telemetry_week.csv`, `probe_week.csv` | A week of per-minute telemetry and the uptime probe's view of it |
 | `requests_day.csv` | One day of requests for the indicators |
 | `telemetry_month.csv`, `release_requests.csv` | A month of daily indicators per language and the releases requested in it |
+| `capacity_standard.json`, `dependencies.csv` | The measured operating point, today's placement and price, and where each part of the service runs |
+| `quarter_budget.csv`, `quarter_requests.csv`, `quarter_incidents.csv` | 120 days of budget events per objective, the quarter's eleven release requests and its three incidents |
 | `redelivery_sessions.jsonl` | Multi-step redelivery sessions, call by call |
-| `traffic_hourly.csv`, `overload_trace.csv` | A year of hourly traffic and a recorded overload by priority |
+| `traffic_hourly.csv`, `overload_trace.csv` | A month of hourly traffic and a recorded overload by priority |
 | `replay_day.csv`, `deploy_log.csv` | A day of graded answers per slot and the deployments in it |
 | `incident/` | INC-0731's record and twelve failing cases |
 | `models/` | Three small model artefacts (random weights), their provenance, signatures and Rasael's release key |
@@ -90,12 +93,15 @@ So that trainers know what the labs should find:
 
 - **Week telemetry:** five incidents; the uptime probe sees one. Empty answers and wrong answers
   return HTTP 200.
-- **Month:** the Arabic quality budget is mostly spent; two requested releases should be frozen.
+- **Month:** the Arabic quality budget is mostly spent, and ordinary days alone spend 58% of it.
 - **Redelivery:** each call succeeds about 99% of the time, the whole task about 80%.
+- **Zones:** five replicas in two zones lose the objective when either zone is lost; the retrieval
+  index, the tracking database primary and the quality grading queue each run in one zone.
 - **Overload:** without priority shedding, P1 tracking misses its objective.
 - **Answer cache:** 9 tracking answers with personal data and 7 stale answers that must be removed.
 - **Replay day:** a model update at slot 130 silently breaks Arabic-Indic digits in parcel numbers.
-- **Canary:** the int4 candidate passes a gate that decides on a small Arabic sample.
+- **Quarter:** a database failover (another team's) spends 64% of the availability budget, an
+  Arabic index refresh spends 30% of the Arabic budget and freezes model releases for 29 days.
 - **Models:** the mirror's second weight shard is tampered; the tiny model is licensed for research
   use only.
 - **Taqdir:** the team's latency claim does not meet Rasael's standard, and its fallback model is

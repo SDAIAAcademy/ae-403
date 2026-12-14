@@ -20,7 +20,6 @@ else:
 sys.path.insert(0, os.getcwd())
 import relia as U
 import pandas as pd
-import matplotlib.pyplot as plt
 
 # %% [markdown]
 # ## 1 · Write the hypothesis and the minimum service
@@ -28,6 +27,7 @@ import matplotlib.pyplot as plt
 # `U.Service` is Athar's request path: gateway, retrieval, the model (with a fallback model),
 # and the tracking API. Faults are switched on by name, the way Toxiproxy adds a toxic to a
 # connection or Chaos Mesh injects a fault into a pod: `retrieval_outage`, `provider_timeout`.
+# A lost zone is replayed with `U.zone_loss`, as in Lab 2.1.
 #
 # ✏️ **Exercise** · Write the experiment as data: a hypothesis that could be false, the minimum
 # service as numbers, the blast radius (which traffic is exposed) and the abort condition.
@@ -36,8 +36,9 @@ import matplotlib.pyplot as plt
 def experiment() -> dict:
     # BEGIN SOLUTION
     return {
-        "hypothesis": "With retrieval down or the model provider timing out, Athar still answers tracking questions within 5 s and answers or plainly declines every help question",
-        "minimum_service": {"tracking_answered": 0.95, "p95_latency_ms": 5000, "silent_failures": 0},
+        "hypothesis": "With retrieval down, the model provider timing out or one zone lost, Athar still answers tracking questions and answers or plainly declines every help question",
+        "minimum_service": {"tracking_answered": 0.95, "p95_latency_ms": 5000, "silent_failures": 0,
+                            "tracking_within_objective": 0.95},
         "blast_radius": "the simulated service only; in production, one replica's share of traffic behind a flag",
         "abort_if": "tracking answered below 90% for one minute, or any personal data in a degraded answer",
     }
@@ -135,53 +136,59 @@ good_t = p_out[p_out.p95_latency_ms <= MIN["p95_latency_ms"]].timeout_ms.tolist(
 U.ok(good_t == [3000], "only the 3-second timeout hands over to the fallback fast enough")
 
 # %% [markdown]
-# ## 4 · Retry storm, then a retry budget with backoff
+# ## 4 · Zone loss: does the minimum service hold on the survivors?
 #
-# A 30-second fault (seconds 60 to 90) on a replica set that serves 8.5 requests a second, with
-# 6 a second offered. `U.retry_storm` models clients that retry failed requests up to three times.
+# Lab 2.1 moved the fleet from two zones (3 and 2 replicas) to three zones of 2, sized so that the
+# survivors of a zone loss carry the busiest hour. Its replay without admission left tracking just
+# under the objective. This experiment tests the design with the gateway of Lab 2.2 in front.
 #
-# ✏️ **Exercise** · Run it three ways: immediate retries, retries with a 10% retry budget, and the
-# budget plus exponential backoff with jitter. Return, for each, the peak offered load and the
-# second the service recovered (no failures), or `None`.
+# ✏️ **Exercise** · Lose zone-a at the busiest hour three ways: today's placement with the
+# gateway, the new placement without it, and the new placement with it. Return one row per case
+# with survivors, per_replica_rps, P1_met, P2_met and P2_shed.
 
 # %%
-def storms() -> pd.DataFrame:
+BUSIEST_RPS = float(U.load("traffic_hourly").rps.max())
+TODAY = U.load("capacity_standard")["replicas_today"]
+SPREAD = {"zone-a": 2, "zone-b": 2, "zone-c": 2}
+
+
+def gateway_of_lab_2_2():
+    return U.Gateway(cap=16, queue_limits={"P1": 20, "P2": 6, "P3": 4}, class_caps={"P3": 2}, deadline_s={"P2": 1.0})
+
+
+def zone_loss_cases() -> pd.DataFrame:
     # BEGIN SOLUTION
     rows = []
-    for name, kw in [("immediate retries", {}), ("backoff only", {"backoff": True}), ("10% retry budget", {"retry_budget": 0.1}),
-                     ("budget and backoff", {"retry_budget": 0.1, "backoff": True})]:
-        d = U.retry_storm(6.0, 8.5, 300, (60, 90), **kw)
-        after = d[(d.second >= 90) & (d.failed < 0.1)]
-        rows.append({"policy": name, "peak_offered_rps": float(d.offered.max()),
-                     "recovered_at_s": int(after.second.iloc[0]) if len(after) else None,
-                     "failed_requests": round(float(d.failed.sum()))})
+    for name, placement, gw in [("today, gateway", TODAY, gateway_of_lab_2_2),
+                                ("three zones, no gateway", SPREAD, None),
+                                ("three zones, gateway", SPREAD, gateway_of_lab_2_2)]:
+        r = U.zone_loss(placement, "zone-a", BUSIEST_RPS, gateway=gw, seconds=U.pick(900, 300))
+        rows.append({"case": name, "survivors": r["survivors"], "per_replica_rps": r["per_replica_rps"],
+                     "P1_met": round(r["P1_met"], 3), "P2_met": round(r["P2_met"], 3), "P2_shed": r["P2_shed"]})
     return pd.DataFrame(rows)
     # END SOLUTION
 
 # %%
 try:
-    st = storms()
+    zl = zone_loss_cases()
 except NotImplementedError:
-    st = U.reference("lab_2_4_storms")
-U.keep("lab_2_4_storms", st)
-print(st.to_string(index=False))
-naive = U.retry_storm(6.0, 8.5, 300, (60, 90))
-fig, ax = plt.subplots(figsize=(8, 3))
-ax.plot(naive.second, naive.offered, label="offered")
-ax.plot(naive.second, naive.served, label="served")
-ax.axvspan(60, 90, alpha=0.15)
-ax.set_xlabel("second")
-ax.legend()
-plt.show()
-U.ok(pd.isna(st.recovered_at_s.iloc[0]) and st.recovered_at_s.iloc[2] == 90,
-     "immediate retries never recover after a 30-second fault; a retry budget recovers when the fault ends")
+    zl = U.reference("lab_2_4_zone_loss")
+U.keep("lab_2_4_zone_loss", zl)
+print(zl.to_string(index=False))
+z = zl.set_index("case")
+U.ok(z.loc["today, gateway", "P1_met"] < MIN["tracking_within_objective"],
+     "today's placement misses the tracking objective after losing zone-a, even with shedding")
+U.ok(z.loc["three zones, gateway", "P1_met"] >= MIN["tracking_within_objective"],
+     "three zones with the gateway keep tracking within its objective; help questions pay by shedding")
 
 # %% [markdown]
-# **Look at** the plot: the fault lasted 30 seconds, the outage lasts as long as the retries do.
-# The failure outlives its cause. That is why a retry budget belongs in the client library
-# every team uses, and why a chaos experiment includes a retry storm.
+# **Look at** the last row: tracking keeps its objective because help questions are shed first.
+# The experiment confirms the design of Lab 2.1 only together with the gateway of Lab 2.2. Zone-a
+# also holds the retrieval index (Lab 2.1, step 4), so its loss is a retrieval outage too: the
+# cached mode of step 2 answers about 65% of help questions and declines the rest plainly.
 #
-# ✱ **Stretch** · Run the three faults at once (`s.faults = {"retrieval_outage", "provider_timeout"}` plus the storm) and say which mode the users get.
+# ✱ **Stretch** · Lose zone-b instead: it holds the tracking database primary. Write the
+# hypothesis, the minimum service and the abort condition for that experiment before you run anything.
 
 # %% [markdown]
 # ## Check yourself
@@ -190,7 +197,7 @@ U.ok(pd.isna(st.recovered_at_s.iloc[0]) and st.recovered_at_s.iloc[2] == 90,
 #    <details><summary>Answer</summary>A written hypothesis that could be false, a measured minimum service, a limited blast radius and an abort condition decided before it starts.</details>
 # 2. Why is a long client timeout worse during a provider failure?
 #    <details><summary>Answer</summary>Every request waits the whole timeout before the fallback starts, so the fallback's answer arrives after users have given up.</details>
-# 3. Why does the service stay down after a 30-second fault without a retry budget?
-#    <details><summary>Answer</summary>Retries multiply the load past the knee, goodput collapses, more requests fail and are retried: the overload sustains itself.</details>
+# 3. Why does the three-zone placement need the gateway during a zone loss?
+#    <details><summary>Answer</summary>The survivors run at 1.91 requests a second each, at the knee. Bursts push tracking past 1,500 ms unless help questions are shed first.</details>
 #
 # **Carry forward** · The experiment record (`data/reference/lab_2_4_experiment.json`) is the template for the capstone's chaos evidence.

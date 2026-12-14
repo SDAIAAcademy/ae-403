@@ -256,6 +256,18 @@ quality_en:   good = passed; valid = graded English answers (random 6%)</code></
   <aside class="notes"><p>Lab 1.3 numbers on telemetry_month.csv: 6,163 bad requests out of a budget of 17,211. The entry and exit checks ask exactly this computation, without AI: practise it by hand once.</p></aside>
 </section>
 
+<section class="slide" id="budget-in-minutes" data-lo="LO1">
+  <div class="kicker">Budget arithmetic</div>
+  <h2>A budget can be read as minutes of full outage, if traffic is even</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="stat center"><div class="big">43,200</div><div class="lbl">minutes in 30 days</div></div>
+    <div class="stat center"><div class="big">0.5%</div><div class="lbl">may fail at 99.5%</div></div>
+    <div class="stat center"><div class="big">216</div><div class="lbl">minutes of full outage allowed</div></div>
+  </div>
+  <p class="small mt">Why only a guide: traffic is not even. One hour down at the busiest evening, with twice the average traffic, spends the budget of two average hours.</p>
+  <aside class="notes"><p>43,200 x 0.005 = 216 minutes, about 3.6 hours. Managers ask for minutes; give them, then explain that the budget counts users, so the same hour costs more at the evening peak than at night. This is the stretch of Lab 1.3.</p></aside>
+</section>
+
 <section class="slide" id="month-budgets" data-lo="LO1">
   <div class="kicker">Lab 1.3 · the month</div>
   <h2>Arabic quality has spent four fifths of its budget</h2>
@@ -265,47 +277,47 @@ quality_en:   good = passed; valid = graded English answers (random 6%)</code></
     <div class="row"><span>Quality, English</span><div class="bar c-purple" style="--w:43%"></div><span class="val">43%</span></div>
     <div class="row"><span>Quality, Arabic</span><div class="bar c-coral" style="--w:81%"></div><span class="val">81%</span></div>
   </div>
-  <p class="small mt">Normal Arabic operation (97.2% pass) already burns more than half; a 48-hour drop to 80% spent the rest.</p>
+  <p class="small mt">Ordinary Arabic days (about 97.1% pass) already burn more than half; a 48-hour drop to 80% spent most of the rest.</p>
   <aside class="notes"><p>Share of each budget burned over the 30 days, from the lab. Week 3 burned the most: two slow evenings on days 17 and 18 (first token) and the Arabic drop that started on day 20.</p></aside>
+</section>
+
+<section class="slide" id="normal-burn" data-lo="LO1">
+  <div class="kicker">Lab 1.3 · normal burn</div>
+  <h2>A normal burn rate shows the budget spent when nothing is wrong</h2>
+  <p class="small">Normal burn rate = bad share of a typical day / budget share (1 - target). At 1.0, ordinary days spend the whole budget.</p>
+  <table class="t small">
+    <tr><th>Objective</th><th>Typical day, bad</th><th>Budget share</th><th>Normal burn</th></tr>
+    <tr><td>Availability, 99.5%</td><td class="num">0.06%</td><td class="num">0.5%</td><td class="num">0.13</td></tr>
+    <tr><td>First token, 95%</td><td class="num">1.52%</td><td class="num">5%</td><td class="num">0.30</td></tr>
+    <tr><td>Quality, English, 95%</td><td class="num">2.11%</td><td class="num">5%</td><td class="num">0.42</td></tr>
+    <tr class="hl"><td>Quality, Arabic, 95%</td><td class="num">2.92%</td><td class="num">5%</td><td class="num">0.58</td></tr>
+  </table>
+  <aside class="notes"><p>Lab 1.3, step 4: the median day of the month for each objective. Work one row aloud: 2.92% bad on a typical Arabic day, divided by the 5% the objective allows, is 0.58. So 58% of the Arabic budget is gone by the end of a month with no incident at all.</p></aside>
 </section>
 
 <section class="slide" id="tight-objective" data-lo="LO1">
   <div class="kicker">What goes wrong</div>
   <h2>An objective just below normal leaves no room to work</h2>
   <ul class="bullets">
-    <li>Arabic passes 97.2% on a normal day; the objective is 95%</li>
-    <li>So 56% of the budget goes on days when nothing is wrong</li>
-    <li>Either improve normal Arabic quality, or accept that every Arabic incident freezes releases</li>
+    <li>Arabic passes about 97.1% on a typical day; the objective is 95%</li>
+    <li>So 58% of the budget goes on days when nothing is wrong, and 42% is left for incidents and changes</li>
+    <li>Either improve normal Arabic quality, or accept that every Arabic incident stops Arabic releases</li>
     <li>Both are decisions for the service owner, made with the numbers, before the incident</li>
   </ul>
   <aside class="notes"><p>This is the reviewer's challenge participants must be ready for in the capstone: "Why 95%?" A good answer names the user task and the cost of the budget it leaves.</p></aside>
 </section>
 
-<section class="slide" id="release-policy" data-lo="LO1">
-  <div class="kicker">A release policy</div>
-  <h2>The policy decides from the remaining budget of what the change touches</h2>
-  <table class="t small">
-    <tr><th>Lowest remaining budget among the touched objectives</th><th>Decision</th></tr>
-    <tr><td>50% or more</td><td>go</td></tr>
-    <tr><td>25% to 50%</td><td>go behind a canary</td></tr>
-    <tr class="hl"><td>below 25%</td><td>freeze: reliability and security fixes only</td></tr>
-  </table>
-  <p class="small mt">The SRE workbook's example policy halts changes other than urgent and security fixes once a service exceeds its budget over four weeks.</p>
-  <aside class="notes"><p>Our thresholds are a course choice, stricter than the workbook example (which freezes at an exhausted budget). Decide them with the service owner and write them down before you need them.</p><p>Sources: Google SRE workbook, Example Error Budget Policy.</p></aside>
-</section>
-
-<section class="slide" id="five-requests" data-lo="LO1">
-  <div class="kicker">Lab 1.3 · five pending releases</div>
-  <h2>The policy freezes the change most likely to fix Arabic</h2>
-  <table class="t small">
-    <tr><th>Request</th><th>Touches</th><th>Decision</th></tr>
-    <tr class="hl"><td>RR-1 new model v2.5</td><td>quality ar, en; first token</td><td>freeze (19% left)</td></tr>
-    <tr><td>RR-2 shorter English prompt</td><td>quality en</td><td>go (57%)</td></tr>
-    <tr><td>RR-3 larger engine batch</td><td>first token, availability</td><td>go (54%)</td></tr>
-    <tr><td>RR-4 gateway security patch</td><td>availability</td><td>go (exempt)</td></tr>
-    <tr class="hl"><td>RR-5 Arabic index refresh</td><td>quality ar</td><td>freeze (19%)</td></tr>
-  </table>
-  <aside class="notes"><p>Ask: RR-1 may fix Arabic. Should the policy let it through? The disciplined answer: a fix is a reliability change only with evidence, and the evidence comes from a canary with an Arabic quality gate (Lab 3.3). That is the policy's escape, not an exception granted in a meeting.</p></aside>
+<section class="slide" id="budget-spenders" data-lo="LO1">
+  <div class="kicker">Who spends the budget</div>
+  <h2>Four things spend a budget; only one of them is planned</h2>
+  <div class="cols cols-2 gap-s">
+    <div class="card c-teal"><h4>Ordinary days</h4><p class="small mb0">The normal burn: Arabic quality loses 58% before anything goes wrong.</p></div>
+    <div class="card c-coral"><h4>Incidents</h4><p class="small mb0">A two-day Arabic drop spent most of what was left this month.</p></div>
+    <div class="card c-purple"><h4>Releases</h4><p class="small mb0">Every change risks some budget. This is the spending a team can choose.</p></div>
+    <div class="card c-cyan"><h4>Dependencies</h4><p class="small mb0">A database or a provider fails, and your users still feel it.</p></div>
+  </div>
+  <p class="small mt">Today you measure what is left. Day 3 writes the policy that decides releases from it.</p>
+  <aside class="notes"><p>This slide is the bridge to Day 3, Session 3, where the error-budget policy runs over a quarter: change classes, freezes and thaws, exceptions and burn caused by dependencies. Here, keep to the arithmetic: participants must be able to say how much budget is left and who spent it.</p></aside>
 </section>
 
 <section class="slide" id="check-budget" data-lo="LO1">
@@ -325,7 +337,7 @@ quality_en:   good = passed; valid = graded English answers (random 6%)</code></
 </section>
 
 <section class="slide lab" id="lab-1-3" data-auto="lab" data-lab="1.3">
-  <aside class="notes"><p>Watch for: the first-token indicator divided by valid instead of served (ok) requests; quality computed over both languages; a policy that looks at the whole service instead of the touched objectives. The decision table is the deliverable.</p></aside>
+  <aside class="notes"><p>Watch for: the first-token indicator divided by valid instead of served (ok) requests; quality computed over both languages; a normal burn taken from the month's average, which the bad days inflate, instead of the typical (median) day. The table of remaining and normal burn per objective is the deliverable.</p></aside>
 </section>
 
 <!-- ======================= SESSION 4 ======================= -->
@@ -456,7 +468,7 @@ quality_en:   good = passed; valid = graded English answers (random 6%)</code></
   <div class="cols cols-3">
     <div class="card c-teal"><h4>Users, not probes</h4><p class="small mb0">Four of five incidents were invisible to the uptime check.</p></div>
     <div class="card c-cyan"><h4>Every number has a slice and a sample</h4><p class="small mb0">Quality per language, with its interval.</p></div>
-    <div class="card c-coral"><h4>Budgets decide releases</h4><p class="small mb0">Per objective, from the remaining budget, written before the incident.</p></div>
+    <div class="card c-coral"><h4>Know the budget before you spend it</h4><p class="small mb0">Per objective: what is left, and how much an ordinary month spends.</p></div>
   </div>
   <aside class="notes"><p>Ask each table for the one objective they would defend first in the capstone, and why.</p></aside>
 </section>

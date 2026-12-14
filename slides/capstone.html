@@ -10,7 +10,7 @@
     <div class="item"><div><b>Defences</b><small>ten minutes of review, five of questions with a live fault</small></div></div>
     <div class="item"><div><b>Review and closing</b><small>peer feedback, the trainer's review, the follow-up task</small></div></div>
   </div>
-  <aside class="notes"><p>The exit check mirrors the entry check: an error budget burn, an admission limit from a goodput curve, and the first actions of an incident in order. It is 20% of the grade and runs with AI off; collect the papers before the first defence.</p></aside>
+  <aside class="notes"><p>The exit check mirrors the entry check: an error budget burn, replicas that survive the loss of a zone, and the first actions of an incident in order. It is 20% of the grade and runs with AI off; collect the papers before the first defence.</p></aside>
 </section>
 
 <section class="slide" id="deliverable" data-label="What you hand in">
@@ -39,7 +39,7 @@
     <div class="row"><span>Readiness decision</span><div class="bar c-amber" style="--w:80%"></div><span class="val">20%</span></div>
   </div>
   <div class="callout tip mt"><b>Every claim carries a number and the log it came from.</b> "Met" is the team's word; a review shows the measurement.</div>
-  <aside class="notes"><p>Full marks, one example each. Objectives: per-language quality with its sample size and interval, and a burn-rate alert replayed on data. Capacity: a goodput curve, the busiest hour and the margin. Degradation: chaos results per mode with quality measured in Arabic and English. Drill: a decision log with times. Integrity: a gate that rejects a tampered and an unlicensed artefact, with logs. Decision: ranked findings and dated conditions with proofs.</p><p>The grade: rubric 60%, panel defence 20%, supervised check 20%. Passing needs 70% overall and at least 60% on both the rubric and the supervised check.</p></aside>
+  <aside class="notes"><p>Full marks, one example each. Objectives: per-language quality with its sample size and interval, and a burn-rate alert replayed on data. Capacity: a placement that survives the loss of any one zone at the busiest hour, with its replay and its cost. Degradation: chaos results per mode with quality measured in Arabic and English. Drill: a decision log with times. Integrity: a gate that rejects a tampered and an unlicensed artefact, with logs. Decision: ranked findings and dated conditions with proofs.</p><p>The grade: rubric 60%, panel defence 20%, supervised check 20%. Passing needs 70% overall and at least 60% on both the rubric and the supervised check.</p></aside>
 </section>
 
 <section class="slide" id="format" data-label="Format">
@@ -67,7 +67,7 @@
     <div class="step c-purple"><b>4 · Explain</b>what your review predicted, and what it missed</div>
   </div>
   <div class="callout tip small mt"><b>The reasoning is scored, not the speed.</b> Say what you look at first and why; a wrong first guess that you correct from the data is a good answer.</div>
-  <aside class="notes"><p>This is the authenticity check of the catalog entry. On the supplied service, inject one of the simulator's faults in a notebook the participant can see: <code>s = relia.Service(); s.faults.add("retrieval_outage")</code>, or <code>"retrieval_slow"</code>, or <code>"provider_timeout"</code>; or replay overload with retries through <code>relia.retry_storm</code>. On a peer's service, use Toxiproxy for latency or a cut connection, agreed with the owner beforehand. Choose the fault the participant's own review rated lowest: it tests whether the ranking was right.</p></aside>
+  <aside class="notes"><p>This is the authenticity check of the catalog entry. On the supplied service, inject one of the simulator's faults in a notebook the participant can see: <code>s = relia.Service(); s.faults.add("retrieval_outage")</code>, or <code>"retrieval_slow"</code>, or <code>"provider_timeout"</code>; or lose a zone at the busiest hour with <code>relia.zone_loss</code>. On a peer's service, use Toxiproxy for latency or a cut connection, agreed with the owner beforehand. Choose the fault the participant's own review rated lowest: it tests whether the ranking was right.</p></aside>
 </section>
 
 <section class="slide" id="week-recap" data-label="The week">
@@ -75,8 +75,8 @@
   <h2>The week in four questions</h2>
   <div class="cols cols-4 gap-s">
     <div class="card c-teal"><h4>What does good mean?</h4><p class="small mb0">Indicators per language, budgets that change releases.</p></div>
-    <div class="card c-cyan"><h4>What survives the busiest hour?</h4><p class="small mb0">An operating point with margin, shedding by priority, honest degraded modes.</p></div>
-    <div class="card c-coral"><h4>Who acts when it breaks?</h4><p class="small mb0">Roles, a decision log, a canary that rolls back, a review without blame.</p></div>
+    <div class="card c-cyan"><h4>What survives the busiest hour?</h4><p class="small mb0">Replicas that survive a lost zone, shedding by priority, honest degraded modes.</p></div>
+    <div class="card c-coral"><h4>Who acts when it breaks?</h4><p class="small mb0">Roles, a decision log, a review without blame, releases decided on the budget.</p></div>
     <div class="card c-purple"><h4>What are we running?</h4><p class="small mb0">Hashes, signatures, a bill of materials, a ranked launch decision.</p></div>
   </div>
   <aside class="notes"><p>One question per day. Each participant should be able to point to where their repository answers each one.</p></aside>

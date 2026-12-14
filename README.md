@@ -5,9 +5,9 @@
 
 AI Engineering Track · SDAIA Academy · AE-403 · Level 400
 
-Set, measure and defend the reliability standards of an AI service: objectives, capacity, degraded modes, incidents, safe releases and verified models
+Set, measure and defend the reliability standards of an AI service: objectives and error budgets, capacity that survives a lost zone, degraded modes, incidents, release policy and verified models
 
-Participants set and defend reliability standards for AI services that other teams build. For a fictional postal and parcels operator running a bilingual tracking assistant on a self-hosted open-weight model with retrieval, they write service level objectives for availability, latency and answer quality, set admission limits with headroom from measured goodput, design and chaos-test degradation paths, lead incident drills and blameless reviews, release through canaries with automated rollback, and admit models only after verifying signatures and bills of materials.
+Participants set and defend reliability standards for AI services that other teams build. For a fictional postal and parcels operator running a bilingual tracking assistant on a self-hosted open-weight model with retrieval, they write service level objectives for availability, latency and answer quality, size and spread capacity so that the objectives survive the loss of a zone, set admission limits and shedding priorities, design and chaos-test degradation paths, lead incident drills and blameless reviews, decide releases from the remaining error budget, and admit models only after verifying signatures and bills of materials.
 
 **Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
 
@@ -31,8 +31,8 @@ Participants set and defend reliability standards for AI services that other tea
 | Unit | Title | Sessions | Slides |
 |---|---|---|---|
 | Day 1 | Objectives that match what users need | AI services fail differently; Indicators for latency and quality; Objectives and error budgets; Objectives for multi-step tasks | [`slides/day1.html`](slides/day1.html) |
-| Day 2 | Capacity and failure | Capacity with headroom; Admission control and shedding; Degraded modes; Chaos experiments | [`slides/day2.html`](slides/day2.html) |
-| Day 3 | Incidents and safe releases | Finding silent regressions; Running an incident; Canary and rollback; Learning from incidents | [`slides/day3.html`](slides/day3.html) |
+| Day 2 | Capacity and failure | Headroom and failure domains; Admission control and shedding; Degraded modes; Chaos experiments | [`slides/day2.html`](slides/day2.html) |
+| Day 3 | Incidents and release policy | Finding silent regressions; Running an incident; Error-budget policy for releases; Learning from incidents | [`slides/day3.html`](slides/day3.html) |
 | Day 4 | Integrity and readiness | The model supply chain; Signing and verification; Bills of materials and admission; Production readiness reviews | [`slides/day4.html`](slides/day4.html) |
 | Capstone | Readiness review defences |  | [`slides/capstone.html`](slides/capstone.html) |
 <!-- /academy:units -->
@@ -52,15 +52,15 @@ Every lab is a notebook in `labs/`. Open it in Google Colab from the course page
 |---|---|---|---|
 | 1.1 | Day 1 · Session 1 | What the uptime check missed | [`D1_1_uptime_blind_spots.ipynb`](labs/D1_1_uptime_blind_spots.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_1_uptime_blind_spots.ipynb) |
 | 1.2 | Day 1 · Session 2 | Four indicators from one day | [`D1_2_indicators.ipynb`](labs/D1_2_indicators.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_2_indicators.ipynb) |
-| 1.3 | Day 1 · Session 3 | Objectives, budget and release policy | [`D1_3_error_budgets.ipynb`](labs/D1_3_error_budgets.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_3_error_budgets.ipynb) |
+| 1.3 | Day 1 · Session 3 | Objectives and their budgets | [`D1_3_error_budgets.ipynb`](labs/D1_3_error_budgets.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_3_error_budgets.ipynb) |
 | 1.4 | Day 1 · Session 4 | Indicators for the redelivery flow | [`D1_4_task_objectives.ipynb`](labs/D1_4_task_objectives.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_4_task_objectives.ipynb) |
-| 2.1 | Day 2 · Session 1 | Goodput curve and operating point | [`D2_1_goodput_operating_point.ipynb`](labs/D2_1_goodput_operating_point.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_1_goodput_operating_point.ipynb) |
+| 2.1 | Day 2 · Session 1 | Capacity after losing a zone | [`D2_1_failure_domains.ipynb`](labs/D2_1_failure_domains.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_1_failure_domains.ipynb) |
 | 2.2 | Day 2 · Session 2 | A cap and priority shedding | [`D2_2_admission_shedding.ipynb`](labs/D2_2_admission_shedding.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_2_admission_shedding.ipynb) |
 | 2.3 | Day 2 · Session 3 | Fallback model and cached answers | [`D2_3_degraded_modes.ipynb`](labs/D2_3_degraded_modes.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_3_degraded_modes.ipynb) |
-| 2.4 | Day 2 · Session 4 | Outage, timeout and retry storm | [`D2_4_chaos.ipynb`](labs/D2_4_chaos.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_4_chaos.ipynb) |
+| 2.4 | Day 2 · Session 4 | Outage, timeout and a lost zone | [`D2_4_chaos.ipynb`](labs/D2_4_chaos.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_4_chaos.ipynb) |
 | 3.1 | Day 3 · Session 1 | A burn-rate alert on quality | [`D3_1_quality_burn_rate.ipynb`](labs/D3_1_quality_burn_rate.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_1_quality_burn_rate.ipynb) |
 | 3.2 | Day 3 · Session 2 | Game day: a model-update regression | [`D3_2_game_day.ipynb`](labs/D3_2_game_day.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_2_game_day.ipynb) |
-| 3.3 | Day 3 · Session 3 | Canary with automated rollback | [`D3_3_canary_rollback.ipynb`](labs/D3_3_canary_rollback.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_3_canary_rollback.ipynb) |
+| 3.3 | Day 3 · Session 3 | The release policy over a quarter | [`D3_3_release_policy.ipynb`](labs/D3_3_release_policy.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_3_release_policy.ipynb) |
 | 3.4 | Day 3 · Session 4 | Blameless review and regression test | [`D3_4_blameless_review.ipynb`](labs/D3_4_blameless_review.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_4_blameless_review.ipynb) |
 | 4.1 | Day 4 · Session 1 | Provenance and the tampered file | [`D4_1_provenance.ipynb`](labs/D4_1_provenance.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_1_provenance.ipynb) |
 | 4.2 | Day 4 · Session 2 | Sign and verify a model folder | [`D4_2_signing.ipynb`](labs/D4_2_signing.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_2_signing.ipynb) |
@@ -133,6 +133,7 @@ Each line is a capability; the examples are interchangeable.
 - [inference-perf: a benchmarking tool for generative AI inference (Kubernetes SIGs)](https://github.com/kubernetes-sigs/inference-perf)
 - [Toxiproxy](https://github.com/Shopify/toxiproxy)
 - [Chaos Mesh documentation](https://chaos-mesh.org/docs/)
+- [Kubernetes documentation: Pod Topology Spread Constraints](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/)
 
 ### Releases and model integrity
 

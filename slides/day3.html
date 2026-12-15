@@ -125,6 +125,18 @@
 <!-- ======================= SESSION 2 ======================= -->
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
+<section class="slide" id="declare-early" data-lo="LO4">
+  <div class="kicker">Declaring</div>
+  <h2>Declare early: closing a small incident costs less than starting late</h2>
+  <ul class="bullets">
+    <li>Declare when a paging alert fires on an objective's indicator</li>
+    <li>Declare when users can see the fault, or personal data may be exposed</li>
+    <li>Declare when a second team must help, or an hour of analysis has not solved it</li>
+    <li>Declaring names a lead and opens the log; it does not say the service is down</li>
+  </ul>
+  <aside class="notes"><p>The SRE book's chapter on managing incidents gives three tests: a second team is needed, customers can see the outage, or the issue is unsolved after an hour's concentrated analysis. It prefers declaring early and closing a small incident to starting the process hours into a growing problem.</p><p>The course adds the paging alert and the personal data report, because each starts a clock of its own: the error budget and the 72 hours.</p><p>Sources: Google SRE book, Managing Incidents.</p></aside>
+</section>
+
 <section class="slide" id="three-roles" data-lo="LO4">
   <div class="kicker">Incident roles</div>
   <h2>Three roles keep deciding, doing and recording apart</h2>
@@ -147,6 +159,18 @@
   <aside class="notes"><p>The exposed answers are answers carrying another customer's parcel record. The 35 minutes before the page count in both plans: alerting speed is part of the incident.</p></aside>
 </section>
 
+<section class="slide" id="mitigation-options" data-lo="LO4">
+  <div class="kicker">Choosing a mitigation</div>
+  <h2>Choose the reversible step that stops the harm with the fewest side effects</h2>
+  <ul class="bullets">
+    <li>Roll back the last change: the first choice when a change came just before the alert</li>
+    <li>Move one slice to a degraded mode of Day 2, such as Arabic to the fallback</li>
+    <li>Turn off one feature, or drain one zone, when the fault is local</li>
+    <li>Add capacity only when the cause is load: it does not fix a bad model</li>
+  </ul>
+  <aside class="notes"><p>The SRE book's first best practice is to stop the bleeding, restore service and preserve the evidence for finding the cause. Each option here is reversible, and its command belongs in the runbook before the incident.</p><p>The stretch of Lab 3.2 tries Arabic to the fallback as the first action. Ask what it costs: in Lab 2.3 the fallback passed 72.6% of Arabic test questions, so it trades a breach for a lower quality.</p></aside>
+</section>
+
 <section class="slide" id="decision-log" data-lo="LO4">
   <div class="kicker">The decision log</div>
   <h2>Every decision gets a minute, an owner and a reason</h2>
@@ -158,6 +182,18 @@
     <tr><td class="num">40</td><td>lead</td><td>notify SDAIA</td><td>names and addresses exposed: harm likely</td></tr>
   </table>
   <aside class="notes"><p>From the lab's reference plan. The log is the material of Lab 3.4's review; a log without reasons cannot be reviewed fairly, because nobody can see what was known at the time.</p></aside>
+</section>
+
+<section class="slide" id="status-updates" data-lo="LO4">
+  <div class="kicker">Communication</div>
+  <h2>Updates go out on a fixed rhythm, in both languages</h2>
+  <ul class="bullets">
+    <li>One owner sends the updates, so the lead keeps deciding</li>
+    <li>Each update says what users see, what is being done and when the next update comes</li>
+    <li>Customer services need words for callers in Arabic and English: Lab 3.2 sends them at T+6</li>
+    <li>Keep the promised rhythm, even when there is no news</li>
+  </ul>
+  <aside class="notes"><p>The SRE book names a communication role that issues periodic updates to the team and stakeholders. With three people the operator or the scribe takes it; in a larger incident it is a role of its own. A course rhythm: every 30 minutes while users are affected.</p><p>A missed update time creates calls and questions of its own. The scribe writes the next update time in the log.</p></aside>
 </section>
 
 <section class="slide" id="breach-procedure" data-lo="LO4">
@@ -184,6 +220,29 @@
     <li>Preserve the evidence before the rollback overwrites the logs you will need</li>
   </ul>
   <aside class="notes"><p>The breach guide lists what the notice contains: a description, the categories and numbers of people, the risks and remedies, whether data subjects are told, and contacts. The assessment at T+20 gathers exactly these.</p></aside>
+</section>
+
+<section class="slide" id="lead-hand-over" data-lo="LO4">
+  <div class="kicker">Hand-over</div>
+  <h2>Hand over the lead out loud, and log it</h2>
+  <ul class="bullets">
+    <li>A long incident outlasts a shift, so the lead changes at least once</li>
+    <li>The outgoing lead states the impact, the mitigation, the open decisions and the next update time</li>
+    <li>The new lead says so out loud; the scribe logs the minute and the new lead</li>
+  </ul>
+  <aside class="notes"><p>The SRE book asks for a clear, live hand-off: the outgoing commander tells the other person they are now the commander, and does not leave until it is firmly acknowledged. The breach clock makes this matter more: the new lead inherits the 72 hours, not a fresh start.</p><p>Sources: Google SRE book, Managing Incidents.</p></aside>
+</section>
+
+<section class="slide" id="incident-over" data-lo="LO4">
+  <div class="kicker">Closing</div>
+  <h2>An incident ends on written conditions, not when the room goes quiet</h2>
+  <ul class="bullets">
+    <li>The indicator is back within objective for an agreed spell, such as an hour</li>
+    <li>The breach assessment and any notice have an owner and a date</li>
+    <li>Users and customer services have had a final update</li>
+    <li>The log is closed, and the review has an owner and a date</li>
+  </ul>
+  <aside class="notes"><p>Closing too early hides a second wave; closing too late keeps people on a call with nothing to do. The conditions here are the course's: write your own into the runbook before the next incident, not during it.</p><p>Breach work often outlives the incident: the 72-hour clock keeps running after the service has recovered.</p></aside>
 </section>
 
 <section class="slide" id="check-first-action" data-lo="LO4">
@@ -347,6 +406,18 @@ override:  only by the executive named in the policy, logged with the evidence</
 <!-- ======================= SESSION 4 ======================= -->
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
+<section class="slide" id="review-triggers" data-lo="LO4">
+  <div class="kicker">When to write a review</div>
+  <h2>Set the review triggers before the incident, so nobody argues after it</h2>
+  <ul class="bullets">
+    <li>User-visible harm above a threshold, such as 20% of one budget</li>
+    <li>Any loss or exposure of data, as in INC-0731</li>
+    <li>Any on-call intervention: a rollback, a drained zone or a mode switch</li>
+    <li>A fault that a person reported before monitoring did</li>
+  </ul>
+  <aside class="notes"><p>The SRE book's chapter on postmortem culture lists common triggers: user-visible downtime or degradation beyond a threshold, data loss of any kind, on-call intervention such as a rollback or rerouting traffic, a resolution time above a threshold, and a monitoring failure. The 20% threshold is the release policy's, from Session 3.</p><p>In INC-0731 the alert caught the quality drop, but a customer reported the exposed address: that gap is a finding of its own.</p><p>Sources: Google SRE book, Postmortem Culture.</p></aside>
+</section>
+
 <section class="slide" id="blameless" data-lo="LO4">
   <div class="kicker">Blameless reviews</div>
   <h2>A blameless review asks what made the error easy, not who made it</h2>
@@ -371,6 +442,18 @@ override:  only by the executive named in the policy, logged with the evidence</
   <aside class="notes"><p>Each factor in the lab carries its evidence from the record (a chat line, a fact, a timeline entry). Factor 3 is why a quality bug became a personal data breach: an unsafe default in a dependency.</p></aside>
 </section>
 
+<section class="slide" id="impact-in-numbers" data-lo="LO4">
+  <div class="kicker">Lab 3.4 · the impact section</div>
+  <h2>State the impact in counts and minutes, not adjectives</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="stat center"><div class="big">1,900</div><div class="lbl">wrong Arabic answers between release and rollback</div></div>
+    <div class="stat center"><div class="big">40</div><div class="lbl">answers exposed another customer's name and address; 37 customers affected</div></div>
+    <div class="stat center"><div class="big">49 min</div><div class="lbl">from release to rollback: 35 before the page, 14 after</div></div>
+  </div>
+  <p class="small mt">Add the share of each budget spent, from the month's valid events: the number the release policy reads.</p>
+  <aside class="notes"><p>The figures are the facts in INC-0731's record. "Many customers were affected" cannot be checked or compared; 37 customers can, and the next review can say whether the actions worked.</p><p>The budget share links the review to Session 3: one incident above 20% of a budget needs a review with a first-priority action.</p></aside>
+</section>
+
 <section class="slide" id="owned-actions" data-lo="LO4">
   <div class="kicker">Corrective actions</div>
   <h2>An action has an owning role, a date and a check</h2>
@@ -381,6 +464,18 @@ override:  only by the executive named in the policy, logged with the evidence</
     <tr><td>Every model release through a canary with an Arabic quality gate</td><td>release engineer</td><td class="num">21</td><td>pipeline refuses a release without a verdict</td></tr>
   </table>
   <aside class="notes"><p>Three of the five actions from the lab. "Be more careful" has no check, so it is not an action. Owners are roles: people change jobs, roles stay.</p></aside>
+</section>
+
+<section class="slide" id="actions-to-closure" data-lo="LO4">
+  <div class="kicker">Following through</div>
+  <h2>A review is finished when its actions are closed, not when it is written</h2>
+  <ul class="bullets">
+    <li>Each action becomes a ticket in the owning team's queue, linked from the review</li>
+    <li>The reliability lead checks open actions weekly and reports late ones at the service review</li>
+    <li>An action closes only when its check passes, such as the regression test running in CI</li>
+    <li>A repeat incident with an open action is a finding about the process, not the team</li>
+  </ul>
+  <aside class="notes"><p>Reviews that end at the document change nothing. The share of actions closed by their due date is a fair measure of the review process itself.</p><p>Of INC-0731's five actions, three are due in 7 days, one in 14 and one in 21: put the dates where the owners will see them.</p></aside>
 </section>
 
 <section class="slide" id="case-to-test" data-lo="LO4">

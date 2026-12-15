@@ -13,7 +13,7 @@
       <div class="opt" data-why="Averages the slices, which lets English hide how close Arabic is to its objective">96.7%, within objective</div>
       <div class="opt" data-ok>Each language against its own objective, with its remaining budget</div>
       <div class="opt" data-why="Reports the best slice as if it were the service">97.8%, the higher of the two</div>
-      <div class="opt" data-why="Drops the measurement because it is sampled, when the interval makes a sample usable">Nothing until every answer is graded</div>
+      <div class="opt" data-why="Drops a sampled measurement, when its interval makes it usable">Nothing until every answer is graded</div>
     </div>
     <div class="callout tip why"><b>Why.</b> The objective is per language: Arabic has 19% of its budget left while English has 57%, and only the slices show it.</div>
   </div>
@@ -39,9 +39,9 @@
   <div class="kicker">Failure domains</div>
   <h2>A failure domain is everything that fails together</h2>
   <div class="cols cols-2 gap-s">
-    <div class="card c-teal"><h4>A node</h4><p class="small mb0">One machine and its accelerators: a disk, a driver or a power supply fails.</p></div>
+    <div class="card c-teal"><h4>A node</h4><p class="small mb0">One machine and its accelerators: a disk, driver or power supply fails.</p></div>
     <div class="card c-cyan"><h4>A zone</h4><p class="small mb0">A part of a data centre with its own power, cooling and network.</p></div>
-    <div class="card c-purple"><h4>A pool</h4><p class="small mb0">All nodes with one accelerator model or one driver version: one bad update hits them all.</p></div>
+    <div class="card c-purple"><h4>A pool</h4><p class="small mb0">Nodes sharing one accelerator model or driver version: one bad update hits all.</p></div>
     <div class="card c-coral"><h4>A shared part</h4><p class="small mb0">An index, a database or a provider that every replica needs.</p></div>
   </div>
   <p class="small mt">Headroom is real only if it survives the largest domain you can lose.</p>
@@ -79,7 +79,7 @@
   <h2>Size so the survivors of the largest loss carry the busiest hour</h2>
   <ul class="bullets">
     <li>Survivors needed: 7.64 / 2.13 = 3.6, so 4 replicas must remain after any zone is lost</li>
-    <li>With every zone up, the busiest hour still uses at most 80% of goodput: 5 replicas or more</li>
+    <li>With every zone up, the busiest hour uses at most 80% of goodput: 5 or more</li>
     <li>Two zones: each must hold 4, so 8 replicas. Three zones: each holds 2, so 6</li>
     <li>Four zones: each holds 2 (3 zones x 2 = 6 left), so 8: more zones do not always cost less</li>
   </ul>
@@ -96,7 +96,7 @@
     <tr><td>4 + 4</td><td class="num">8</td><td class="num">90%</td><td class="num">259,200</td></tr>
     <tr><td>3 + 3 + 3</td><td class="num">9</td><td class="num">60%</td><td class="num">291,600</td></tr>
   </table>
-  <p class="small mt">One replica-hour costs SAR 45 (a course figure); a month is 720 hours. Load after a loss = busiest hour / goodput of the survivors.</p>
+  <p class="small mt">A replica-hour costs SAR 45 (course figure); a month is 720 hours. Load after a loss = busiest hour / survivors' goodput.</p>
   <aside class="notes"><p>Why three zones win: the piece you can lose is a third of the fleet, not a half, so fewer spare replicas cover it. The choice between 6 and 9 is the owner's: 6 relies on shedding during a loss (next slides and Lab 2.4); 9 keeps every class whole for SAR 97,200 more a month.</p></aside>
 </section>
 
@@ -106,7 +106,7 @@
   <ul class="bullets">
     <li>With 2 + 2 + 2, losing a zone leaves 4 replicas at 1.91 requests a second each</li>
     <li>The replay without admission: 94.4% of tracking within 1.5 s, just under the 95% objective</li>
-    <li>Goodput was measured with a steady 16 in flight; real arrivals come in bursts, and bursts queue</li>
+    <li>Goodput was measured at a steady 16 in flight; real arrivals come in bursts</li>
     <li>So the design holds only with the shedding of Session 2 in front, or with more replicas</li>
   </ul>
   <aside class="notes"><p>This is the knee from AE-205 seen from the other side: near capacity, the tail grows much faster than the load. A design that runs at 90% of measured goodput during a loss has spent its headroom; say so in the standard instead of hoping.</p></aside>
@@ -133,7 +133,7 @@
     <tr><td>tracking database primary</td><td>zone-b</td><td>tracking</td><td>tracking stops until a failover</td></tr>
     <tr><td>quality grading queue</td><td>zone-c</td><td>monitoring</td><td>users unaffected; the quality indicator goes blind</td></tr>
   </table>
-  <p class="small mt">Spreading the replicas does not spread the index: losing zone-a still breaks help answers on every replica.</p>
+  <p class="small mt">Spreading replicas does not spread the index: losing zone-a breaks help answers on every replica.</p>
   <aside class="notes"><p>From labs/data/dependencies.csv. The quality queue is the subtle one: losing it does not hurt users, but it blinds the burn-rate alert of Day 3, so a quality regression during the loss would go unseen. Ask: which of the three would you fix first, and who owns it?</p></aside>
 </section>
 
@@ -229,10 +229,34 @@ review:        monthly, and before any planned sale or campaign</code></pre>
   <ul class="bullets">
     <li>A request shed at the gateway costs microseconds and returns at once</li>
     <li>A request that times out in the engine used capacity and still failed</li>
-    <li>A queued P2 request older than 1 s would miss its objective anyway: drop it</li>
     <li>Tell the user in their language: "The parcel assistant is busy; try again in a minute"</li>
   </ul>
   <aside class="notes"><p>Shedding is the first degraded mode (LO3): service kept for the most important traffic. The message matters: a silent failure invites a retry, a clear one invites patience.</p></aside>
+</section>
+
+<section class="slide" id="queue-bound" data-lo="LO2">
+  <div class="kicker">How long a queue</div>
+  <h2>A queue longer than the objective allows only stores failures</h2>
+  <ul class="bullets">
+    <li>At its cap, a replica starts one request as another ends: about 2.13 a second</li>
+    <li>The third in line waits about 3 / 2.13 = 1.4 s, plus 0.21 s to its first token: 1.6 s</li>
+    <li>So a P1 or P2 request third in line or later fails anyway</li>
+  </ul>
+  <div class="callout tip mt"><b>Size each queue from its class's promise.</b> Lab 2.2 drops P2 after 1 s, with margin; P3 may wait 30 s.</div>
+  <aside class="notes"><p>The arithmetic uses the capacity standard: goodput 2.13 a second per replica at 16 in flight, and a first-token p95 of 211 ms at that point. These are averages, so treat the depth as a starting value and confirm it by replay. Lab 2.2 drops a queued P2 request after 1 s: 1 s plus 0.21 s still fits inside 1.5 s, the objective of both P1 and P2.</p><p>A long queue looks kind, because nobody is refused. In fact it turns a refusal the user could act on into a wait that ends in the same failure.</p></aside>
+</section>
+
+<section class="slide" id="shed-counts" data-lo="LO2">
+  <div class="kicker">Shedding and the budget</div>
+  <h2>A shed request is a bad event: shedding spends budget too</h2>
+  <ul class="bullets">
+    <li>Day 1's indicator counts a 429 as a failure: a shed P2 request is a bad event</li>
+    <li>Lab 2.2's 20-minute surge shed 480 P2 requests on one replica</li>
+    <li>On all five replicas: 5 x 480 = 2,400, or 14% of a month's availability budget (17,211)</li>
+    <li>Deferred P3 work is not bad while it meets its 30 s promise</li>
+  </ul>
+  <div class="callout warn mt"><b>Shedding chooses whose budget to spend.</b> It does not make overload free.</div>
+  <aside class="notes"><p>Work it aloud: 2,400 / 17,211 = 0.139. One 20-minute surge on the whole fleet spends about a seventh of the month's availability budget, before any incident. That is why the capacity standard asks for a review before every planned sale or campaign (Day 3 shows two campaign evenings that did exactly this to the first-token budget).</p><p>Decide in the indicator specification how shed and deferred requests count, and write it down with the reason, like every other exclusion.</p></aside>
 </section>
 
 <section class="slide" id="check-shed" data-lo="LO2">
@@ -318,6 +342,29 @@ review:        monthly, and before any planned sale or campaign</code></pre>
   <aside class="notes"><p>Each mode has its own disclosure, in English and in Arabic; the Arabic line is the cache-mode text an Arabic question receives. The texts are U.DISCLOSURE in the helper module. The lab checks that 100% of degraded answers start with the disclosure. Users decide what to trust when they are told.</p></aside>
 </section>
 
+<section class="slide" id="mode-entry-exit" data-lo="LO3">
+  <div class="kicker">Mode changes</div>
+  <h2>Enter a mode on a held signal; leave after a longer healthy spell</h2>
+  <pre class="code s" data-file="Degraded modes: entry and exit (course example)"><code>fallback  enter: 3 failed health checks in 30 s, or first-token p95 &gt; 5 s for 2 min
+          leave: healthy for 10 min; 10% of help traffic back first, then all
+cache     enter: retrieval errors &gt; 20% for 1 min;  leave: &lt; 1% for 5 min
+template  enter: engine and fallback both down;   leave: either healthy for 10 min</code></pre>
+  <p class="small mt">Modes that switch every minute confuse users and hide the cause.</p>
+  <aside class="notes"><p>The numbers are a course example, agreed with the service owner and then tested by the chaos experiments of Session 4. Two rules matter more than the values: the exit waits longer than the entry, and the return is gradual, so a recovered engine meets a share of real traffic before all of it.</p><p>Every switch is logged with its signal: the incident review of Day 3 reads these lines to see when users were in which mode.</p></aside>
+</section>
+
+<section class="slide" id="degraded-budget" data-lo="LO3">
+  <div class="kicker">Modes and the budget</div>
+  <h2>A degraded mode spends the quality budget slowly; an outage spends availability fast</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="stat center"><div class="big">200×</div><div class="lbl">availability burn with the engine down and no mode: 100% fail ÷ 0.5%</div></div>
+    <div class="stat center"><div class="big">3×</div><div class="lbl">the most quality burn of a mode that keeps the 85% minimum: 15% ÷ 5%</div></div>
+    <div class="stat center"><div class="big">3.6 h · 10 d</div><div class="lbl">how long a 30-day budget lasts at 200× and at 3×</div></div>
+  </div>
+  <p class="small mt">720 hours / 200 = 3.6 hours; 30 days / 3 = 10 days.</p>
+  <aside class="notes"><p>Burn rate, which Day 3 uses for alerts, is the failure share divided by the share the objective allows. The 85% floor is the minimum service per language; the 95% quality objective allows 5% failures. Lab 2.3's pass rates come from a hard test set, so they test the floor; the burn in production comes from Day 1's sampled indicator.</p><p>A degraded mode is a trade the owner signs: spend a little quality budget each hour instead of the whole availability budget in an afternoon. The objectives document should say how long a mode may run before the owner is asked again, for example when its quality budget falls below the 25% of the release policy.</p></aside>
+</section>
+
 <section class="slide" id="check-mode" data-lo="LO3">
   <div class="kicker">Checkpoint</div>
   <h2>The fallback passes overall</h2>
@@ -353,7 +400,7 @@ review:        monthly, and before any planned sale or campaign</code></pre>
     <div class="arrow">→</div>
     <div class="step c-coral"><b>Compare</b>or abort</div>
   </div>
-  <p class="small mt">Fault injectors such as Chaos Mesh (in a cluster) or Toxiproxy (on a connection) do the injecting; the method is the same in the lab's simulator.</p>
+  <p class="small mt">Chaos Mesh (in a cluster) or Toxiproxy (on a connection) inject faults; the lab's simulator follows the same method.</p>
   <aside class="notes"><p>Write the abort condition first. In production the blast radius is one replica's share of traffic behind a flag, never the whole service. The lab's minimum service: tracking answered for 95%, p95 within 5 s, no silent failures.</p></aside>
 </section>
 
@@ -399,7 +446,7 @@ review:        monthly, and before any planned sale or campaign</code></pre>
     <div class="card c-teal"><h4>Hypothesis</h4><p class="small mb0">With three zones of two, losing any one zone at the busiest hour keeps 95% of tracking within 1.5 s.</p></div>
     <div class="card c-coral"><h4>Abort if</h4><p class="small mb0">Tracking within 1.5 s falls below 90% for one minute, in the real service behind a flag.</p></div>
   </div>
-  <p class="small mt">The blast radius is the part of the service exposed to the fault. Start with one replica's share of traffic, not a whole zone.</p>
+  <p class="small mt">Blast radius: the part of the service exposed to the fault. Start with one replica's share, not a whole zone.</p>
   <aside class="notes"><p>Session 1 sized the fleet on paper and with one replay without admission. This experiment asks whether the whole design, capacity plus the gateway of Session 2, keeps the promise. In production a zone loss is rehearsed by draining a zone's replicas behind a flag, never by cutting power.</p></aside>
 </section>
 
@@ -436,9 +483,9 @@ p95 latency in any mode:    &lt;= 5 s (so the provider timeout is 3 s)</code></p
       <div class="opt" data-why="Reads the row without the gateway as the design, when the gateway is part of it">The placement fails: add a third replica to each zone</div>
       <div class="opt" data-ok>The placement holds with the gateway; record the shed help questions as its cost</div>
       <div class="opt" data-why="Rounds a miss into a pass and drops the protection that made it hold">The gateway is not needed: 94.4% is close enough to 95%</div>
-      <div class="opt" data-why="Ignores the 6.7% of help questions that were shed during the loss">The placement holds and no user notices the loss</div>
+      <div class="opt" data-why="Ignores the 6.7% of help questions shed during the loss">The placement holds and no user notices the loss</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> The design is capacity plus admission. It keeps tracking within its objective, and the price is written down: 6.7% of help questions told to try again.</div>
+    <div class="callout tip why"><b>Why.</b> The design is capacity plus admission: tracking keeps its objective, and the price is written down.</div>
   </div>
   <aside class="notes"><p>Answer: B. Option A is not wrong as a choice, but it is a different design at SAR 97,200 a month more; the experiment answers whether this design holds.</p></aside>
 </section>
@@ -462,7 +509,7 @@ p95 latency in any mode:    &lt;= 5 s (so the provider timeout is 3 s)</code></p
   <div class="kicker">Next</div>
   <h2>Day 3: incidents and release policy</h2>
   <ul class="bullets">
-    <li>Session 2 is a game day without AI assistance: you will take the roles of incident lead, operator and scribe</li>
+    <li>Session 2 is a game day without AI: incident lead, operator and scribe</li>
     <li>Optional reading: the Site Reliability Engineering (SRE) workbook chapters on alerting on service level objectives and its example error budget policy</li>
   </ul>
   <aside class="notes"><p>Form groups of three tonight for the game day if the room allows; otherwise form them at the start of Session 2.</p></aside>

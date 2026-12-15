@@ -86,6 +86,29 @@ decision   do not admit; obtain from the publisher and verify its signature</cod
   <aside class="notes"><p>The mirror's record lists the publisher's hashes, correctly: only hashing the received file shows the change. Ask: what if the mirror had changed the list too? That question is the next session.</p></aside>
 </section>
 
+<section class="slide" id="pin-revision" data-lo="LO5">
+  <div class="kicker">Pinning</div>
+  <h2>Pin a model by its exact revision, never by its name</h2>
+  <ul class="bullets">
+    <li>A name or a branch such as "main" can point to different files tomorrow</li>
+    <li>The provenance record holds the source, the exact revision and every file's hash</li>
+    <li>The pipeline downloads that revision only; a new revision needs a new review</li>
+  </ul>
+  <aside class="notes"><p>Model hubs built on git let you name a commit. A commit's files cannot change; a branch can move to new files at any time. The same rule holds for container images: pin by digest, not by tag.</p><p>Pinning makes the download repeatable. It does not prove the files are the publisher's: that still needs the hash check and, in Session 2, the signature.</p></aside>
+</section>
+
+<section class="slide" id="verify-at-load" data-lo="LO5">
+  <div class="kicker">Where to check</div>
+  <h2>Check the bytes at every hop, not only at download</h2>
+  <ul class="bullets">
+    <li>At download: hashes against the publisher's list, as in Lab 4.1</li>
+    <li>At admission: the release gate of Session 3</li>
+    <li>At load: the serving start-up checks the folder before the engine reads it</li>
+    <li>A copy changed between two hops fails at the next check</li>
+  </ul>
+  <aside class="notes"><p>Storage, caches and node disks between the registry and the engine are hops too, as the first slide of the day showed. The check at load costs one read of the files, which the engine makes anyway.</p><p>If the check at load fails, the replica must not start: a replica that serves an unchecked model is worse than one fewer replica, and Day 2's headroom covers a missing one.</p></aside>
+</section>
+
 <section class="slide" id="hash-list-limit" data-lo="LO5">
   <div class="kicker">What goes wrong</div>
   <h2>A hash list from the same place as the files proves nothing</h2>
@@ -180,6 +203,29 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
     <tr class="hl"><td>original folder, a different public key</td><td>key mismatch</td></tr>
   </table>
   <aside class="notes"><p>The error names the file: that is the value of a per-file manifest. Restore the file and it verifies again.</p></aside>
+</section>
+
+<section class="slide" id="key-custody" data-lo="LO5">
+  <div class="kicker">The release key</div>
+  <h2>Guard the release key like access to production</h2>
+  <ul class="bullets">
+    <li>The private key lives in a hardware module or the cloud's key service, never in a repository</li>
+    <li>Only the release pipeline can sign with it; nobody can export it</li>
+    <li>Every signature is logged: which folder, which pipeline run, and when</li>
+  </ul>
+  <aside class="notes"><p>Lab 4.2 writes a private key to the artifacts folder only because it is a lab, and the lab checks that git ignores that folder. In production, anyone who can use the key can make any folder pass the gate.</p><p>The signing log is the evidence a reviewer asks for: a signature with no matching pipeline run is a finding.</p></aside>
+</section>
+
+<section class="slide" id="key-rotation" data-lo="LO5">
+  <div class="kicker">Losing a key</div>
+  <h2>Plan for a leaked key before one leaks</h2>
+  <ul class="bullets">
+    <li>The pipeline trusts a short list of public keys, each with a start and an end date</li>
+    <li>Rotate on a schedule: new releases are signed with the new key</li>
+    <li>If a key leaks, remove it from the list at once</li>
+    <li>Then re-sign every model still in service, after checking its files against their recorded hashes</li>
+  </ul>
+  <aside class="notes"><p>The hash check before re-signing matters: re-signing files that were changed while the key was exposed would give a planted change a fresh, valid signature.</p><p>Keyless signing avoids long-lived keys, but moves the trust to the identity: the verifier must check which identity and which provider signed.</p></aside>
 </section>
 
 <section class="slide" id="what-signature-proves" data-lo="LO5">
@@ -281,6 +327,28 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
         models.example/signature: "verified"
         models.example/licence: "Apache-2.0 | MIT"</code></pre>
   <aside class="notes"><p>Kyverno is one example of an admission controller; current Kyverno documents failureAction per validate rule (the older spec.validationFailureAction is deprecated). The cluster trusts the gate's annotations: who may write them is itself a control to review.</p><p>Sources: Kyverno documentation, Validate Rules.</p></aside>
+</section>
+
+<section class="slide" id="bom-with-release" data-lo="LO5">
+  <div class="kicker">Keeping the records</div>
+  <h2>Keep the bill of materials with the release record</h2>
+  <ul class="bullets">
+    <li>Store the BOM, the signature bundle and the gate log under the release's version</li>
+    <li>An incident review can then say which files were serving at each minute</li>
+    <li>When a component turns out faulty, or its licence changes, search the BOMs for every release that uses it</li>
+  </ul>
+  <aside class="notes"><p>The search is the main return on a BOM: "where do we run this file?" gets an answer in minutes, not days. Day 3's timeline would have named v2.4's files from the record instead of from memory.</p><p>The BOMs are classified data too: they name suppliers, versions and keys (two slides on).</p></aside>
+</section>
+
+<section class="slide" id="gate-fails-closed" data-lo="LO5">
+  <div class="kicker">When the gate breaks</div>
+  <h2>The gate fails closed: no verdict means no admission</h2>
+  <ul class="bullets">
+    <li>If the verifier crashes, times out or cannot read the BOM, the decision is reject, with that reason</li>
+    <li>An emergency override needs two roles to approve, and is logged and reviewed</li>
+    <li>Start in audit mode: log what the gate would refuse for a week, then enforce</li>
+  </ul>
+  <aside class="notes"><p>Kyverno names the two settings Audit and Enforce: Audit reports a violation and lets the resource through; Enforce blocks it. A week in Audit shows what Enforce would have broken.</p><p>An override that nobody reviews becomes the normal path. Count overrides in the monthly service review.</p></aside>
 </section>
 
 <section class="slide" id="classification-note" data-lo="LO5">

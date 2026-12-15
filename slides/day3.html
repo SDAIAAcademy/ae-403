@@ -311,13 +311,13 @@
 
 <section class="slide" id="freeze-thaw" data-lo="LO1">
   <div class="kicker">Lab 3.3 · Arabic quality over the quarter</div>
-  <h2>A freeze ends when the bad days leave the 30-day window</h2>
+  <h2>A freeze ends when enough bad days leave the 30-day window</h2>
   <div class="cols cols-3 gap-s">
     <div class="stat center"><div class="big">44%</div><div class="lbl">left on day 74, when R-05 breaks Arabic digits</div></div>
     <div class="stat center"><div class="big">21%</div><div class="lbl">on day 76: frozen until day 104</div></div>
     <div class="stat center"><div class="big">26%</div><div class="lbl">on day 105: thawed, behind a canary</div></div>
   </div>
-  <p class="small mt">Nobody lifts the freeze. It ends when days 74 to 76 are older than 30 days, so a freeze after a large incident lasts about a month.</p>
+  <p class="small mt">Nobody lifts the freeze. Day 74 leaves the window on day 105 and the budget is back above 25%, so a freeze after a large incident lasts about a month.</p>
   <aside class="notes"><p>Lab 3.3, step 3: remaining budget per day over the 30 days before the day. The bad days of INC-0815 enter the window on days 75 to 77 and leave it on days 105 to 107. A team that wants a shorter freeze has one honest lever: fewer bad events.</p></aside>
 </section>
 

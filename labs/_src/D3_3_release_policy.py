@@ -109,12 +109,13 @@ U.keep("lab_3_3_remaining", rem)
 frozen = {o: rem[rem[o] < POLICY["canary"]].day.tolist() for o in ("availability", "ttft", "quality_ar", "quality_en")}
 spans = {o: (d[0], d[-1]) for o, d in frozen.items() if d}
 print("frozen days (first, last) per objective:", spans)
-U.ok(spans.get("quality_ar") == (76, 104), "Arabic quality: frozen from day 76, thawed on day 105 when the bad days leave the window")
+U.ok(spans.get("quality_ar") == (76, 104), "Arabic quality: frozen from day 76, thawed on day 105 when day 74 leaves the window")
 U.ok(spans.get("availability") == (62, 91), "availability: frozen for the 30 days after the failover of day 61")
 
 # %% [markdown]
-# **Look at** the thaw: no one lifts the freeze. It ends when the 30-day window no longer holds the
-# bad days, which is why a freeze after a large incident lasts about a month.
+# **Look at** the thaw: no one lifts the freeze. It ends when enough bad days leave the 30-day
+# window: day 74 leaves on day 105 and the remaining budget is back above 25%. That is why a freeze
+# after a large incident lasts about a month.
 #
 # ## 4 · Burn caused by a dependency
 #

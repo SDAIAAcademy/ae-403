@@ -81,9 +81,9 @@
     <li>Survivors needed: 7.64 / 2.13 = 3.6, so 4 replicas must remain after any zone is lost</li>
     <li>With every zone up, the busiest hour uses at most 80% of goodput: 5 or more</li>
     <li>Two zones: each must hold 4, so 8 replicas. Three zones: each holds 2, so 6</li>
-    <li>Four zones: each holds 2 (3 zones x 2 = 6 left), so 8: more zones do not always cost less</li>
+    <li>Four equal zones: 2 each (6 left after a loss), so 8: more zones do not always cost less</li>
   </ul>
-  <aside class="notes"><p>The rule has two lines because they protect different things: the first protects the objective during a loss, the second keeps normal days below the knee. In the lab, size_for_zone_loss applies both and returns the cheapest placement. N+1 thinking (one spare replica) is the special case where the failure domain is a single node.</p></aside>
+  <aside class="notes"><p>The rule has two lines because they protect different things: the first protects the objective during a loss, the second keeps normal days below the knee. In the lab, size_for_zone_loss applies both to zones of equal size and returns the cheapest placement. N+1 thinking (one spare replica) is the special case where the failure domain is a single node.</p><p>Unequal zones change the four-zone line: 2 + 2 + 1 + 1 also leaves 4 after any single loss, with 6 replicas, and a spread rule that allows one replica of difference permits it. The general test is the same for any placement: total minus the largest zone must be at least the survivors needed.</p></aside>
 </section>
 
 <section class="slide" id="zones-cost" data-lo="LO2">
@@ -121,7 +121,7 @@
     whenUnsatisfiable: DoNotSchedule        # refuse a placement that breaks the spread
     labelSelector: {matchLabels: {app: assistant-engine}}</code></pre>
   <p class="small mt">Without the rule, a scheduler may place four of six replicas in one zone after a restart, and the sizing is gone.</p>
-  <aside class="notes"><p>Kubernetes Pod Topology Spread Constraints; AE-307 owns cluster placement. The reliability standard says the spread must exist, and a check (a daily count of replicas per zone) proves it still holds after restarts and upgrades.</p><p>Sources: Kubernetes documentation, Pod Topology Spread Constraints.</p></aside>
+  <aside class="notes"><p>Kubernetes Pod Topology Spread Constraints; AE-307 owns cluster placement. The reliability standard says the spread must exist, and a check (a daily count of replicas per zone) proves it still holds after restarts and upgrades. The check is needed because the scheduler applies the rule only when it places a pod: the documentation's known limitations say removing pods, for example scaling down, can leave the spread unbalanced.</p><p>Sources: Kubernetes documentation, Pod Topology Spread Constraints.</p></aside>
 </section>
 
 <section class="slide" id="hidden-domain" data-lo="LO2">

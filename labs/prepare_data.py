@@ -2,7 +2,8 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""Write the synthetic case-study data of AE-403 (Rasael Post and Parcels, the Athar assistant).
+"""Write the synthetic case-study data of AE-403 (a national postal and parcels operator, the case
+organisation, and its parcel assistant).
 
     uv run prepare_data.py
 
@@ -99,8 +100,7 @@ ASPECTS = [
     ("complaints", "الشكاوى", "Complaints are answered within {d} days.", "يُرد على الشكاوى خلال {d} أيام."),
     ("insurance", "التأمين", "Insurance covers up to SAR {n}.", "يغطي التأمين حتى {n} ريال."),
 ]
-REGIONS = [("Riyadh", "الرياض"), ("Jeddah", "جدة"), ("Dammam", "الدمام"), ("Makkah", "مكة المكرمة"), ("Madinah", "المدينة المنورة"),
-           ("Abha", "أبها"), ("Tabuk", "تبوك"), ("Hail", "حائل"), ("Jazan", "جازان"), ("Buraydah", "بريدة")]
+REGIONS = [(f"City C{k}", f"مدينة C{k}") for k in range(1, 11)]  # coded city labels
 
 
 def fact_values(r, aspect):
@@ -127,11 +127,11 @@ def articles():
                     i += 1
                     if lang == "en":
                         title = f"{se.capitalize()} in {re_}: {ae}"
-                        body = (f"This article explains the {ae} for {se} at Rasael branches in {re_}. " + te.format(**vals) +
+                        body = (f"This article explains the {ae} for {se} at the postal operator's branches in {re_}. " + te.format(**vals) +
                                 " Rules can change; the article date shows the last update.")
                     else:
                         title = f"{sa} في {ra}: {aa}"
-                        body = (f"توضح هذه المقالة {aa} لخدمة {sa} في فروع رسائل في {ra}. " + ta.format(**vals) +
+                        body = (f"توضح هذه المقالة {aa} لخدمة {sa} في فروع مشغِّل البريد في {ra}. " + ta.format(**vals) +
                                 " قد تتغير القواعد، ويبين تاريخ المقالة آخر تحديث.")
                     out.append({"id": f"HA-{i:04d}", "lang": lang, "topic": f"{si:02d}-{ai}-{ri}", "title": title,
                                 "body": body, "facts": [fact], "updated_day": day})
@@ -144,7 +144,8 @@ def parcel_id(r):
 
 AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 NAMES = ["C-0101", "C-0102", "C-0103", "C-0104", "C-0105", "C-0106", "C-0107", "C-0108", "C-0109"]  # coded customer labels
-STREETS = ["Al-Orouba Road", "King Fahd Road", "Al-Takhassusi Street", "Prince Sultan Road", "Al-Madinah Road"]
+STREETS = ["Street S-01", "Street S-02", "Street S-03", "Street S-04", "Street S-05"]  # coded street labels
+STREETS_AR = {s: "شارع " + s.split(" ")[1] for s in STREETS}
 
 
 def questions_and_answers(arts):
@@ -177,9 +178,9 @@ def questions_and_answers(arts):
             good = r.random() < quality[(mode, q["lang"])]
             facts = q["facts"] if good else [f for f in q["facts"][:-1]] + (["unknown"] if q["lang"] == "en" else ["غير معروف"])
             if q["lang"] == "en":
-                text = "According to Rasael's help articles: " + "; ".join(facts) + "."
+                text = "According to the postal operator's help articles: " + "; ".join(facts) + "."
             else:
-                text = "بحسب مقالات المساعدة لدى رسائل: " + "، ".join(facts) + "."
+                text = "بحسب مقالات المساعدة لدى مشغِّل البريد: " + "، ".join(facts) + "."
             ans.append({"qid": q["id"], "mode": mode, "answer": text})
     # the answer cache: saved answers for frequent help questions, some stale, some personal
     by_id = {a["id"]: a for a in arts}
@@ -204,7 +205,7 @@ def questions_and_answers(arts):
         lang = "en" if k < 4 else "ar"
         key = (f"where is my parcel {pid}?" if lang == "en" else f"أين طردي {pid}؟")
         text = (f"Your parcel {pid} for Customer {name}, {street}, house {r.randint(3, 90)}, is out for delivery." if lang == "en"
-                else f"طردك {pid} باسم العميل {name}، {street}، منزل {r.randint(3, 90)}، خرج للتوصيل.")
+                else f"طردك {pid} باسم العميل {name}، {STREETS_AR[street]}، منزل {r.randint(3, 90)}، خرج للتوصيل.")
         cache.append({"key": key, "lang": lang, "intent": "tracking", "answer": text, "cached_day": 29, "article": None})
     r.shuffle(cache)
     return qs, ans, cache, sorted(stale)
@@ -383,6 +384,87 @@ def traffic():
     write_csv(DATA / "overload_trace.csv", trace)
 
 
+# ---------------------------------------------------------------- capacity and failure domains (Labs 2.1, 2.2, 2.4)
+
+def capacity_and_domains():
+    # The model platform team's measurement of one replica (the AE-205 method: a load test of one
+    # replica at rising concurrency, on the postal operator's language mix). The labs start from it.
+    write_json(DATA / "capacity_standard.json", {
+        "measured_by": "model platform team, load test of one replica on the real language mix",
+        "operating_point_in_flight": 16, "goodput_rps_per_replica": 2.13, "ttft_p95_ms_at_operating_point": 211,
+        "peak_goodput_rps_per_replica": 2.16, "headroom_all_up": 0.25,
+        "replicas_today": {"zone-a": 3, "zone-b": 2}, "replica_hour_sar": 45,
+    })
+    # Where each part of the parcel assistant runs. A part in one zone is a failure domain shared by every feature that needs it.
+    deps = [
+        ("gateway", "zone-a zone-b zone-c", "tracking help", "the request path; no degraded mode", "platform team"),
+        ("engine replicas", "zone-a zone-b", "help", "the fallback model or the cache (Session 3)", "model platform team"),
+        ("retrieval index", "zone-a", "help", "cached answers for part of the help questions, plain declines for the rest", "search team"),
+        ("answer cache", "zone-a zone-b zone-c", "help", "none needed: a miss goes to the model", "platform team"),
+        ("tracking API", "zone-a zone-b zone-c", "tracking", "none: tracking answers need it", "tracking API team"),
+        ("tracking database primary", "zone-b", "tracking", "none: writes and fresh reads stop until a failover", "tracking API team"),
+        ("model weight store", "zone-a zone-b zone-c", "start-up", "running replicas keep serving; new ones cannot start", "model platform team"),
+        ("quality grading queue", "zone-c", "monitoring", "users unaffected; the quality indicator goes blind", "answer-quality team"),
+    ]
+    write_csv(DATA / "dependencies.csv", [
+        {"part": p, "zones": z, "needed_for": n, "if_lost": i, "owner": o} for p, z, n, i, o in deps])
+
+
+# ---------------------------------------------------------------- a quarter of budgets and releases (Lab 3.3)
+
+def quarter():
+    r = rng("quarter")
+    targets = {"availability": 0.995, "ttft": 0.95, "quality_ar": 0.95, "quality_en": 0.95}
+    rows = []
+    for day in range(1, 121):
+        weekday = 1.0 + (0.08 if day % 7 in (5, 6) else 0.0)
+        valid = int(round(140000 * weekday * r.uniform(0.96, 1.04)))
+        # availability: a tracking database failover on day 61 (dependency, 150 minutes)
+        bad_av = binom(r, valid, 0.0008)
+        inc_av = 13500 + r.randint(-300, 300) if day == 61 else 0
+        ok = valid - bad_av - inc_av
+        # first token: two slow evenings on days 98 and 99 (load)
+        slow = day in (98, 99)
+        bad_tt = binom(r, ok, 0.015)
+        inc_tt = binom(r, ok, 0.13) if slow else 0
+        # quality: an Arabic index refresh (release R-05) breaks Arabic answers on days 74, 75 and half of 76
+        graded_ar = binom(r, int(valid * 0.6), 0.06)
+        graded_en = binom(r, int(valid * 0.4), 0.06)
+        bad_ar = binom(r, graded_ar, 0.028)
+        drop = {74: 1.0, 75: 1.0, 76: 0.5}.get(day, 0.0)
+        inc_ar = int(round(binom(r, graded_ar, 0.172) * drop)) if drop else 0
+        bad_en = binom(r, graded_en, 0.022)
+        for obj, v, b, ib, inc in (
+                ("availability", valid, bad_av, inc_av, "INC-0802" if inc_av else ""),
+                ("ttft", ok, bad_tt, inc_tt, "INC-0838" if inc_tt else ""),
+                ("quality_ar", graded_ar, bad_ar, inc_ar, "INC-0815" if inc_ar else ""),
+                ("quality_en", graded_en, bad_en, 0, "")):
+            rows.append({"day": day, "objective": obj, "target": targets[obj], "valid": v,
+                         "bad": b + ib, "incident_bad": ib, "incident": inc})
+    write_csv(DATA / "quarter_budget.csv", rows)
+    write_csv(DATA / "quarter_incidents.csv", [
+        {"id": "INC-0802", "first_day": 61, "last_day": 61, "objective": "availability", "cause_class": "dependency",
+         "cause": "tracking database failover in zone-b, 150 minutes", "owner": "tracking API team", "owner_froze_releases": "yes"},
+        {"id": "INC-0815", "first_day": 74, "last_day": 76, "objective": "quality_ar", "cause_class": "release",
+         "cause": "R-05 Arabic help index refresh dropped digit normalisation", "owner": "search team", "owner_froze_releases": "no"},
+        {"id": "INC-0838", "first_day": 98, "last_day": 99, "objective": "ttft", "cause_class": "load",
+         "cause": "two campaign evenings above the busiest hour of the capacity standard", "owner": "model platform team", "owner_froze_releases": "no"},
+    ])
+    write_csv(DATA / "quarter_requests.csv", [
+        {"id": "R-01", "day": 35, "change": "Shorter English system prompt", "change_class": "prompt", "touches": "quality_en", "fixes": ""},
+        {"id": "R-02", "day": 48, "change": "Raise the engine's batch size to 24", "change_class": "engine", "touches": "ttft availability", "fixes": ""},
+        {"id": "R-03", "day": 63, "change": "New gateway rate limits for staff summaries", "change_class": "config", "touches": "availability", "fixes": ""},
+        {"id": "R-04", "day": 66, "change": "Gateway security patch", "change_class": "security", "touches": "availability", "fixes": ""},
+        {"id": "R-05", "day": 72, "change": "Arabic help index refresh", "change_class": "index", "touches": "quality_ar", "fixes": ""},
+        {"id": "R-06", "day": 78, "change": "Model v2.6 for all languages", "change_class": "model", "touches": "quality_ar quality_en ttft", "fixes": ""},
+        {"id": "R-07", "day": 80, "change": "Restore digit normalisation in the Arabic index", "change_class": "reliability", "touches": "quality_ar", "fixes": "INC-0815"},
+        {"id": "R-08", "day": 86, "change": "New English greeting text", "change_class": "prompt", "touches": "quality_en", "fixes": ""},
+        {"id": "R-09", "day": 95, "change": "Model v2.6 for all languages, second request", "change_class": "model", "touches": "quality_ar quality_en ttft", "fixes": ""},
+        {"id": "R-10", "day": 101, "change": "Engine scheduler upgrade", "change_class": "engine", "touches": "ttft", "fixes": ""},
+        {"id": "R-11", "day": 108, "change": "Model v2.6 for all languages, third request", "change_class": "model", "touches": "quality_ar quality_en ttft", "fixes": ""},
+    ])
+
+
 # ---------------------------------------------------------------- the replayed day (Lab 3.1)
 
 def replay_day():
@@ -399,7 +481,7 @@ def replay_day():
     write_csv(DATA / "replay_day.csv", rows)
     write_csv(DATA / "deploy_log.csv", [
         {"slot": 40, "change": "help index refresh (English)", "version": "index-2026-44"},
-        {"slot": 130, "change": "model update", "version": "athar-v2.4"},
+        {"slot": 130, "change": "model update", "version": "assistant-v2.4"},
         {"slot": 210, "change": "gateway configuration", "version": "gw-118"},
     ])
 
@@ -422,7 +504,7 @@ def incident():
         (180, "decision", "Notification sent to SDAIA through the national platform; customers informed by text message."),
     ]
     rec = {
-        "id": "INC-0731", "service": "Athar", "severity": "SEV-2",
+        "id": "INC-0731", "service": "Parcel assistant", "severity": "SEV-2",
         "summary": "After the v2.4 model update, Arabic tracking questions with Eastern Arabic digits returned other customers' parcel records.",
         "timeline": [{"minute": m, "kind": k, "event": e} for m, k, e in timeline],
         "chat": [
@@ -442,7 +524,7 @@ def incident():
         other = parcel_id(r)
         q = f"أين طردي {asked.translate(AR_DIGITS)}؟"
         cases.append({"case": f"C{k + 1:02d}", "question": q, "asked_parcel": asked,
-                      "answers": {"v2.4": f"طردك {other} خرج للتوصيل إلى {r.choice(STREETS)}.",
+                      "answers": {"v2.4": f"طردك {other} خرج للتوصيل إلى {STREETS_AR[r.choice(STREETS)]}.",
                                   "v2.4.1": f"طردك {asked} {r.choice(['في مركز الفرز', 'خرج للتوصيل', 'سُلِّم إلى خزانة الطرود'])}."}})
     write_jsonl(DATA / "incident" / "cases.jsonl", cases)
 
@@ -452,7 +534,7 @@ def incident():
 def model_files(name: str, seed_tag: str, licence: str):
     r = rng(seed_tag)
     files = {
-        "config.json": json.dumps({"model_type": "athar-small", "hidden_size": 512, "num_layers": 8, "vocab_size": 32000}, indent=1) + "\n",
+        "config.json": json.dumps({"model_type": "assistant-small", "hidden_size": 512, "num_layers": 8, "vocab_size": 32000}, indent=1) + "\n",
         "generation_config.json": json.dumps({"max_new_tokens": 320, "temperature": 0.2}, indent=1) + "\n",
         "tokenizer.json": json.dumps({"version": "1.0", "model": {"type": "BPE", "vocab_size": 32000}}, indent=1) + "\n",
         "LICENSE": licence + "\n",
@@ -465,9 +547,9 @@ def model_files(name: str, seed_tag: str, licence: str):
 def models():
     root = DATA / "models"
     specs = [
-        ("athar-small-v1", "small", "Apache-2.0\nLicensed under the Apache License, Version 2.0."),
-        ("athar-small-v1-mirror", "small", "Apache-2.0\nLicensed under the Apache License, Version 2.0."),
-        ("athar-tiny-q4", "tiny", "LicenseRef-Research-Only\nResearch use only. Commercial use and redistribution are not permitted."),
+        ("assistant-small-v1", "small", "Apache-2.0\nLicensed under the Apache License, Version 2.0."),
+        ("assistant-small-v1-mirror", "small", "Apache-2.0\nLicensed under the Apache License, Version 2.0."),
+        ("assistant-tiny-q4", "tiny", "LicenseRef-Research-Only\nResearch use only. Commercial use and redistribution are not permitted."),
     ]
     provenance = []
     for name, tag, lic in specs:
@@ -489,8 +571,8 @@ def models():
             publisher[fn] = hashlib.sha256(text.encode("utf-8")).hexdigest()
         provenance.append({
             "artefact": name,
-            "publisher": "Rasael ML platform team" if tag == "small" else "an external research group",
-            "source": "models.rasael.example/athar-small" if tag == "small" else "research.example/athar-tiny",
+            "publisher": "the operator's ML platform team" if tag == "small" else "an external research group",
+            "source": "models.example/assistant-small" if tag == "small" else "research.example/assistant-tiny",
             "revision": hashlib.sha1(f"{SEED}{tag}".encode()).hexdigest(),
             "obtained_from": "a third-party mirror" if name.endswith("mirror") else "the publisher",
             "licence": lic.splitlines()[0],
@@ -499,9 +581,9 @@ def models():
     write_json(root / "provenance.json", provenance)
 
 
-# ---------------------------------------------------------------- Taqdir, the reviewed service (Lab 4.4)
+# ---------------------------------------------------------------- the delivery-estimate assistant, the reviewed service (Lab 4.4)
 
-def taqdir():
+def estimate_service():
     items = [
         ("O1", "objectives", "Objectives for availability and first-token time", "objectives.latency", 3, 4),
         ("O2", "objectives", "An answer-quality objective sliced by language", "objectives.quality_by_language", 4, 5),
@@ -517,10 +599,10 @@ def taqdir():
         ("S1", "integrity", "Model signature verified at admission", "integrity.signature", 3, 5),
         ("S2", "integrity", "Bill of materials with licences", "integrity.bom", 2, 3),
     ]
-    write_csv(DATA / "taqdir" / "checklist.csv", [
+    write_csv(DATA / "estimate" / "checklist.csv", [
         {"id": i, "area": a, "item": t, "evidence": e, "likelihood": l, "impact": m} for i, a, t, e, l, m in items])
     evidence = {
-        "service": "Taqdir, the delivery-estimate assistant of the cross-border parcels team",
+        "service": "Delivery-estimate assistant of the cross-border parcels team",
         "objectives.latency": {"status": "met", "note": "99.5% availability and 95% under 2 s to first token, 30 days"},
         "objectives.quality_by_language": {"status": "partial", "note": "quality objective of 92%, measured on English samples only"},
         "alerts.burn_rate": {"status": "partial", "note": "burn-rate alert on availability; quality has a static threshold on the daily average"},
@@ -535,7 +617,7 @@ def taqdir():
         "integrity.signature": {"status": "missing", "note": "weights pulled from a third-party mirror; no signature"},
         "integrity.bom": {"status": "met", "note": "CycloneDX ML-BOM with the licence of each component"},
     }
-    write_json(DATA / "taqdir" / "evidence.json", evidence)
+    write_json(DATA / "estimate" / "evidence.json", evidence)
 
 
 def main():
@@ -550,10 +632,12 @@ def main():
     telemetry_month()
     sessions()
     traffic()
+    capacity_and_domains()
+    quarter()
     replay_day()
     incident()
     models()
-    taqdir()
+    estimate_service()
     print(f"wrote {sum(1 for _ in DATA.rglob('*') if _.is_file())} files under data/; stale cached answers: {', '.join(stale)}")
 
 

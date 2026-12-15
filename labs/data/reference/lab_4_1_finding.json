@@ -1,5 +1,5 @@
 {
- "artefact": "athar-small-v1-mirror",
+ "artefact": "assistant-small-v1-mirror",
  "file": "model-00002-of-00002.safetensors",
  "expected": "be1f25b1cc7b4c31",
  "found": "eff1f6fb22ae544a",

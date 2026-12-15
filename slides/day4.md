@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "day4"
 day: 4
 language: "en"
@@ -72,15 +72,25 @@ Each hop is a place where a file can be swapped: weights, tokenizer, configurati
 - **Tokenizer and config.** A changed vocabulary or setting silently changes every answer.
 - **Loadable code.** Pickled formats can run code when loaded; safetensors stores tensors only.
 
+#### [day4#hash-explained] A hash is a fingerprint of a file's bytes
+
+*Hashes*
+
+- **Same bytes, same hash.** On any computer, every time: so two parties can compare files without sending them.
+- **One byte changed.** A completely different hash, with no pattern that shows where the change is.
+- **One way only.** Nobody can rebuild the file from its hash, or in practice make another file with the same hash.
+
+SHA-256 gives 64 hexadecimal characters per file. Lab 4.1 computes one for every file and compares it with the publisher's list.
+
 #### [day4#provenance-record] Three candidate fallback models, three provenance records
 
 *Lab 4.1 · provenance*
 
 | Artefact | Publisher | Obtained from | Licence |
 | --- | --- | --- | --- |
-| `athar-small-v1` | Rasael ML platform team | the publisher | Apache-2.0 |
-| `athar-small-v1-mirror` | Rasael ML platform team | a third-party mirror | Apache-2.0 |
-| `athar-tiny-q4` | an external research group | the publisher | research use only |
+| `assistant-small-v1` | the operator's ML platform team | the publisher | Apache-2.0 |
+| `assistant-small-v1-mirror` | the operator's ML platform team | a third-party mirror | Apache-2.0 |
+| `assistant-tiny-q4` | an external research group | the publisher | research use only |
 
 #### [day4#hash-finding] One shard of the mirrored copy is not what the publisher released
 
@@ -88,7 +98,7 @@ Each hop is a place where a file can be swapped: weights, tokenizer, configurati
 
 ```
 # file: Lab 4.1 finding
-artefact   athar-small-v1-mirror
+artefact   assistant-small-v1-mirror
 file       model-00002-of-00002.safetensors
 expected   be1f25b1cc7b4c31...
 found      eff1f6fb22ae544a...
@@ -96,6 +106,23 @@ decision   do not admit; obtain from the publisher and verify its signature
 ```
 
 64 bytes of 24,576 differ. A hash proves the bytes differ, not who changed them or why.
+
+#### [day4#pin-revision] Pin a model by its exact revision, never by its name
+
+*Pinning*
+
+- A name or a branch such as "main" can point to different files tomorrow
+- The provenance record holds the source, the exact revision and every file's hash
+- The pipeline downloads that revision only; a new revision needs a new review
+
+#### [day4#verify-at-load] Check the bytes at every hop, not only at download
+
+*Where to check*
+
+- At download: hashes against the publisher's list, as in Lab 4.1
+- At admission: the release gate of Session 3
+- At load: the serving start-up checks the folder before the engine reads it
+- A copy changed between two hops fails at the next check
 
 #### [day4#hash-list-limit] A hash list from the same place as the files proves nothing
 
@@ -146,8 +173,21 @@ Trace the provenance of three model artefacts and find the tampered file by its 
 
 1. **Hash** every file in the folder
 2. **Statement** an in-toto list of files and digests
-3. **Sign** in a DSSE envelope
+3. **Sign** the statement, in a signing envelope
 4. **Bundle** a Sigstore bundle beside the model
+
+#### [day4#signing-terms] Each name is one layer around the list of hashes
+
+*Four names on the signing path*
+
+| Name | What it is |
+| --- | --- |
+| in-toto statement | a standard record that names the files and their digests |
+| DSSE (Dead Simple Signing Envelope) | the wrapper that carries the statement and its signature |
+| Sigstore bundle | one file with the envelope and what a verifier needs to check it |
+| OpenSSF Model Signing | the library and format that sign a whole model folder this way |
+
+Why a manifest and not one archive: the engine loads the folder, so each file it loads must be checked.
 
 #### [day4#key-or-keyless] Sign with a key you guard, or keylessly with an identity
 
@@ -179,6 +219,23 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
 | `tokenizer.json` with one number changed | signature mismatch: hash mismatch for tokenizer.json |
 | original folder, a different public key | key mismatch |
 
+#### [day4#key-custody] Guard the release key like access to production
+
+*The release key*
+
+- The private key lives in a hardware module or the cloud's key service, never in a repository
+- Only the release pipeline can sign with it; nobody can export it
+- Every signature is logged: which folder, which pipeline run, and when
+
+#### [day4#key-rotation] Plan for a leaked key before one leaks
+
+*Losing a key*
+
+- The pipeline trusts a short list of public keys, each with a start and an end date
+- Rotate on a schedule: new releases are signed with the new key
+- If a key leaks, remove it from the list at once
+- Then re-sign every model still in service, after checking its files against their recorded hashes
+
 #### [day4#what-signature-proves] A signature proves who signed which bytes, nothing more
 
 *Limits*
@@ -198,7 +255,7 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
 - A. The partner released these exact files
 - B. The model contains no planted behaviour
 - C. Only that the files match whoever holds that key, which could be anyone with access to the share
-- D. Rasael may deploy it in production
+- D. The postal operator may deploy it in production
 
 #### [day4#lab-4-2] Sign and verify a model folder
 
@@ -230,16 +287,18 @@ Sign a manifest of model files with a key, verify it, and show that a changed fi
 *Bills of materials*
 
 ```
-# file: athar-small-v1.cdx.json (Lab 4.3)
+# file: assistant-small-v1.cdx.json (Lab 4.3)
 "components": [{
-  "type": "machine-learning-model", "name": "athar-small-v1",
-  "publisher": "Rasael ML platform team",
+  "type": "machine-learning-model", "name": "assistant-small-v1",
+  "publisher": "the operator's ML platform team",
   "licenses": [{"license": {"id": "Apache-2.0"}}],
   "modelCard": {"modelParameters": {"task": "text-generation"}},
   "components": [{"type": "file", "name": "model-00001-of-00002.safetensors",
                   "hashes": [{"alg": "SHA-256", "content": "750bb039..."}]}]
 }]
 ```
+
+CycloneDX is an open standard for a bill of materials (BOM); its machine learning profile adds the model card. Each file hash in the BOM must equal the digest in the signed manifest.
 
 #### [day4#admission-rules] Four rules, all of which must pass, each logged with its reason
 
@@ -250,15 +309,25 @@ Sign a manifest of model files with a key, verify it, and show that a changed fi
 3. The licence is on the allow list (Apache-2.0, MIT)
 4. No file format that runs code when loaded
 
+#### [day4#licence-gate] A licence is a rule the gate checks, not a note in a document
+
+*Licences*
+
+- A research-only licence forbids use in a production service, however good the model is
+- Apache-2.0 and MIT allow commercial use with notice; other model licences limit the use or the users
+- Legal decides the allow list once; the gate reads the licence from the bill of materials on every release
+
+Why at the gate: a licence breach found after launch means withdrawing the model, not fixing it.
+
 #### [day4#gate-run] The gate admits one artefact and rejects two, for different reasons
 
 *Lab 4.3 · the pipeline run*
 
-| Artefact | Signature | BOM | Licence | Decision |
+| Artefact | Signature | Bill of materials | Licence | Decision |
 | --- | --- | --- | --- | --- |
-| athar-small-v1 | verified | matches | Apache-2.0 | admit |
-| athar-small-v1-mirror | mismatch | shard 2 differs | Apache-2.0 | reject |
-| athar-tiny-q4 | verified | matches | research only | reject |
+| assistant-small-v1 | verified | matches | Apache-2.0 | admit |
+| assistant-small-v1-mirror | mismatch | shard 2 differs | Apache-2.0 | reject |
+| assistant-tiny-q4 | verified | matches | research only | reject |
 
 #### [day4#cluster-admission] The cluster refuses any pod the gate did not admit
 
@@ -271,15 +340,31 @@ validate:
   pattern:
     metadata:
       annotations:
-        models.rasael.example/signature: "verified"
-        models.rasael.example/licence: "Apache-2.0 | MIT"
+        models.example/signature: "verified"
+        models.example/licence: "Apache-2.0 | MIT"
 ```
+
+#### [day4#bom-with-release] Keep the bill of materials with the release record
+
+*Keeping the records*
+
+- Store the BOM, the signature bundle and the gate log under the release's version
+- An incident review can then say which files were serving at each minute
+- When a component turns out faulty, or its licence changes, search the BOMs for every release that uses it
+
+#### [day4#gate-fails-closed] The gate fails closed: no verdict means no admission
+
+*When the gate breaks*
+
+- If the verifier crashes, times out or cannot read the BOM, the decision is reject, with that reason
+- An emergency override needs two roles to approve, and is logged and reviewed
+- Start in audit mode: log what the gate would refuse for a week, then enforce
 
 #### [day4#classification-note] The model's records are classified data too
 
 *Data governance*
 
-- Admission logs and BOMs name suppliers, versions and keys: classify them before sharing
+- Admission logs and bills of materials name suppliers, versions and keys: classify them before sharing
 - Telemetry with answers can hold personal data: it inherits the answers' classification
 - Where the release key and the model store live is a cloud control to review
 
@@ -287,7 +372,7 @@ validate:
 
 *Checkpoint*
 
-**Question:** Four candidate models for the fallback mode. Rasael's allow list is Apache-2.0 and MIT. Which one passes all four rules?
+**Question:** Four candidate models for the fallback mode. The postal operator's allow list is Apache-2.0 and MIT. Which one passes all four rules?
 
 - A. Apache-2.0, signature mismatch on one shard
 - B. Research-only licence, signature verified
@@ -333,19 +418,30 @@ Write a bill of materials for the valid artefact and a policy that rejects unsig
 | Area | The question |
 | --- | --- |
 | Objectives | Per language, with burn-rate alerts? |
-| Capacity | Load-tested to the busiest hour, with admission limits? |
+| Capacity | Load-tested to the busiest hour, with admission limits and a lost zone survived? |
 | Degradation | Modes tested under faults, and disclosed? |
 | Incidents | Roles, a decision log, the breach procedure? |
-| Release | A canary with a quality gate; a tested rollback? |
+| Release | Releases decided on the remaining budget; a canary with a quality gate; a tested rollback? |
 | Integrity | A verified signature and a bill of materials? |
 
 #### [day4#read-the-claim] Read every claim: "met" is the team's word, not the review's
 
-*Lab 4.4 · Taqdir*
+*Lab 4.4 · Delivery-estimate assistant*
 
-**Taqdir team:** Objectives for availability and first-token time: **met**. 95% under 2 s to first token.
+**Delivery-estimate team:** Objectives for availability and first-token time: **met**. 95% under 2 s to first token.
 
-**Reviewer:** Rasael's standard is 1.5 s. Partial.
+**Reviewer:** The postal operator's standard is 1.5 s. Partial.
+
+#### [day4#risk-arithmetic] Score every finding the same way, then sort
+
+*Scoring findings*
+
+| Finding | Likelihood | Impact | Gap | Risk |
+| --- | --- | --- | --- | --- |
+| Load test only at the average hour | 4 | 4 | 1 (missing) | 16 |
+| Quality objective on English only | 4 | 5 | 0.5 (partial) | 10 |
+
+Likelihood and impact run from 1 to 5; the gap is 1 when missing, 0.5 when partial, 0 when met. Any missing item with impact 5 blocks the launch; risk 8 or more becomes a dated condition.
 
 #### [day4#ranked-findings] Risk = likelihood × impact × gap; the top three decide the review
 
@@ -370,7 +466,7 @@ Write a bill of materials for the valid artefact and a policy that rejects unsig
 
 *The capstone*
 
-- A peer's service, or the supplied Athar v2.7 release pack (`labs/capstone/`)
+- A peer's service, or the supplied release pack for version 2.7 of the parcel assistant (`labs/capstone/`)
 - Objectives, capacity, degradation, an incident drill, release integrity, a decision
 - A public GitHub repository; a 10-minute defence with 5 minutes of panel questions
 - During the questions, the panel injects a fault and you diagnose it live
@@ -379,18 +475,18 @@ Write a bill of materials for the valid artefact and a policy that rejects unsig
 
 *Checkpoint*
 
-**Question:** A service has every item met except two partial ones: its canary gates on latency only, and its fallback was never tested under a provider failure. Both have likelihood 4 and impact 4, so each scores a risk of 8. What do you decide under Rasael's rule?
+**Question:** A service has every item met except two partial ones: its canary gates on latency only, and its fallback was never tested under a provider failure. Both have likelihood 4 and impact 4, so each scores a risk of 8. What do you decide under the postal operator's rule?
 
 - A. Do not launch until both are fixed
 - B. Launch with two dated conditions, each with the evidence that proves it
 - C. Launch without conditions
 - D. Ask the team to rerun their own checklist
 
-#### [day4#lab-4-4] Readiness review of Taqdir
+#### [day4#lab-4-4] Readiness review of the delivery-estimate assistant
 
 Lab 4.4 · 25 min
 
-Apply the readiness checklist to Taqdir, the cross-border team's delivery-estimate assistant, and rank the findings by risk.
+Apply the readiness checklist to the cross-border team's delivery-estimate assistant and rank the findings by risk.
 
 [D4_4_readiness_review.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_4_readiness_review.ipynb)
 

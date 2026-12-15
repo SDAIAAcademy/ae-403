@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "capstone"
 day: 5
 language: "en"
@@ -40,7 +40,7 @@ AI Engineering Track · 4 teaching days + capstone day · 10 min talk and demo �
 - Findings ranked by risk, a launch decision, and dated conditions that each name their proof
 - Synthetic data only: no personal data, no keys, no private model weights
 
-- **Brief and template.** `labs/capstone/README.md` and `TEMPLATE_README.md`. The supplied service is Athar v2.7 (`athar_v27_pack.json`), running on the course's simulator.
+- **Brief and template.** `labs/capstone/README.md` and `TEMPLATE_README.md`. The supplied service is version 2.7 of the case organisation's parcel assistant (`assistant_v27_pack.json`), running on the course's simulator.
 
 #### [capstone#rubric] The rubric
 
@@ -82,8 +82,8 @@ AI Engineering Track · 4 teaching days + capstone day · 10 min talk and demo �
 *What the panel will look for*
 
 - **What does good mean?** Indicators per language, budgets that change releases.
-- **What survives the busiest hour?** An operating point with margin, shedding by priority, honest degraded modes.
-- **Who acts when it breaks?** Roles, a decision log, a canary that rolls back, a review without blame.
+- **What survives the busiest hour?** Replicas that survive a lost zone, shedding by priority, honest degraded modes.
+- **Who acts when it breaks?** Roles, a decision log, a review without blame, releases decided on the budget.
 - **What are we running?** Hashes, signatures, a bill of materials, a ranked launch decision.
 
 #### [capstone#running-order] Who defends when

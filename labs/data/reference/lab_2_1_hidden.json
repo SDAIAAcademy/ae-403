@@ -1,0 +1,33 @@
+{
+ "__frame__": true,
+ "columns": [
+  "part",
+  "zones",
+  "needed_for",
+  "if_lost",
+  "owner"
+ ],
+ "rows": [
+  [
+   "retrieval index",
+   "zone-a",
+   "help",
+   "cached answers for part of the help questions, plain declines for the rest",
+   "search team"
+  ],
+  [
+   "tracking database primary",
+   "zone-b",
+   "tracking",
+   "none: writes and fresh reads stop until a failover",
+   "tracking API team"
+  ],
+  [
+   "quality grading queue",
+   "zone-c",
+   "monitoring",
+   "users unaffected; the quality indicator goes blind",
+   "answer-quality team"
+  ]
+ ]
+}

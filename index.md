@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.2.0"
+version: "2027.3.0"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-403/index.html"
@@ -13,9 +13,9 @@ source: "https://sdaiaacademy.github.io/ae-403/index.html"
 
 AI Engineering Track · 4 teaching days + capstone day · 26 hours · Level 400
 
-Set, measure and defend the reliability standards of an AI service: objectives, capacity, degraded modes, incidents, safe releases and verified models
+Set, measure and defend the reliability standards of an AI service: objectives and error budgets, capacity that survives a lost zone, degraded modes, incidents, release policy and verified models
 
-Participants set and defend reliability standards for AI services that other teams build. For a fictional postal and parcels operator running a bilingual tracking assistant on a self-hosted open-weight model with retrieval, they write service level objectives for availability, latency and answer quality, set admission limits with headroom from measured goodput, design and chaos-test degradation paths, lead incident drills and blameless reviews, release through canaries with automated rollback, and admit models only after verifying signatures and bills of materials.
+Participants set and defend reliability standards for AI services that other teams build. For a fictional postal and parcels operator running a bilingual tracking assistant on a self-hosted open-weight model with retrieval, they write service level objectives for availability, latency and answer quality, size and spread capacity so that the objectives survive the loss of a zone, set admission limits and shedding priorities, design and chaos-test degradation paths, lead incident drills and blameless reviews, decide releases from the remaining error budget, and admit models only after verifying signatures and bills of materials.
 
 **Who it is for:** Specialists. Engineers who have completed the level 300 core or can show equivalent work: a production AI system they built, operated and can defend.
 
@@ -23,7 +23,7 @@ Participants set and defend reliability standards for AI services that other tea
 
 ## The case study
 
-**Rasael Post and Parcels.** Rasael Post and Parcels is a fictional national postal and parcels operator whose bilingual assistant, Athar, answers tracking, redelivery and help questions on a self-hosted open-weight model with retrieval over 3,000 Arabic and English help articles. Participants set its objectives, decide its admission limit, design and chaos-test its degraded modes, run an incident drill on a silent quality regression, release through a canary, and admit models only after verifying signatures and bills of materials; all telemetry, traffic, answers, incidents and model artefacts are synthetic and generated with a fixed seed.
+**A national postal and parcels operator.** The case organisation is a fictional national postal and parcels operator whose bilingual parcel assistant answers tracking, redelivery and help questions on a self-hosted open-weight model with retrieval over 3,000 Arabic and English help articles. Participants set its objectives, place its replicas across zones, decide its admission limit, design and chaos-test its degraded modes, run an incident drill on a silent quality regression, decide its releases from the remaining error budget, and admit models only after verifying signatures and bills of materials; all telemetry, traffic, answers, incidents and model artefacts are synthetic and generated with a fixed seed.
 
 ## The course
 
@@ -37,15 +37,15 @@ Slides: https://sdaiaacademy.github.io/ae-403/slides/day1.md
   - Separate what users felt from what the probe measured
   - [Lab 1.1: What the uptime check missed (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_1_uptime_blind_spots.ipynb)
 - **Session 2: Indicators for latency and quality**
-  - Define an indicator as good events over valid events
+  - Define availability, first-token and per-token indicators over valid events
   - Exclude probes and client cancellations with a written reason
   - Estimate a sampled quality rate with its interval, by language
   - [Lab 1.2: Four indicators from one day (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_2_indicators.ipynb)
 - **Session 3: Objectives and error budgets**
   - Set an objective from a user task, not from last month
   - Compute budget burn over a month and per week
-  - Write a release policy that decides from the remaining budget
-  - [Lab 1.3: Objectives, budget and release policy (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_3_error_budgets.ipynb)
+  - Find the objective whose budget a normal month already spends
+  - [Lab 1.3: Objectives and their budgets (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_3_error_budgets.ipynb)
 - **Session 4: Objectives for multi-step tasks**
   - Explain why per-call success hides failed tasks
   - Define completion, cost and escalation indicators for a flow
@@ -56,11 +56,11 @@ Slides: https://sdaiaacademy.github.io/ae-403/slides/day1.md
 
 Slides: https://sdaiaacademy.github.io/ae-403/slides/day2.md
 
-- **Session 1: Capacity with headroom**
-  - Read tail latency and goodput from a concurrency sweep
-  - Choose an operating point and justify it against the objectives
-  - Size replicas for the busiest hour with a stated margin
-  - [Lab 2.1: Goodput curve and operating point (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_1_goodput_operating_point.ipynb)
+- **Session 1: Headroom and failure domains**
+  - Size replicas so the survivors of a lost zone carry the busiest hour
+  - Spread replicas across failure domains and price the extra capacity
+  - Find a shared dependency that forms a hidden failure domain
+  - [Lab 2.1: Capacity after losing a zone (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_1_failure_domains.ipynb)
 - **Session 2: Admission control and shedding**
   - Set a concurrency cap from the operating point
   - Rank traffic into priority classes with a reason
@@ -74,10 +74,10 @@ Slides: https://sdaiaacademy.github.io/ae-403/slides/day2.md
 - **Session 4: Chaos experiments**
   - Write a chaos experiment as a falsifiable hypothesis
   - Inject dependency failures and measure the minimum service
-  - Stop a retry storm with a retry budget and backoff
-  - [Lab 2.4: Outage, timeout and retry storm (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_4_chaos.ipynb)
+  - Test a capacity design by losing a zone at the busiest hour
+  - [Lab 2.4: Outage, timeout and a lost zone (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_4_chaos.ipynb)
 
-### Day 3: Incidents and safe releases
+### Day 3: Incidents and release policy
 
 Slides: https://sdaiaacademy.github.io/ae-403/slides/day3.md
 
@@ -91,11 +91,11 @@ Slides: https://sdaiaacademy.github.io/ae-403/slides/day3.md
   - Mitigate before diagnosing
   - Decide on breach notification from the facts
   - [Lab 3.2: Game day: a model-update regression (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_2_game_day.ipynb)
-- **Session 3: Canary and rollback**
-  - Design canary steps with analysis at each step
-  - Size the minimum sample for a quality gate
-  - Roll back automatically on latency or quality
-  - [Lab 3.3: Canary with automated rollback (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_3_canary_rollback.ipynb)
+- **Session 3: Error-budget policy for releases**
+  - Decide a release from its change class and the remaining budget of each objective it touches
+  - Run freezes and thaws over a quarter, with exceptions and burn caused by dependencies
+  - Automate the policy as a release gate that logs a reason for every decision
+  - [Lab 3.3: The release policy over a quarter (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_3_release_policy.ipynb)
 - **Session 4: Learning from incidents**
   - Write a blameless timeline and contributing factors
   - Write corrective actions with an owner and a test
@@ -125,7 +125,7 @@ Slides: https://sdaiaacademy.github.io/ae-403/slides/day4.md
   - Apply a readiness checklist to another team's evidence
   - Rank findings by likelihood and impact
   - Set a launch decision with dated conditions
-  - [Lab 4.4: Readiness review of Taqdir (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_4_readiness_review.ipynb)
+  - [Lab 4.4: Readiness review of the delivery-estimate assistant (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_4_readiness_review.ipynb)
 
 ### Capstone: Readiness review defences
 
@@ -147,9 +147,9 @@ A production readiness review of a peer's or a supplied AI service, covering obj
 
 ## Outcomes
 
-- **LO1** Design service level objectives for availability, latency and answer quality, with error budgets and a release policy, given a month of synthetic telemetry and a sampled online quality signal (Performance) Evidence: an objectives document defended against a reviewer's challenges
-- **LO2** Decide an admission limit and shedding priorities that keep headroom for the busiest hour, given the self-hosted model, a recorded traffic trace and the service objectives (Performance) Evidence: a justified operating point and margin, and an overload replay in which priority traffic still meets its objective
-- **LO3** Design degradation for overload and dependency failure using load shedding, a smaller fallback model and a cached-answer mode, given overload, retrieval outage and provider timeout scenarios (Performance) Evidence: chaos test results showing each path keeps the minimum service, with quality measured in each mode
+- **LO1** Design service level objectives for availability, latency and answer quality, with error budgets and the policy that decides releases from them, given a month and a quarter of synthetic telemetry and a sampled online quality signal (Performance) Evidence: an objectives document and a release policy defended against a reviewer's challenges
+- **LO2** Decide replicas per failure domain, an admission limit and shedding priorities that keep the objectives through the busiest hour and the loss of a zone, given a measured operating point, a recorded traffic trace, the service's dependencies and its objectives (Performance) Evidence: a placement that survives the loss of any one zone, its cost, and an overload replay in which priority traffic still meets its objective
+- **LO3** Design degradation for overload and dependency failure using load shedding, a smaller fallback model and a cached-answer mode, given overload, retrieval outage, provider timeout and zone loss scenarios (Performance) Evidence: chaos test results showing each path keeps the minimum service, with quality measured in each mode
 - **LO4** Lead an incident drill from detection to recovery and write a blameless review, given a silent quality regression after a model update (Performance) Evidence: a timeline, a decision log, owned corrective actions and a new regression test
 - **LO5** Build a release gate that verifies model signatures, a bill of materials and licences before deployment, given signed, tampered and unlicensed model artefacts (Performance) Evidence: a pipeline run that admits the valid artefact and rejects the others, with logs
 - **LO6** Review another team's AI service for production readiness and set launch conditions, given a peer's service, its telemetry and a readiness checklist (Performance) Evidence: ranked findings and a launch decision defended before a panel
@@ -171,7 +171,7 @@ A production readiness review of a peer's or a supplied AI service, covering obj
 - Has written alerting rules on service metrics
 - Runs containers on a single-node cluster
 - Has released a service through a canary or blue-green rollout
-- Reads a goodput-versus-concurrency curve (the measurement method is taught in AE-401)
+- Has sized a model-serving fleet from a load test of one replica (taught in AE-205)
 - Setup: a laptop CPU with uv, or Google Colab. Nothing downloads a model; the self-hosted engine is a calibrated simulator and the answers are recorded. Run 00_setup_check before Day 1; see labs/README.md.
 
 ## Sources
@@ -194,6 +194,7 @@ A production readiness review of a peer's or a supplied AI service, covering obj
 - [inference-perf: a benchmarking tool for generative AI inference (Kubernetes SIGs)](https://github.com/kubernetes-sigs/inference-perf)
 - [Toxiproxy](https://github.com/Shopify/toxiproxy)
 - [Chaos Mesh documentation](https://chaos-mesh.org/docs/)
+- [Kubernetes documentation: Pod Topology Spread Constraints](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/)
 
 ### Releases and model integrity
 
@@ -217,4 +218,4 @@ A production readiness review of a peer's or a supplied AI service, covering obj
 
 SDAIA Academy · AI Engineering Track · Reliability Engineering for AI Services
 
-Course version 2027.2.0 · engine 1.0.4 · built 2026-12-14 · commit e45823e
+Course version 2027.3.0 · engine 1.0.4 · built 2026-12-15 · commit 6b3d9c5

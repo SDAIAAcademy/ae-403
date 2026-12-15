@@ -1,0 +1,9 @@
+part,zones,needed_for,if_lost,owner
+gateway,zone-a zone-b zone-c,tracking help,the request path; no degraded mode,platform team
+engine replicas,zone-a zone-b,help,the fallback model or the cache (Session 3),model platform team
+retrieval index,zone-a,help,"cached answers for part of the help questions, plain declines for the rest",search team
+answer cache,zone-a zone-b zone-c,help,none needed: a miss goes to the model,platform team
+tracking API,zone-a zone-b zone-c,tracking,none: tracking answers need it,tracking API team
+tracking database primary,zone-b,tracking,none: writes and fresh reads stop until a failover,tracking API team
+model weight store,zone-a zone-b zone-c,start-up,running replicas keep serving; new ones cannot start,model platform team
+quality grading queue,zone-c,monitoring,users unaffected; the quality indicator goes blind,answer-quality team

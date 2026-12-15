@@ -1,6 +1,6 @@
 {
- "service": "Athar v2.7, release candidate",
- "owner": "Digital customer services, Rasael Post and Parcels",
+ "service": "Parcel assistant v2.7, release candidate",
+ "owner": "Digital customer services of the postal operator",
  "changes_since_v2.6": [
   "a new model version whose Arabic answers are about 30% longer in tokens",
   "a new tool that changes a parcel's delivery address (writes personal data)",
@@ -8,10 +8,10 @@
  ],
  "evidence_supplied_by_the_team": {
   "objectives": "availability, first token and quality per language, unchanged from v2.6",
-  "capacity": "goodput curve measured with English prompts only",
+  "capacity": "load test with English prompts only; all replicas in two zones, three in one of them",
   "degradation": "fallback and cache modes as in v2.6; no experiment with the tracking API down",
   "incidents": "runbook updated after INC-0731; no drill run on the new write tool",
-  "release": "canary gate of Lab 3.3; the new model is signed with the release key",
+  "release": "a canary with a quality gate; no record of the remaining budget when the release was approved; the new model is signed with the release key",
   "integrity": "bill of materials lists the model; the licence of the new embedding model is not stated"
  },
  "environment": "labs/data, relia.Engine (use long_prompts or your own lengths for the new model), relia.Service, the labs' gates"

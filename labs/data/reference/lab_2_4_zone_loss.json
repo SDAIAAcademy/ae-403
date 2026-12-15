@@ -1,0 +1,37 @@
+{
+ "__frame__": true,
+ "columns": [
+  "case",
+  "survivors",
+  "per_replica_rps",
+  "P1_met",
+  "P2_met",
+  "P2_shed"
+ ],
+ "rows": [
+  [
+   "today, gateway",
+   2,
+   3.82,
+   0.811,
+   0.335,
+   0.665
+  ],
+  [
+   "three zones, no gateway",
+   4,
+   1.91,
+   0.944,
+   0.95,
+   0.0
+  ],
+  [
+   "three zones, gateway",
+   4,
+   1.91,
+   0.982,
+   0.933,
+   0.067
+  ]
+ ]
+}

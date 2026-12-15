@@ -1,0 +1,29 @@
+{
+ "__frame__": true,
+ "columns": [
+  "id",
+  "objective",
+  "budget_share",
+  "review_with_action"
+ ],
+ "rows": [
+  [
+   "INC-0802",
+   "availability",
+   0.64,
+   true
+  ],
+  [
+   "INC-0815",
+   "quality_ar",
+   0.3,
+   true
+  ],
+  [
+   "INC-0838",
+   "ttft",
+   0.17,
+   false
+  ]
+ ]
+}

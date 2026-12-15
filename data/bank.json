@@ -6,13 +6,13 @@
     "code": "AE-403",
     "title": "Reliability Engineering for AI Services",
     "lang": "en",
-    "version": "2027.2.0"
+    "version": "2027.3.0"
   },
   "questions": [
     {
       "id": "check-probe-q1",
       "type": "single",
-      "prompt": "Athar's uptime check sends one short English prompt a minute. Which of these incidents does it detect?",
+      "prompt": "The parcel assistant's uptime check sends one short English prompt a minute. Which of these incidents does it detect?",
       "options": [
         "Arabic answers wrong after an index refresh",
         "First token over four seconds at the evening peak",
@@ -42,7 +42,7 @@
     {
       "id": "check-cancel-q1",
       "type": "single",
-      "prompt": "A customer closes the chat after two seconds, before Athar's first token. The gateway logs a 499. How should the availability indicator count it?",
+      "prompt": "A customer closes the chat after two seconds, before the parcel assistant's first token. The gateway logs a 499. How should the availability indicator count it?",
       "options": [
         "As a bad event",
         "As a good event",
@@ -54,7 +54,7 @@
       ],
       "explanation": "No answer was owed once the user left, so it is not an availability failure; but many early cancels can mean slow first tokens, so watch them separately.",
       "misconceptions": [
-        "Treats every non-200 as the service's failure, which blames Athar for users who left",
+        "Treats every non-200 as the service's failure, which blames the parcel assistant for users who left",
         "Confuses a user's choice with success: no answer was delivered",
         "Moves the problem rather than deciding it: the indicator still needs a rule",
         ""
@@ -72,7 +72,7 @@
     {
       "id": "check-budget-q1",
       "type": "single",
-      "prompt": "Over 30 days Athar served 2,000,000 valid requests and 6,000 failed. The availability objective is 99.5%. What share of the error budget remains?",
+      "prompt": "Over 30 days the parcel assistant served 2,000,000 valid requests and 6,000 failed. The availability objective is 99.5%. What share of the error budget remains?",
       "options": [
         "99.7%",
         "0.3%",
@@ -102,7 +102,7 @@
     {
       "id": "check-flow-q1",
       "type": "single",
-      "prompt": "The head of digital customer services asks for one headline indicator for the redelivery booking flow on her monthly review. Which do you propose?",
+      "prompt": "The head of digital customer services asks for one headline indicator for the redelivery booking flow on the monthly service review. Which do you propose?",
       "options": [
         "Share of successful model and tool calls",
         "Share of sessions that booked a slot, per language",
@@ -132,7 +132,7 @@
     {
       "id": "review-day1-q1",
       "type": "single",
-      "prompt": "Over 30 days Athar's sampled quality was 97.8% in English and 95.9% in Arabic, 96.7% together. The objective is 95%. What do you report?",
+      "prompt": "Over 30 days the parcel assistant's sampled quality was 97.8% in English and 95.9% in Arabic, 96.7% together. The objective is 95%. What do you report?",
       "options": [
         "96.7%, within objective",
         "Each language against its own objective, with its remaining budget",
@@ -147,7 +147,7 @@
         "Averages the slices, which lets English hide how close Arabic is to its objective",
         "",
         "Reports the best slice as if it were the service",
-        "Drops the measurement because it is sampled, when the interval makes a sample usable"
+        "Drops a sampled measurement, when its interval makes it usable"
       ],
       "lo": [
         "LO1"
@@ -159,31 +159,31 @@
       "timer": 30
     },
     {
-      "id": "check-curve-q1",
+      "id": "check-zone-q1",
       "type": "single",
-      "prompt": "A sweep gives goodput 3.1, 3.4, 3.5, 1.2 requests a second at 8, 12, 16 and 20 in flight. First-token p95 at 12 is 600 ms, at 16 it is 1,400 ms; the threshold is 1,500 ms. Where do you set the operating point?",
+      "prompt": "Each replica serves 2.0 good requests a second and the busiest hour is 7.0 requests a second. The survivors of a lost zone must carry the busiest hour. What is the smallest placement in three zones?",
       "options": [
-        "16 in flight",
-        "12 in flight",
-        "8 in flight",
-        "20 in flight"
+        "2 replicas in each zone, 6 in all",
+        "2, 2 and 1 replicas, 5 in all",
+        "3 replicas in each zone, 9 in all",
+        "4 replicas in each of two zones"
       ],
       "correct": [
-        1
+        0
       ],
-      "explanation": "12 keeps 97% of the peak goodput with the p95 well under the threshold; 16 sits within 100 ms of it.",
+      "explanation": "7.0 / 2.0 = 3.5, so 4 replicas must survive. Losing one of three zones of 2 leaves 4, and 6 x 2.0 = 12 keeps all-up load at 58%.",
       "misconceptions": [
-        "Chooses the peak, leaving no headroom below the threshold",
         "",
-        "Gives away capacity the curve shows is safe",
-        "Reads throughput past the knee as capacity"
+        "Sizes with every zone up and ignores the loss: losing a zone of 2 leaves 3 replicas, 6.0 a second",
+        "Adds the 25% headroom to the survivors as well: it works, but it is not the smallest",
+        "Uses two zones, which the question rules out, and needs 8"
       ],
       "lo": [
         "LO2"
       ],
       "day": 2,
       "session": 1,
-      "slide": "check-curve",
+      "slide": "check-zone",
       "pool": "checkpoint",
       "weight": 1,
       "timer": 30
@@ -191,7 +191,7 @@
     {
       "id": "check-shed-q1",
       "type": "single",
-      "prompt": "During the sale-day surge Athar's replicas are at their cap. Which traffic should the gateway shed first?",
+      "prompt": "During the sale-day surge the parcel assistant's replicas are at their cap. Which traffic should the gateway shed first?",
       "options": [
         "The most recent arrivals, whatever their class",
         "Tracking requests, because they are the most numerous",
@@ -249,31 +249,31 @@
       "timer": 30
     },
     {
-      "id": "check-storm-q1",
+      "id": "check-zone-chaos-q1",
       "type": "single",
-      "prompt": "A 30-second provider fault ended ten minutes ago. Athar still fails most requests, and the engine shows three times the normal request rate. What is the most likely cause?",
+      "prompt": "The hypothesis: after losing any one zone, 95% of tracking requests get a first token within 1.5 s. Without the gateway, 94.4% do; with it, 98.2% do and 6.7% of help questions are shed. What do you record?",
       "options": [
-        "Client retries keep the load past the knee, so goodput stays near zero",
-        "A new provider fault started",
-        "Half of the replicas were lost during the fault",
-        "A traffic surge from a marketing campaign"
+        "The placement fails: add a third replica to each zone",
+        "The placement holds with the gateway; record the shed help questions as its cost",
+        "The gateway is not needed: 94.4% is close enough to 95%",
+        "The placement holds and no user notices the loss"
       ],
       "correct": [
-        0
+        1
       ],
-      "explanation": "Three times the normal rate right after a fault is the signature of retries. Shed load and enforce a retry budget; the service then recovers.",
+      "explanation": "The design is capacity plus admission: tracking keeps its objective, and the price is written down.",
       "misconceptions": [
+        "Reads the row without the gateway as the design, when the gateway is part of it",
         "",
-        "Assumes a second fault without evidence; the load points to retries",
-        "Confuses a capacity loss with a load increase",
-        "Blames users' real demand for load the fault created"
+        "Rounds a miss into a pass and drops the protection that made it hold",
+        "Ignores the 6.7% of help questions shed during the loss"
       ],
       "lo": [
         "LO3"
       ],
       "day": 2,
       "session": 4,
-      "slide": "check-storm",
+      "slide": "check-zone-chaos",
       "pool": "checkpoint",
       "weight": 1,
       "timer": 30
@@ -360,31 +360,31 @@
       "timer": 30
     },
     {
-      "id": "check-canary-q1",
+      "id": "check-release-q1",
       "type": "single",
-      "prompt": "A canary ran 10 minutes at 5% and passed with 25 of 26 Arabic answers correct, against 97% for stable. What do you do before promoting?",
+      "prompt": "Another team's database failover spent 70% of the parcel assistant's availability budget; that team froze its own releases. Without the failover, 80% would be left. The parcel assistant's team asks to release a gateway change charged to availability. What does the policy decide?",
       "options": [
-        "Promote: 96% is within the 3-point margin",
-        "Roll back: the sample is too small to trust",
-        "Continue at a larger share until each language has the minimum sample",
-        "Ask the evaluation team to approve by hand"
+        "Go: judge the change on the 80% its own releases can affect",
+        "Freeze: availability has 10% of its budget left",
+        "Go behind a canary because the budget is uncertain",
+        "Go, and remove the failover from the objective's history"
       ],
       "correct": [
-        2
+        0
       ],
-      "explanation": "26 answers cannot tell 97% from 90%. The gate holds the decision until the sample can.",
+      "explanation": "The exception decides releases on the budget the parcel assistant's changes can affect. The failover still counts against the objective and gets its own review.",
       "misconceptions": [
-        "Treats a pass on a tiny sample as evidence of quality",
-        "Discards a candidate on no evidence of a problem",
         "",
-        "Moves the decision to people without new evidence"
+        "Reads only the counted budget and ignores the written exception for dependency burn",
+        "Invents a middle path the policy does not have for this case",
+        "Erases burn that users felt from the objective's record"
       ],
       "lo": [
-        "LO4"
+        "LO1"
       ],
       "day": 3,
       "session": 3,
-      "slide": "check-canary",
+      "slide": "check-release",
       "pool": "checkpoint",
       "weight": 1,
       "timer": 30
@@ -486,7 +486,7 @@
         "The partner released these exact files",
         "The model contains no planted behaviour",
         "Only that the files match whoever holds that key, which could be anyone with access to the share",
-        "Rasael may deploy it in production"
+        "The postal operator may deploy it in production"
       ],
       "correct": [
         2
@@ -511,7 +511,7 @@
     {
       "id": "check-admission-q1",
       "type": "single",
-      "prompt": "Four candidate models for the fallback mode. Rasael's allow list is Apache-2.0 and MIT. Which one passes all four rules?",
+      "prompt": "Four candidate models for the fallback mode. The postal operator's allow list is Apache-2.0 and MIT. Which one passes all four rules?",
       "options": [
         "Apache-2.0, signature mismatch on one shard",
         "Research-only licence, signature verified",
@@ -541,7 +541,7 @@
     {
       "id": "check-launch-q1",
       "type": "single",
-      "prompt": "A service has every item met except two partial ones: its canary gates on latency only, and its fallback was never tested under a provider failure. Both have likelihood 4 and impact 4, so each scores a risk of 8. What do you decide under Rasael's rule?",
+      "prompt": "A service has every item met except two partial ones: its canary gates on latency only, and its fallback was never tested under a provider failure. Both have likelihood 4 and impact 4, so each scores a risk of 8. What do you decide under the postal operator's rule?",
       "options": [
         "Do not launch until both are fixed",
         "Launch with two dated conditions, each with the evidence that proves it",
@@ -571,7 +571,7 @@
     {
       "id": "q-slo-budget-burn",
       "type": "numeric",
-      "prompt": "Athar's availability objective is 99.5% of valid requests over 30 days. The month will see about 2,000,000 valid requests. After 10 days, 6,000 requests have failed. What percentage of the month's error budget has been spent?",
+      "prompt": "The parcel assistant's availability objective is 99.5% of valid requests over 30 days. The month will see about 2,000,000 valid requests. After 10 days, 6,000 requests have failed. What percentage of the month's error budget has been spent?",
       "answer": 60,
       "tolerance": 1,
       "unit": "%",
@@ -595,7 +595,7 @@
         "About 2%: 14.4 hours of budget-rate spending out of 720 hours",
         "14.4%, the burn rate read as a percentage",
         "0.1%, the gap between 99.9% and 100%",
-        "Half the budget, since a page means the objective is at risk"
+        "Half the budget, since a page means the objective itself is already at risk"
       ],
       "correct": [
         0
@@ -620,7 +620,7 @@
     {
       "id": "q-slo-per-language",
       "type": "single",
-      "prompt": "Over a week Athar's graded answers pass 97% overall: 98.4% in English on 1,700 samples and 89% in Arabic on 300 samples. The objective is 95% of graded answers correct. What should the quality objective look like?",
+      "prompt": "Over a week the parcel assistant's graded answers pass 97% overall: 98.4% in English on 1,700 samples and 89% in Arabic on 300 samples. The objective is 95% of graded answers correct. What should the quality objective look like?",
       "options": [
         "One overall objective: 97% already meets 95%, so the service is healthy",
         "No quality objective, since grading is only a sample",
@@ -650,7 +650,7 @@
     {
       "id": "q-slo-task",
       "type": "single",
-      "prompt": "Rebooking a delivery takes Athar five model or tool calls in a row; each succeeds 99% of the time, independently. About how often does the whole rebooking task succeed?",
+      "prompt": "Rebooking a delivery takes the parcel assistant five model or tool calls in a row; each succeeds 99% of the time, independently. About how often does the whole rebooking task succeed?",
       "options": [
         "About 99%: the weakest call sets the rate",
         "About 95%: 0.99 to the power of 5",
@@ -680,7 +680,7 @@
     {
       "id": "q-slo-chain-step",
       "type": "single",
-      "prompt": "Athar's pickup-request flow runs four steps in a row, each needing the one before: check_area passes 99.5% (0.5 s on average), price_quote 99.0% (1.8 s), book_courier 97.5% (1.0 s) and send_receipt 99.7% (0.4 s). The flow's objective is 97% of requests completed; its time objective is already met. Which single change brings the flow to its completion objective?",
+      "prompt": "The parcel assistant's pickup-request flow runs four steps in a row, each needing the one before: check_area passes 99.5% (0.5 s on average), price_quote 99.0% (1.8 s), book_courier 97.5% (1.0 s) and send_receipt 99.7% (0.4 s). The flow's objective is 97% of requests completed; its time objective is already met. Which single change brings the flow to its completion objective?",
       "options": [
         "None is needed: every step passes 97.5% or more, so the flow completes at least 97.5%",
         "Halve the time of price_quote, about half of the flow's 3.7 s",
@@ -710,7 +710,7 @@
     {
       "id": "q-slo-probe",
       "type": "tf",
-      "prompt": "An uptime probe that receives HTTP 200 from Athar every minute shows that users are getting correct answers.",
+      "prompt": "An uptime probe that receives HTTP 200 from the parcel assistant every minute shows that users are getting correct answers.",
       "options": [
         "True",
         "False"
@@ -736,7 +736,7 @@
     {
       "id": "q-cap-replicas",
       "type": "numeric",
-      "prompt": "Each Athar replica serves 2.1 requests per second of goodput at its operating point. The busiest hour of the year averages 7.6 requests per second, and the team keeps 25% headroom above it. How many replicas are needed?",
+      "prompt": "Each parcel-assistant replica serves 2.1 requests per second of goodput at its operating point. The busiest hour of the year averages 7.6 requests per second, and the team keeps 25% headroom above it. How many replicas are needed?",
       "answer": 5,
       "tolerance": 0,
       "unit": "replicas",
@@ -757,7 +757,7 @@
       "type": "single",
       "prompt": "A load test shows throughput still rising up to 24 concurrent requests per replica, but beyond 16 the share of requests meeting the time-to-first-token objective falls quickly. Where should the admission limit be?",
       "options": [
-        "At 24, where throughput peaks",
+        "At 24, where throughput peaks and the engine finishes the most requests each second",
         "At 16 or just below, where goodput (requests that meet the objective) is highest",
         "At 1, so that every request gets the fastest answer",
         "No limit: autoscaling will add replicas"
@@ -776,7 +776,7 @@
         "LO2"
       ],
       "day": 2,
-      "session": 1,
+      "session": 2,
       "level": "analyze",
       "pool": "practice",
       "weight": 1,
@@ -785,9 +785,9 @@
     {
       "id": "q-cap-shed",
       "type": "single",
-      "prompt": "Athar is overloaded at 140% of its admission limit. Traffic is P1 parcel tracking for customers, P2 redelivery chat, and P3 bulk summaries of help articles for staff. What does the gateway do?",
+      "prompt": "The parcel assistant is overloaded at 140% of its admission limit. Traffic is P1 parcel tracking for customers, P2 redelivery chat, and P3 bulk summaries of help articles for staff. What does the gateway do?",
       "options": [
-        "Queue everything in arrival order until the burst passes",
+        "Queue everything in arrival order until the burst passes, so that no request is refused",
         "Reject a random 30% of all requests",
         "Shed P3 first, cap and give P2 a short queue deadline, and keep P1 within its objective",
         "Shed P1 first, since tracking questions can be retried"
@@ -816,14 +816,14 @@
     {
       "id": "q-cap-order",
       "type": "order",
-      "prompt": "Put the steps for setting an admission limit in order.",
+      "prompt": "Put the steps for sizing a fleet that survives the loss of a zone in order.",
       "options": [
-        "Measure goodput against concurrency on the model you will serve",
-        "Choose the operating point where the objective is still met",
-        "Compare capacity at that point with the busiest hour plus headroom",
-        "Replay a recorded overload and check priority traffic still meets its objective"
+        "Take the goodput per replica at the operating point from the load test",
+        "Divide the busiest hour by that goodput to find the replicas that must survive",
+        "Spread replicas across zones so that losing the largest still leaves that many",
+        "Replay the busiest hour on the survivors, with the gateway in front"
       ],
-      "explanation": "The limit comes from measurement, is sized against the busiest hour, and is proven by a replay.",
+      "explanation": "Sizing starts from measured goodput, finds the survivors the busiest hour needs, places replicas so the largest loss leaves them, and proves it with a replay.",
       "misconceptions": [],
       "lo": [
         "LO2"
@@ -838,7 +838,7 @@
     {
       "id": "q-deg-outage",
       "type": "single",
-      "prompt": "Retrieval over the help articles is down. Which degraded mode should Athar use for help questions?",
+      "prompt": "Retrieval over the help articles is down. Which degraded mode should the parcel assistant use for help questions?",
       "options": [
         "Serve vetted cached answers to known questions, disclose the reduced service, and send the rest to a template that points to the help centre",
         "Let the model answer from memory without retrieval, so users notice nothing",
@@ -871,7 +871,7 @@
       "prompt": "Of 137 cached answers, 9 are tracking answers that contain a customer's name and address, and 7 quote a delivery fee that changed last month. What happens to the cache before it serves as a fallback?",
       "options": [
         "Keep all 137: they were correct when written",
-        "Remove only the 7 stale answers; personal data is fine in a server-side cache",
+        "Remove only the 7 stale answers, since personal data is fine in a cache that stays on the postal operator's servers",
         "Remove only the 9 with personal data; prices change rarely",
         "Remove both: answers with personal data must not be served to others, and stale answers are wrong"
       ],
@@ -896,39 +896,9 @@
       "timer": 60
     },
     {
-      "id": "q-deg-retry",
-      "type": "single",
-      "prompt": "A provider timeout lasts 60 seconds. Clients retry every failure immediately, up to three times. After the provider recovers, the service stays overloaded. What fixes this?",
-      "options": [
-        "More retries, so that more requests eventually succeed",
-        "A retry budget (about 10% of requests) with exponential backoff and jitter",
-        "A longer client timeout",
-        "Restarting the service after each fault"
-      ],
-      "correct": [
-        1
-      ],
-      "explanation": "Immediate retries multiply load past capacity, so goodput collapses; a budget and backoff bound the extra load.",
-      "misconceptions": [
-        "Thinks retries are free",
-        "",
-        "Delays the failure without reducing load",
-        "Treats a load problem as a process problem"
-      ],
-      "lo": [
-        "LO3"
-      ],
-      "day": 2,
-      "session": 4,
-      "level": "analyze",
-      "pool": "practice",
-      "weight": 1,
-      "timer": 60
-    },
-    {
       "id": "q-deg-quality",
       "type": "tf",
-      "prompt": "A chaos test of the smaller fallback model passes if Athar keeps returning HTTP 200 throughout the fault.",
+      "prompt": "A chaos test of the smaller fallback model passes if the parcel assistant keeps returning HTTP 200 throughout the fault.",
       "options": [
         "True",
         "False"
@@ -978,7 +948,7 @@
       "type": "single",
       "prompt": "Twenty minutes into the incident the team suspects the new model mis-reads Arabic-Indic digits in parcel numbers, but is not sure. Users are still getting wrong answers. What does the incident lead decide?",
       "options": [
-        "Keep the new model until the root cause is proven, to avoid a needless rollback",
+        "Keep the new model until the root cause is proven, to avoid a needless rollback and a second release",
         "Roll back now and record the decision and its time in the log; prove the cause afterwards",
         "Patch the prompt template in production to normalise digits",
         "Ask each engineer to test Arabic queries by hand"
@@ -1040,7 +1010,7 @@
       "options": [
         "Notify within 72 hours of becoming aware of the breach, when it may harm the people concerned",
         "Notify only after the root cause is known",
-        "No notification: the exposure was caused by a model error, not an attack",
+        "No notification is needed: the exposure was caused by a model error rather than by an outside attack",
         "Notify within 30 days, in the monthly report"
       ],
       "correct": [
@@ -1064,37 +1034,6 @@
       "timer": 60
     },
     {
-      "id": "q-inc-canary",
-      "type": "single",
-      "prompt": "A canary of a quantised model passed its quality gate on 27 Arabic samples, then failed in production. What should the gate have required?",
-      "options": [
-        "A higher pass threshold on the same 27 samples",
-        "A longer canary at the same traffic share, with no other change",
-        "A minimum sample per language before deciding, and a comparison against the stable version",
-        "No gate: canaries only measure latency"
-      ],
-      "correct": [
-        2
-      ],
-      "explanation": "27 samples give an interval too wide to decide; a minimum sample per language makes the gate's decision trustworthy.",
-      "misconceptions": [
-        "Tightens a threshold that the sample cannot support",
-        "Waits without checking whether enough samples arrive",
-        "",
-        "Thinks quality cannot be gated"
-      ],
-      "lo": [
-        "LO4",
-        "LO1"
-      ],
-      "day": 3,
-      "session": 3,
-      "level": "analyze",
-      "pool": "practice",
-      "weight": 1,
-      "timer": 60
-    },
-    {
       "id": "q-int-key",
       "type": "single",
       "prompt": "A partner's model folder arrives with a signature bundle and the public key to check it, all in the same file share. The signature verifies. What has been shown?",
@@ -1102,7 +1041,7 @@
         "That the partner released these exact files",
         "That the files match whatever key was in the share, which anyone with access to the share could have replaced",
         "That the model is safe to load",
-        "That Rasael may deploy it"
+        "That the postal operator may deploy it"
       ],
       "correct": [
         1
@@ -1127,7 +1066,7 @@
     {
       "id": "q-int-licence",
       "type": "single",
-      "prompt": "A small model's signature verifies with Rasael's release key and its bill of materials matches every file. Its licence allows research use only. What does the admission gate decide?",
+      "prompt": "A small model's signature verifies with the postal operator's release key and its bill of materials matches every file. Its licence allows research use only. What does the admission gate decide?",
       "options": [
         "Admit: integrity is proven",
         "Admit with a warning in the log",
@@ -1189,7 +1128,7 @@
       "type": "single",
       "prompt": "Why does the admission gate refuse a model shipped as a pickled .bin file, even with a valid signature?",
       "options": [
-        "Pickle files are larger than safetensors",
+        "Pickle files are much larger than safetensors files, so they slow down the engine's start-up",
         "Loading a pickle can run code, so a signed file can still carry code that runs at load",
         "Signatures cannot cover binary files",
         "The engine cannot read .bin files"
@@ -1217,24 +1156,23 @@
     {
       "id": "q-int-bom",
       "type": "multi",
-      "prompt": "Which of these does a CycloneDX machine learning bill of materials record for a model? Choose all that apply.",
+      "prompt": "A team writes a CycloneDX machine learning bill of materials for a model it will release. Which TWO facts does the bill of materials record for the model? (Choose TWO.)",
       "options": [
-        "The hash of each file",
-        "The licence",
-        "The publisher and version",
-        "Whether the model's answers are correct"
+        "The SHA-256 hash of each file in the model folder",
+        "The licence under which the model is released",
+        "Whether the model's answers pass the quality gate",
+        "Whether the signature was verified at admission"
       ],
       "correct": [
         0,
-        1,
-        2
+        1
       ],
-      "explanation": "A bill of materials records what a release contains and where it came from, not how well it performs.",
+      "explanation": "A bill of materials records what a release contains and where it came from: files with their hashes, licence, publisher and version. Quality results and verification outcomes belong to the evaluation and the admission log.",
       "misconceptions": [
         "",
         "",
-        "",
-        "Confuses an inventory with an evaluation"
+        "Confuses an inventory with an evaluation",
+        "Confuses the inventory with the admission gate's log"
       ],
       "lo": [
         "LO5"
@@ -1249,9 +1187,9 @@
     {
       "id": "q-prr-claim",
       "type": "single",
-      "prompt": "Taqdir's team marks its latency objective as met: 95% of requests under 2 seconds to first token. Rasael's standard is 1.5 seconds. How does the review score it?",
+      "prompt": "The delivery-estimate assistant's team marks its latency objective as met: 95% of requests under 2 seconds to first token. The postal operator's standard is 1.5 seconds. How does the review score it?",
       "options": [
-        "Met: the team's evidence shows its objective is met",
+        "Met: the team's own evidence shows that its latency objective was met in every week",
         "Missing: there is no 1.5-second measurement",
         "Partial: an objective exists and is measured, but it is weaker than the standard",
         "Not scored: the standard is the platform team's concern"
@@ -1283,7 +1221,7 @@
       "answer": 8,
       "tolerance": 0,
       "unit": "",
-      "explanation": "4 × 4 × 0.5 = 8, which makes it a dated condition under Rasael's rule.",
+      "explanation": "4 × 4 × 0.5 = 8, which makes it a dated condition under the postal operator's rule.",
       "misconceptions": [],
       "lo": [
         "LO6"
@@ -1298,10 +1236,10 @@
     {
       "id": "q-prr-decision",
       "type": "single",
-      "prompt": "Every checklist item for a service is met except one: its fallback model is unsigned (missing, impact 5). What is the decision under Rasael's rule?",
+      "prompt": "Every checklist item for a service is met except one: its fallback model is unsigned (missing, impact 5). What is the decision under the postal operator's rule?",
       "options": [
         "Launch: twelve of thirteen items are met",
-        "Launch with a condition to sign the model within 30 days",
+        "Launch with a dated condition to sign the fallback model within 30 days of the launch",
         "Do not launch until the model is signed and admitted; then relaunch review",
         "Ask the team to rerun its own checklist"
       ],
@@ -1332,7 +1270,7 @@
       "options": [
         "It is written in the team's own words",
         "It names an owner, a date, and the evidence that proves it is met",
-        "It lists every finding, whatever its risk",
+        "It lists every finding of the review, whatever its risk, so that nothing is left out",
         "It is approved by the panel"
       ],
       "correct": [
@@ -1354,6 +1292,630 @@
       "pool": "practice",
       "weight": 1,
       "timer": 60
+    },
+    {
+      "id": "q-slo-probe-week",
+      "type": "single",
+      "prompt": "A team reviews one week of its bilingual parcel assistant. An uptime probe calls a health endpoint once a minute.\nProbe: 10,080 checks; 10,074 returned HTTP 200.\nTuesday evening: empty answers for 2 hours; every response was HTTP 200.\nThursday: wrong parcel numbers in Arabic answers for 6 hours; every response was HTTP 200.\nSaturday: first token above 4 seconds for 90 minutes.\nWhich conclusion is best supported?",
+      "options": [
+        "The week met a 99.5% objective, since 99.94% of the probe's checks returned HTTP 200",
+        "Users met at least three incidents that a probe on a health endpoint could not detect",
+        "Only the Saturday slowdown counts as an incident, since the other answers returned HTTP 200",
+        "The probe missed only the Arabic failure, since it sends its checks in English"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "10,074 / 10,080 = 99.94% describes the health endpoint, not the answers. Empty answers, wrong Arabic parcel numbers and slow first tokens all reached users while the check passed: three incidents the probe cannot see.",
+      "misconceptions": [
+        "Reads the probe's success rate as what users received",
+        "",
+        "Treats HTTP 200 as proof that an answer was useful and correct",
+        "Explains one blind spot and misses that the probe sees neither empty nor slow answers"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": 1,
+      "session": 1,
+      "slide": "what-users-felt",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-slo-exclusions",
+      "type": "single",
+      "prompt": "A day of assistant logs holds 120,000 requests. Of these, 1,440 are synthetic probe calls and 3,560 are requests that the client cancelled within 200 milliseconds, before any work started. Of the remaining requests, 1,150 failed with a server error. The indicator specification excludes probes and early cancellations from valid events. What availability should the team report for the day?",
+      "options": [
+        "94.9%, with probes and early cancellations counted as failed requests",
+        "96.0%, with probes excluded and early cancellations counted as failed requests",
+        "99.0%, from 113,850 good requests out of 115,000 valid requests",
+        "99.01%, with the probe calls kept as good and valid requests"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Valid = 120,000 - 1,440 - 3,560 = 115,000. Good = 115,000 - 1,150 = 113,850. Availability = 113,850 / 115,000 = 99.0%.",
+      "misconceptions": [
+        "Counts events the specification excludes as bad events",
+        "Excludes probes but forgets the written rule for early cancellations",
+        "",
+        "Lets synthetic traffic raise the indicator of real users"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": 1,
+      "session": 2,
+      "slide": "exclusions-move-numbers",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-slo-normal-burn",
+      "type": "single",
+      "prompt": "An answer-quality objective is 95% of graded answers passing over 30 days, set for each language. On a typical day without incidents, English answers pass 98.2% and Arabic answers pass 96.6%. About 900 Arabic answers are graded each day. What share of the Arabic error budget do ordinary days spend in a month, before any incident or change?",
+      "options": [
+        "About 3.4%, the share of Arabic answers that fail on a typical day",
+        "About 32%, the part of the 5% allowance that ordinary days leave",
+        "About 68%, since 3.4% fail out of the 5% that the objective allows",
+        "About 100%, since 900 graded answers a day fill the budget within the month"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Budget share = 1 - 0.95 = 5%. Typical bad share = 1 - 0.966 = 3.4%. Normal burn = 3.4 / 5 = 0.68, so ordinary days spend 68% and leave 32% for incidents and changes. The sample size does not change the share.",
+      "misconceptions": [
+        "Reads the daily failure share as the share of the budget spent",
+        "Reports the budget left instead of the budget spent",
+        "",
+        "Thinks the number of samples, not the failure rate, spends the budget"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": 1,
+      "session": 3,
+      "slide": "normal-burn",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-slo-budget-minutes",
+      "type": "single",
+      "prompt": "An availability objective is 99.9% of valid requests over 30 days, and traffic is spread evenly across the day. How long a complete outage does the error budget allow in the window?",
+      "options": [
+        "About 4.3 minutes, which is 0.01% of the 43,200 minutes in 30 days",
+        "About 43 minutes, which is 0.1% of the 43,200 minutes in 30 days",
+        "About 432 minutes, which is 1% of the 43,200 minutes in 30 days",
+        "About 8.8 hours, which is the outage a 99.9% objective allows in a year"
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": "30 days x 24 hours x 60 minutes = 43,200 minutes. 1 - 0.999 = 0.1%, and 0.1% of 43,200 is 43.2 minutes. The minutes are a guide only when traffic is even.",
+      "misconceptions": [
+        "Moves the decimal point one place too far when converting 0.1%",
+        "",
+        "Reads 99.9% as allowing 1% of failures",
+        "Uses a yearly window although the objective is set over 30 days"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": 1,
+      "session": 3,
+      "slide": "budget-in-minutes",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-slo-flow-step",
+      "type": "single",
+      "prompt": "A rebooking flow runs four steps in a row, and each step needs the one before.\nfind_parcel: passes 99.6%; mean time 0.4 s.\ncheck_slot: passes 97.0%; mean time 1.1 s.\nbook_slot: passes 98.5%; mean time 0.9 s.\nconfirm_message: passes 99.9%; mean time 0.3 s.\nThe completion objective is 97% of started flows. Which step should the team improve first, and for what reason?",
+      "options": [
+        "find_parcel, because it runs first and every later step depends on its result",
+        "book_slot, because it is the last step that writes data before the confirmation message",
+        "check_slot, because the flow completes 95.1% and fixing it alone gives about 98.0%",
+        "check_slot, because at 1.1 seconds it is the slowest of the four steps"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Completion = 0.996 x 0.970 x 0.985 x 0.999 = 95.1%, below 97%. With check_slot at 100%: 0.996 x 0.985 x 0.999 = 98.0%. With book_slot at 100%: 0.996 x 0.970 x 0.999 = 96.5%. The least reliable step moves completion most.",
+      "misconceptions": [
+        "Ranks steps by their position instead of their effect on completion",
+        "Chooses by what the step does, not by its pass rate; fixing it reaches only 96.5%",
+        "",
+        "Picks the right step for the wrong reason: time does not move completion"
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": 1,
+      "session": 4,
+      "slide": "chain-which-step",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-cap-zone-survivors",
+      "type": "single",
+      "prompt": "Each replica of a self-hosted model serves 2.5 good requests a second at its operating point. The busiest hour brings 11.0 requests a second. The capacity standard says the replicas left after losing any one zone must carry the busiest hour, with the same number of replicas in each zone. The cluster has three zones. What is the smallest fleet that meets the standard?",
+      "options": [
+        "5 replicas, because 11.0 / 2.5 = 4.4 rounds up to 5",
+        "6 replicas, 2 in each zone, because 11.0 x 1.25 / 2.5 rounds up to 6",
+        "9 replicas, 3 in each zone, so that 6 remain after any zone is lost",
+        "10 replicas, 5 in each of two zones, so that 5 remain after a loss"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Survivors needed: 11.0 / 2.5 = 4.4, so 5. Losing one of three equal zones leaves two thirds of the fleet: 2 per zone leaves 4 (too few) and 3 per zone leaves 6. So 9 replicas; with every zone up, 11.0 / 22.5 = 49% of goodput.",
+      "misconceptions": [
+        "Sizes for the busiest hour with every replica up and ignores the loss",
+        "Adds headroom with every zone up but leaves only 4 replicas after a loss",
+        "",
+        "Meets the standard with two zones but is not the smallest fleet in three"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": 2,
+      "session": 1,
+      "slide": "n-minus-one",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-cap-zone-case",
+      "type": "single",
+      "prompt": "A fictional national utility runs a bilingual billing assistant on a self-hosted model. A load test gives 3.0 good requests a second per replica at the operating point. The busiest hour of the year, on the day bills are issued, brings 13.5 requests a second. Today the service runs 6 replicas in two zones: 4 in one zone and 2 in the other. One replica-hour costs SAR 40, and a month is 720 hours. The service owner wants bill questions to keep their first-token objective if any one zone is lost, asks for the cheapest design, and accepts that general questions are shed during a loss. The cluster offers three zones. A replay shows that, with general questions shed first, bill questions keep the objective only while the total offered load (all 13.5 requests a second at the peak) stays at or below 95% of the surviving replicas' goodput; without shedding, the limit is 80%. Which design should the reliability engineer recommend?",
+      "options": [
+        "Keep 4 and 2 replicas in two zones, and shed general questions during a loss",
+        "Use three zones of 2 replicas, 6 in all, at no extra monthly cost",
+        "Use three zones with 3, 3 and 2 replicas, 8 in all, about SAR 57,600 more a month",
+        "Use three zones of 3 replicas each, 9 replicas in all, about SAR 86,400 more a month"
+      ],
+      "correct": [
+        2
+      ],
+      "explanation": "Survivors needed at 95% of goodput: 13.5 / (3.0 x 0.95) = 4.7, so 5. Losing the zone of 4 today leaves 2 (6.0 a second). Three zones of 2 leave 4 (12.0 a second, 113% of goodput). With 3, 3 and 2, losing a zone of 3 leaves 5 (15.0 a second, 90%). Two extra replicas cost 2 x 40 x 720 = SAR 57,600 a month; three cost SAR 86,400.",
+      "misconceptions": [
+        "Expects shedding to rescue a fleet that loses two thirds of its replicas",
+        "Spreads the replicas without checking that the survivors carry the busiest hour",
+        "",
+        "Meets the objective but pays for a replica the owner's constraint does not need"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": 2,
+      "session": 1,
+      "slide": "zones-cost",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 150
+    },
+    {
+      "id": "q-cap-shed-shares",
+      "type": "single",
+      "prompt": "A gateway admits 16 requests in flight per replica and queues the rest by class. The objective for P1 and P2 is 95% of offered requests with a first token within 1.5 s. A 10-minute surge on one replica gives:\nP1 tracking: 1,200 offered; 0 shed; 96.5% of offered within 1.5 s.\nP2 help: 1,800 offered; 540 shed; 96.0% of answered within 1.5 s.\nP3 staff summaries: 300 offered; 210 shed; the rest deferred until the surge ends.\nWhich reading of the replay is correct?",
+      "options": [
+        "P1 keeps its objective; P2 misses it, with 30% shed and 67% of offered requests in time",
+        "P1 and P2 both keep their objectives, because shed requests are not valid events",
+        "The gateway failed, because P3 lost 70% of its requests to shedding during the surge",
+        "P2 misses only because the cap is too low; raising it to 24 in flight would meet both objectives"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "P2 shed 540 / 1,800 = 30%. It answered 1,260 and 96.0% of them in time: 1,210. Against offered requests that is 1,210 / 1,800 = 67%, below 95%. P1 had 96.5% of offered in time, so it keeps its objective.",
+      "misconceptions": [
+        "",
+        "Hides shed requests from the objective so that shedding looks free",
+        "Judges batch work that can wait by the objective of interactive traffic",
+        "Raises the cap past the operating point, which slows every class"
+      ],
+      "lo": [
+        "LO2"
+      ],
+      "day": 2,
+      "session": 2,
+      "slide": "shed-early",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-deg-route-language",
+      "type": "single",
+      "prompt": "The model engine is down. The minimum service is 85% of help answers passing, for each language. Measured pass rates per mode:\nFallback model, English: 89% pass.\nFallback model, Arabic: 76% pass.\nCache, Arabic: answers 58% of help questions; 99% of those pass.\nCache, English: answers 52% of help questions; 99% of those pass.\nWhich routing keeps both languages at the minimum service?",
+      "options": [
+        "Both languages to the fallback model, each with a disclosure in its own language",
+        "Both languages to the cache only, with a plain decline for every question it misses",
+        "English to the cache first; Arabic to the fallback model, since 76% is close to 85%",
+        "English to the fallback model; Arabic to the cache first and the fallback on a miss"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Arabic, cache first: 0.58 x 0.99 + 0.42 x 0.76 = 0.574 + 0.319 = 89.3%. Fallback alone gives 76%; cache alone passes 0.58 x 0.99 = 57%. English on the fallback passes 89%. Only the last routing keeps both languages at 85% or more.",
+      "misconceptions": [
+        "Applies one route to both languages although the fallback fails Arabic",
+        "Counts declined questions as kept service; only 57% of Arabic help questions pass",
+        "Rounds a 9-point gap away for the language that most needs the protection",
+        ""
+      ],
+      "lo": [
+        "LO3"
+      ],
+      "day": 2,
+      "session": 3,
+      "slide": "route-by-language",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-deg-zone-chaos",
+      "type": "single",
+      "prompt": "A team runs its service behind a priority gateway and has placed 9 replicas in three zones, 3 in each. It tests the hypothesis that 95% of P1 requests get a first token within 1.5 s after any one zone is lost at the busiest hour.\nRun A, zone a lost, gateway off: P1 93.1% in time; P2 93.4% in time.\nRun B, zone a lost, gateway on: P1 97.8% in time; P2 8.5% shed.\nRun C, zone b lost, gateway on: P1 97.5% in time; P2 9.1% shed.\nRun D, zone c lost, gateway on: P1 97.6% in time; P2 8.8% shed.\nWhat should the team record?",
+      "options": [
+        "The hypothesis holds with the gateway, and shedding 8.5% to 9.1% of P2 is the cost of a lost zone",
+        "The hypothesis fails, because run A shows P1 at 93.1% after a zone is lost",
+        "The hypothesis holds and users notice nothing, because P1 stays above 97% in every run with the gateway",
+        "The experiment is not valid, because losing different zones gave different numbers"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "The service as built includes the gateway, so runs B, C and D test the hypothesis, one for each zone: P1 at 97.8%, 97.5% and 97.6% is above 95%. The price is written down: 8.5% to 9.1% of P2 requests shed while a zone is lost.",
+      "misconceptions": [
+        "",
+        "Reads a run without the gateway as the design, although the service runs behind it",
+        "Ignores the P2 users who were told to try again during the loss",
+        "Expects identical results from runs that lose different parts of the fleet"
+      ],
+      "lo": [
+        "LO3",
+        "LO2"
+      ],
+      "day": 2,
+      "session": 4,
+      "slide": "zone-loss-results",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-slo-burn-window",
+      "type": "single",
+      "prompt": "An Arabic answer-quality objective is 95% of graded answers over 30 days. After a model update, Arabic answers pass 73% over the last hour, against 97% on a normal day. The page rule fires when the burn rate over one hour reaches 6. Does the page fire?",
+      "options": [
+        "No: the burn rate is 5.4, which would spend the 30-day budget in about 5.6 days",
+        "Yes, because 27% of answers fail, far above the 5% that the objective allows",
+        "No: 73% passing is a burn rate of 0.73, which is well under the threshold of 6",
+        "Yes, because one hour at any burn rate above 1 spends the budget too fast"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Burn rate = bad share / budget share = 27% / 5% = 5.4, below 6, so the page does not fire; a slower tier should. At 5.4 the whole 30-day budget lasts 30 / 5.4 = 5.6 days.",
+      "misconceptions": [
+        "",
+        "Compares the failure share with the budget share instead of dividing them",
+        "Reads the pass rate as if it were the burn rate",
+        "Confuses spending faster than planned with the rate that justifies a page"
+      ],
+      "lo": [
+        "LO1",
+        "LO4"
+      ],
+      "day": 3,
+      "session": 1,
+      "slide": "burn-rate",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-inc-first-actions",
+      "type": "single",
+      "prompt": "Forty minutes after a model update, the quality alert pages the on-call engineer of a bilingual parcel assistant. Arabic tracking answers show another customer's parcel number in 2% of replies. About 300 Arabic tracking answers are served each minute. Rolling back to the previous model takes 5 minutes and has been rehearsed. Finding the root cause on a copy of the service is expected to take 40 minutes. The product owner joins the call and asks the team to keep the new model running, because it answers English questions better, and to fix the Arabic problem in place. The data protection officer has not been told yet. What should the incident lead do first?",
+      "options": [
+        "Roll back now, start the breach procedure, and diagnose the cause on a copy afterwards",
+        "Diagnose the root cause first, since a rollback without a known cause may hide the fault",
+        "Page the data protection officer and wait for the assessment before changing the service",
+        "Add a parcel-number filter to the prompt and keep the new model serving both languages"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "Each minute about 2% x 300 = 6 answers expose another customer's data. Rolling back stops it within 5 minutes (about 30 answers); diagnosing first lets about 6 x 40 = 240 through. Personal data in answers starts the breach procedure from awareness, alongside the mitigation.",
+      "misconceptions": [
+        "",
+        "Lets about 240 more answers expose personal data while the cause is found",
+        "Treats the notification as a reason to delay the mitigation it requires",
+        "Ships an untested change during an incident to protect a product preference"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": 3,
+      "session": 2,
+      "slide": "mitigate-first",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 150
+    },
+    {
+      "id": "q-slo-release-decide",
+      "type": "single",
+      "prompt": "A release gate charges each change to the objectives its class can affect. Remaining budget over the last 30 days:\nAvailability: 71% left.\nFirst token: 38% left.\nArabic quality: 18% left.\nEnglish quality: 64% left.\nPolicy: 50% or more, go; 25% to 50%, go behind a canary; below 25%, freeze except security and reliability fixes. A new English system prompt (charged to English quality) and an engine upgrade (charged to first token and availability) are pending. What does the gate decide?",
+      "options": [
+        "Both changes freeze, because Arabic quality has less than 25% of its budget left",
+        "Both changes go, because the gate reads the objective with the most budget left",
+        "The prompt goes behind a canary; the engine upgrade goes, with availability at 71%",
+        "The prompt goes at 64%; the engine upgrade goes behind a canary at 38%"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "The prompt touches English quality only: 64% is above 50%, so it goes. The engine upgrade is judged on the lowest of first token (38%) and availability (71%): 38% is between 25% and 50%, so it goes behind a canary. Arabic quality is not touched by either.",
+      "misconceptions": [
+        "Freezes the whole service for an objective neither change touches",
+        "Reads the healthiest budget instead of the lowest among the touched objectives",
+        "Swaps the budgets of the two changes",
+        ""
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": 3,
+      "session": 3,
+      "slide": "change-classes",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-slo-freeze-thaw",
+      "type": "single",
+      "prompt": "An Arabic quality objective uses a rolling 30-day window, and the remaining budget on each day is computed over the 30 days before it, not counting that day. The budget allows about 4,500 bad answers in any 30 days. Ordinary days have about 90 bad answers each. An incident adds 1,800 bad answers on day 40 and another 1,800 on day 41. Releases freeze below 25% of the budget remaining. With no new incident, on which day does the freeze end?",
+      "options": [
+        "Day 42, because the incident is over and ordinary days have resumed",
+        "Day 56, because half of the 30-day window is then free of the incident",
+        "Day 71, because the first incident day has then left the 30-day window",
+        "Day 72, because both incident days are then older than the 30-day window"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "30 ordinary days give 30 x 90 = 2,700 bad answers, 60% of 4,500, leaving 40%. On day 71 the window is days 41 to 70: 2,700 + 1,800 = 4,500, so 0% remains. On day 72 the window is days 42 to 71: 2,700 bad answers, 40% remaining, above 25%.",
+      "misconceptions": [
+        "Thinks a freeze ends with the incident instead of with the budget",
+        "Averages the window instead of counting the bad answers inside it",
+        "Stops one day early: day 41 is still in the window, and 0% remains",
+        ""
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": 3,
+      "session": 3,
+      "slide": "freeze-thaw",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-slo-dependency-case",
+      "type": "single",
+      "prompt": "A fictional city permits assistant has a 99.5% availability objective over 30 days and about 3,000,000 valid requests a month. Its written release policy freezes changes below 25% of the budget remaining. It also states that burn caused by another team's service does not freeze the team's own releases when that team has frozen its own. Last week a shared identity service, run by another team, failed for 3 hours and caused 9,000 failed requests to the assistant. That team froze its own releases until its fix is verified. Apart from the outage, the assistant has 3,000 failed requests in the window. The assistant team asks to release a new caching layer, charged to availability. The product owner says the freeze must apply, because the objective is what users feel. Which decision follows the written policy?",
+      "options": [
+        "Freeze, because the 12,000 of the 15,000 allowed failures leave only 20% of the 30-day budget",
+        "Go behind a canary, because the average of 20% and 80% remaining lies between 25% and 50%",
+        "Go, and remove the 9,000 failed requests from the objective's 30-day record",
+        "Go: on its own 3,000 failures 80% is left, and the outage still counts against the objective"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Budget = 0.5% x 3,000,000 = 15,000 failed requests. Counted: 9,000 + 3,000 = 12,000, leaving 20%. The exception judges the team's releases on its own burn: 3,000 / 15,000 = 20% spent, 80% left, so the change goes. The outage stays in the objective's record and its review.",
+      "misconceptions": [
+        "Ignores the written exception for burn caused by another team's service",
+        "Averages two readings of the budget instead of applying the rule",
+        "Erases failures that users felt from the objective's record",
+        ""
+      ],
+      "lo": [
+        "LO1"
+      ],
+      "day": 3,
+      "session": 3,
+      "slide": "dependency-burn",
+      "level": "analyze",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 150
+    },
+    {
+      "id": "q-inc-action-check",
+      "type": "single",
+      "prompt": "A blameless review after an Arabic answer regression lists four corrective actions. Which action is written so that anyone can tell when it is done?",
+      "options": [
+        "Add 200 Arabic tracking cases to the release gate, owned by the quality lead, due in 14 days",
+        "Remind all release engineers by email to check Arabic answers carefully before every release they run",
+        "Ask the model team to investigate better ways of testing Arabic answers this quarter",
+        "Hold a second review of the incident timeline with everyone involved in 90 days"
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": "An action needs an owning role, a date and a check. Adding 200 cases to the gate has all three: anyone can see whether the cases run in the gate by the date.",
+      "misconceptions": [
+        "",
+        "Relies on people trying harder, with no check that it happened",
+        "Names an activity, not a result that can be checked as done",
+        "Repeats the review instead of removing a condition that caused the incident"
+      ],
+      "lo": [
+        "LO4"
+      ],
+      "day": 3,
+      "session": 4,
+      "slide": "owned-actions",
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 60
+    },
+    {
+      "id": "q-int-hash-mirror",
+      "type": "single",
+      "prompt": "A team downloads a model of two weight shards and a tokenizer from a mirror. All three files match the hash list published on the same mirror. The publisher's own signed list, fetched separately, gives a different hash for the second shard. What should the team conclude?",
+      "options": [
+        "The model is genuine, because every file matches the list published beside it",
+        "The publisher's list is out of date, because the mirror's own list agrees with all three files",
+        "The tokenizer is the main risk, because a changed vocabulary alters every answer",
+        "The second shard is not what the publisher released, so the mirrored copy is not admitted"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "A list beside the files can be changed with them, so matching it proves nothing. The publisher's signed list, obtained separately, shows the second shard differs: the copy is not the publisher's release.",
+      "misconceptions": [
+        "Trusts a list that came through the same channel as the files",
+        "Prefers the copy that agrees with itself over the publisher's signed record",
+        "Moves attention to a file whose hash matches the publisher's list",
+        ""
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": 4,
+      "session": 1,
+      "slide": "hash-list-limit",
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-int-key-channel",
+      "type": "multi",
+      "prompt": "A partner sends a signed model folder. The signature verifies with a public key that arrived in the same archive as the model. Which TWO steps make the verification meaningful? (Choose TWO.)",
+      "options": [
+        "Obtain the partner's public key through a separate channel that the team already trusts",
+        "Verify the signature a second time with the same key on another computer",
+        "Check that the key is on the pipeline's own list of accepted release keys",
+        "Compare the sizes of the files in the archive with the partner's release notes"
+      ],
+      "correct": [
+        0,
+        2
+      ],
+      "explanation": "Whoever could replace the files could replace a key shipped beside them. The key must come through a trusted channel, and the pipeline must accept only keys it already lists; repeating the check or comparing sizes adds nothing.",
+      "misconceptions": [
+        "",
+        "Repeats a check whose weakness is the key, not the computer",
+        "",
+        "Compares a property that a forger can match as easily as the files"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": 4,
+      "session": 2,
+      "slide": "what-signature-proves",
+      "level": "understand",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-int-admission-pick",
+      "type": "multi",
+      "prompt": "An admission gate has four rules: the signature verifies with the release key; the hashes in the bill of materials (BOM) equal the signed digests; the licence is Apache-2.0 or MIT; and no file format runs code when loaded.\nModel K: signature verified; BOM hashes match; MIT; safetensors files.\nModel L: signature verified; BOM hashes match; research use only; safetensors files.\nModel M: signature verified; BOM hashes match; Apache-2.0; safetensors files.\nModel N: signature verified; one BOM hash differs; Apache-2.0; safetensors files.\nWhich TWO models does the gate admit? (Choose TWO.)",
+      "options": [
+        "Model K, which is verified, matches its BOM and uses an MIT licence",
+        "Model L, which is verified, matches its BOM and is for research use only",
+        "Model M, which is verified, matches its BOM and uses an Apache-2.0 licence",
+        "Model N, which is verified but has one file hash that differs from its BOM"
+      ],
+      "correct": [
+        0,
+        2
+      ],
+      "explanation": "All four rules must pass. K and M pass every rule. L fails the licence rule; N fails the BOM rule, because one file is not the one the BOM lists.",
+      "misconceptions": [
+        "",
+        "Treats a valid signature as permission to use the model in production",
+        "",
+        "Accepts a model whose inventory does not match what was signed"
+      ],
+      "lo": [
+        "LO5"
+      ],
+      "day": 4,
+      "session": 3,
+      "slide": "admission-rules",
+      "level": "apply",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 90
+    },
+    {
+      "id": "q-prr-rank-case",
+      "type": "single",
+      "prompt": "A readiness review of a customer-service assistant scores each finding as likelihood x impact x gap, with gap 1 for missing and 0.5 for partial. The rule: any missing item with impact 5 blocks the launch; any other finding with risk 8 or more becomes a dated condition.\nLoad test at the average hour only: likelihood 4; impact 4; missing.\nQuality objective for English only: likelihood 3; impact 5; partial.\nFallback model unsigned: likelihood 2; impact 5; missing.\nRunbook without a decision log: likelihood 3; impact 2; missing.\nThe team argues that the unsigned fallback is rarely used, so it should only be a condition. What should the reviewer decide?",
+      "options": [
+        "Launch with two conditions, the load test and the fallback, since the fallback's risk is only 10",
+        "Do not launch until all four findings are fixed, since each is missing or partial",
+        "Launch with three conditions: the load test, the English-only objective and the fallback",
+        "Do not launch yet: the unsigned fallback blocks, and the load test becomes a dated condition"
+      ],
+      "correct": [
+        3
+      ],
+      "explanation": "Risks: 4 x 4 x 1 = 16; 3 x 5 x 0.5 = 7.5; 2 x 5 x 1 = 10; 3 x 2 x 1 = 6. The unsigned fallback is missing with impact 5, so it blocks whatever its risk. The load test (16) becomes a condition; 7.5 and 6 are below 8.",
+      "misconceptions": [
+        "Ranks by risk alone and overrides the blocking rule for impact 5",
+        "Blocks on findings that the rule turns into conditions or leaves as advice",
+        "Turns a finding of risk 7.5 into a condition, below the line of 8",
+        ""
+      ],
+      "lo": [
+        "LO6"
+      ],
+      "day": 4,
+      "session": 4,
+      "slide": "risk-arithmetic",
+      "level": "evaluate",
+      "pool": "practice",
+      "weight": 1,
+      "timer": 150
     }
   ]
 }

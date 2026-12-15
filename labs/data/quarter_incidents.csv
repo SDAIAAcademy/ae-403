@@ -1,0 +1,4 @@
+id,first_day,last_day,objective,cause_class,cause,owner,owner_froze_releases
+INC-0802,61,61,availability,dependency,"tracking database failover in zone-b, 150 minutes",tracking API team,yes
+INC-0815,74,76,quality_ar,release,R-05 Arabic help index refresh dropped digit normalisation,search team,no
+INC-0838,98,99,ttft,load,two campaign evenings above the busiest hour of the capacity standard,model platform team,no

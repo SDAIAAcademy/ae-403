@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.0.4",
   "build": {
-    "at": "2026-12-14T17:16:38Z",
-    "version": "2027.2.0",
-    "commit": "e45823e"
+    "at": "2026-12-15T11:01:12Z",
+    "version": "2027.3.0",
+    "commit": "6b3d9c5"
   },
   "lang": "en",
   "dir": "ltr",
@@ -15,10 +15,10 @@
   "course": {
     "id": "ae-403",
     "code": "AE-403",
-    "version": "2027.2.0",
+    "version": "2027.3.0",
     "title": "Reliability Engineering for AI Services",
-    "tagline": "Set, measure and defend the reliability standards of an AI service: objectives, capacity, degraded modes, incidents, safe releases and verified models",
-    "description": "Participants set and defend reliability standards for AI services that other teams build. For a fictional postal and parcels operator running a bilingual tracking assistant on a self-hosted open-weight model with retrieval, they write service level objectives for availability, latency and answer quality, set admission limits with headroom from measured goodput, design and chaos-test degradation paths, lead incident drills and blameless reviews, release through canaries with automated rollback, and admit models only after verifying signatures and bills of materials.",
+    "tagline": "Set, measure and defend the reliability standards of an AI service: objectives and error budgets, capacity that survives a lost zone, degraded modes, incidents, release policy and verified models",
+    "description": "Participants set and defend reliability standards for AI services that other teams build. For a fictional postal and parcels operator running a bilingual tracking assistant on a self-hosted open-weight model with retrieval, they write service level objectives for availability, latency and answer quality, size and spread capacity so that the objectives survive the loss of a zone, set admission limits and shedding priorities, design and chaos-test degradation paths, lead incident drills and blameless reviews, decide releases from the remaining error budget, and admit models only after verifying signatures and bills of materials.",
     "track": "ai-engineering",
     "track_name": "AI Engineering Track",
     "level": 400,
@@ -33,7 +33,7 @@
       "Has written alerting rules on service metrics",
       "Runs containers on a single-node cluster",
       "Has released a service through a canary or blue-green rollout",
-      "Reads a goodput-versus-concurrency curve (the measurement method is taught in AE-401)",
+      "Has sized a model-serving fleet from a load test of one replica (taught in AE-205)",
       "Setup: a laptop CPU with uv, or Google Colab. Nothing downloads a model; the self-hosted engine is a calibrated simulator and the answers are recorded. Run 00_setup_check before Day 1; see labs/README.md."
     ],
     "url": "https://sdaiaacademy.github.io/ae-403/",
@@ -54,19 +54,19 @@
     "outcomes": [
       {
         "id": "LO1",
-        "text": "Design service level objectives for availability, latency and answer quality, with error budgets and a release policy, given a month of synthetic telemetry and a sampled online quality signal",
+        "text": "Design service level objectives for availability, latency and answer quality, with error budgets and the policy that decides releases from them, given a month and a quarter of synthetic telemetry and a sampled online quality signal",
         "level": "Performance",
-        "evidence": "an objectives document defended against a reviewer's challenges"
+        "evidence": "an objectives document and a release policy defended against a reviewer's challenges"
       },
       {
         "id": "LO2",
-        "text": "Decide an admission limit and shedding priorities that keep headroom for the busiest hour, given the self-hosted model, a recorded traffic trace and the service objectives",
+        "text": "Decide replicas per failure domain, an admission limit and shedding priorities that keep the objectives through the busiest hour and the loss of a zone, given a measured operating point, a recorded traffic trace, the service's dependencies and its objectives",
         "level": "Performance",
-        "evidence": "a justified operating point and margin, and an overload replay in which priority traffic still meets its objective"
+        "evidence": "a placement that survives the loss of any one zone, its cost, and an overload replay in which priority traffic still meets its objective"
       },
       {
         "id": "LO3",
-        "text": "Design degradation for overload and dependency failure using load shedding, a smaller fallback model and a cached-answer mode, given overload, retrieval outage and provider timeout scenarios",
+        "text": "Design degradation for overload and dependency failure using load shedding, a smaller fallback model and a cached-answer mode, given overload, retrieval outage, provider timeout and zone loss scenarios",
         "level": "Performance",
         "evidence": "chaos test results showing each path keeps the minimum service, with quality measured in each mode"
       },
@@ -90,8 +90,8 @@
       }
     ],
     "case_study": {
-      "name": "Rasael Post and Parcels",
-      "summary": "Rasael Post and Parcels is a fictional national postal and parcels operator whose bilingual assistant, Athar, answers tracking, redelivery and help questions on a self-hosted open-weight model with retrieval over 3,000 Arabic and English help articles. Participants set its objectives, decide its admission limit, design and chaos-test its degraded modes, run an incident drill on a silent quality regression, release through a canary, and admit models only after verifying signatures and bills of materials; all telemetry, traffic, answers, incidents and model artefacts are synthetic and generated with a fixed seed."
+      "name": "A national postal and parcels operator",
+      "summary": "The case organisation is a fictional national postal and parcels operator whose bilingual parcel assistant answers tracking, redelivery and help questions on a self-hosted open-weight model with retrieval over 3,000 Arabic and English help articles. Participants set its objectives, place its replicas across zones, decide its admission limit, design and chaos-test its degraded modes, run an incident drill on a silent quality regression, decide its releases from the remaining error budget, and admit models only after verifying signatures and bills of materials; all telemetry, traffic, answers, incidents and model artefacts are synthetic and generated with a fixed seed."
     },
     "days": [
       {
@@ -124,7 +124,7 @@
             "lab": {
               "id": "1.1",
               "title": "What the uptime check missed",
-              "summary": "Read a week of Athar telemetry and list the incidents an uptime check would miss, with their duration and the indicator that shows each one.",
+              "summary": "Read a week of parcel-assistant telemetry and list the incidents an uptime check would miss, with their duration and the indicator that shows each one.",
               "minutes": 25,
               "href": "../labs/D1_1_uptime_blind_spots.ipynb",
               "steps": [
@@ -154,7 +154,7 @@
             "title": "Indicators for latency and quality",
             "summary": "Indicators as good events over valid events: first-token time, per-token time, availability and a sampled quality grade",
             "outcomes": [
-              "Define an indicator as good events over valid events",
+              "Define availability, first-token and per-token indicators over valid events",
               "Exclude probes and client cancellations with a written reason",
               "Estimate a sampled quality rate with its interval, by language"
             ],
@@ -197,11 +197,11 @@
             "n": 3,
             "label": "Session 3",
             "title": "Objectives and error budgets",
-            "summary": "Objectives tied to what users need, the budget they leave, and a release policy that spends it",
+            "summary": "Objectives tied to what users need, the budget they leave, and how much of it a normal month spends",
             "outcomes": [
               "Set an objective from a user task, not from last month",
               "Compute budget burn over a month and per week",
-              "Write a release policy that decides from the remaining budget"
+              "Find the objective whose budget a normal month already spends"
             ],
             "lo": [
               "LO1"
@@ -209,8 +209,8 @@
             "minutes": 50,
             "lab": {
               "id": "1.3",
-              "title": "Objectives, budget and release policy",
-              "summary": "Set objectives for Athar, compute the budget burned over a supplied month and write the release policy that decides five pending release requests.",
+              "title": "Objectives and their budgets",
+              "summary": "Set objectives for the parcel assistant, compute the budget burned over a supplied month, find the worst week and measure how much of each budget an ordinary day spends.",
               "minutes": 25,
               "href": "../labs/D1_3_error_budgets.ipynb",
               "steps": [
@@ -227,11 +227,11 @@
                   "minutes": 5
                 },
                 {
-                  "text": "Write the release policy and decide five requests",
+                  "text": "Measure the normal burn of each budget",
                   "minutes": 8
                 }
               ],
-              "stretch": "Add a policy line for a budget spent by a dependency, not by a release"
+              "stretch": "Convert the availability budget into minutes of full outage and say why the minutes are only a guide"
             }
           },
           {
@@ -284,7 +284,7 @@
         "number": 2,
         "label": "Day 2",
         "title": "Capacity and failure",
-        "subtitle": "Admission limits from measured goodput, degraded modes and chaos experiments",
+        "subtitle": "Capacity that survives a lost zone, admission limits, degraded modes and chaos experiments",
         "shape": "4 sessions · 4 labs",
         "deck": "../slides/day2.html",
         "md": "../slides/day2.md",
@@ -293,12 +293,12 @@
           {
             "n": 1,
             "label": "Session 1",
-            "title": "Capacity with headroom",
-            "summary": "Goodput falls past a concurrency the engine can sustain; the operating point leaves headroom for the busiest hour",
+            "title": "Headroom and failure domains",
+            "summary": "Capacity that still meets the objective after losing a zone, replicas spread across zones, and the shared parts that form a hidden failure domain",
             "outcomes": [
-              "Read tail latency and goodput from a concurrency sweep",
-              "Choose an operating point and justify it against the objectives",
-              "Size replicas for the busiest hour with a stated margin"
+              "Size replicas so the survivors of a lost zone carry the busiest hour",
+              "Spread replicas across failure domains and price the extra capacity",
+              "Find a shared dependency that forms a hidden failure domain"
             ],
             "lo": [
               "LO2"
@@ -306,29 +306,29 @@
             "minutes": 50,
             "lab": {
               "id": "2.1",
-              "title": "Goodput curve and operating point",
-              "summary": "Load-test the simulated self-hosted engine at rising concurrency, find where goodput falls, set the operating point and size the replicas for the busiest hour with a margin.",
+              "title": "Capacity after losing a zone",
+              "summary": "Replay the busiest hour on the replicas that survive the loss of a zone, size and price a placement that survives any one zone, and find the single-zone parts every replica shares.",
               "minutes": 25,
-              "href": "../labs/D2_1_goodput_operating_point.ipynb",
+              "href": "../labs/D2_1_failure_domains.ipynb",
               "steps": [
                 {
-                  "text": "Run one load step and read its latencies",
+                  "text": "Read the capacity standard and the busiest hour",
                   "minutes": 4
                 },
                 {
-                  "text": "Sweep concurrency and compute goodput",
-                  "minutes": 7
-                },
-                {
-                  "text": "Find the knee and choose the operating point",
+                  "text": "Lose a zone and replay the busiest hour on the survivors",
                   "minutes": 6
                 },
                 {
-                  "text": "Replicas and margin for the busiest hour",
+                  "text": "Size the fleet for the loss of one zone",
+                  "minutes": 7
+                },
+                {
+                  "text": "Find the failure domain that every replica shares",
                   "minutes": 8
                 }
               ],
-              "stretch": "Repeat the sweep with long prompts and see the knee move"
+              "stretch": "Price three replicas per zone against two and write the decision for the service owner"
             }
           },
           {
@@ -418,11 +418,11 @@
             "n": 4,
             "label": "Session 4",
             "title": "Chaos experiments",
-            "summary": "A hypothesis, a blast radius and an abort condition; failures that retries make worse",
+            "summary": "A hypothesis, a blast radius and an abort condition; dependency faults and a lost zone tested against the minimum service",
             "outcomes": [
               "Write a chaos experiment as a falsifiable hypothesis",
               "Inject dependency failures and measure the minimum service",
-              "Stop a retry storm with a retry budget and backoff"
+              "Test a capacity design by losing a zone at the busiest hour"
             ],
             "lo": [
               "LO3"
@@ -430,8 +430,8 @@
             "minutes": 50,
             "lab": {
               "id": "2.4",
-              "title": "Outage, timeout and retry storm",
-              "summary": "Inject a retrieval outage, a provider timeout and a retry storm into the simulated service and check that the minimum service holds in each.",
+              "title": "Outage, timeout and a lost zone",
+              "summary": "Inject a retrieval outage and a provider timeout into the simulated service, then lose a zone at the busiest hour, and check that the minimum service holds in each.",
               "minutes": 25,
               "href": "../labs/D2_4_chaos.ipynb",
               "steps": [
@@ -448,11 +448,11 @@
                   "minutes": 6
                 },
                 {
-                  "text": "Retry storm, then a retry budget with backoff",
+                  "text": "Zone loss: does the minimum service hold on the survivors?",
                   "minutes": 9
                 }
               ],
-              "stretch": "Run the three faults at once and say which mode the users get"
+              "stretch": "Write the hypothesis, minimum service and abort condition for losing the zone that holds the tracking database"
             }
           }
         ]
@@ -463,8 +463,8 @@
         "n": 3,
         "number": 3,
         "label": "Day 3",
-        "title": "Incidents and safe releases",
-        "subtitle": "Burn-rate alerts on quality, incident leadership, canaries and blameless learning",
+        "title": "Incidents and release policy",
+        "subtitle": "Burn-rate alerts on quality, incident leadership, error-budget policy for releases and blameless learning",
         "shape": "4 sessions · 4 labs",
         "deck": "../slides/day3.html",
         "md": "../slides/day3.md",
@@ -560,43 +560,46 @@
           {
             "n": 3,
             "label": "Session 3",
-            "title": "Canary and rollback",
-            "summary": "A canary with enough samples and a per-language quality gate rolls back without a human",
+            "title": "Error-budget policy for releases",
+            "summary": "The policy that runs on the remaining budget over a quarter: change classes, freezes and thaws, exceptions, dependency burn and a release gate that logs its reasons",
             "outcomes": [
-              "Design canary steps with analysis at each step",
-              "Size the minimum sample for a quality gate",
-              "Roll back automatically on latency or quality"
+              "Decide a release from its change class and the remaining budget of each objective it touches",
+              "Run freezes and thaws over a quarter, with exceptions and burn caused by dependencies",
+              "Automate the policy as a release gate that logs a reason for every decision"
             ],
             "lo": [
-              "LO1",
-              "LO4"
+              "LO1"
             ],
             "minutes": 50,
             "lab": {
               "id": "3.3",
-              "title": "Canary with automated rollback",
-              "summary": "Release two candidate model versions as canaries with automated rollback on a latency and quality gate: one promotes, one rolls back on Arabic quality.",
+              "title": "The release policy over a quarter",
+              "summary": "Run the postal operator's error-budget policy over a quarter of budgets and eleven release requests: rolling remaining budget, freeze and thaw, a dependency outage and a gate that logs every decision.",
               "minutes": 25,
-              "href": "../labs/D3_3_canary_rollback.ipynb",
+              "href": "../labs/D3_3_release_policy.ipynb",
               "steps": [
                 {
-                  "text": "Read the steps and the gate",
+                  "text": "Read the policy and the quarter",
                   "minutes": 3
                 },
                 {
-                  "text": "Write the analysis for one step",
+                  "text": "Decide one request from its class and its budgets",
                   "minutes": 7
                 },
                 {
-                  "text": "Add the minimum-sample rule",
-                  "minutes": 6
+                  "text": "Roll the budget day by day: when does the freeze start and end?",
+                  "minutes": 7
                 },
                 {
-                  "text": "Run both candidates and read the decisions",
-                  "minutes": 9
+                  "text": "Burn caused by a dependency",
+                  "minutes": 4
+                },
+                {
+                  "text": "The gate as code: a decision and a reason for every request",
+                  "minutes": 4
                 }
               ],
-              "stretch": "Translate the gate into the supplied Argo Rollouts analysis template"
+              "stretch": "Write the escalation line of the policy for a disputed freeze"
             }
           },
           {
@@ -637,7 +640,7 @@
                   "minutes": 9
                 }
               ],
-              "stretch": "Add the test to the canary gate of Lab 3.3"
+              "stretch": "Add the test to the release gate as a step that runs before any canary"
             }
           }
         ]
@@ -798,8 +801,8 @@
             "minutes": 50,
             "lab": {
               "id": "4.4",
-              "title": "Readiness review of Taqdir",
-              "summary": "Apply the readiness checklist to Taqdir, the cross-border team's delivery-estimate assistant, and rank the findings by risk.",
+              "title": "Readiness review of the delivery-estimate assistant",
+              "summary": "Apply the readiness checklist to the cross-border team's delivery-estimate assistant and rank the findings by risk.",
               "minutes": 25,
               "href": "../labs/D4_4_readiness_review.ipynb",
               "steps": [
@@ -986,6 +989,10 @@
           {
             "title": "Chaos Mesh documentation",
             "url": "https://chaos-mesh.org/docs/"
+          },
+          {
+            "title": "Kubernetes documentation: Pod Topology Spread Constraints",
+            "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/"
           }
         ]
       },

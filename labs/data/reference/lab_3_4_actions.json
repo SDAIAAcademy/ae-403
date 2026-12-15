@@ -18,7 +18,7 @@
   "verified_by": "test: an unknown parcel number returns 'not found', never another parcel"
  },
  {
-  "action": "Route every model release through the canary gate of Lab 3.3",
+  "action": "Route every model release through a canary with a per-language quality gate",
   "owner": "release engineer",
   "due_days": 21,
   "verified_by": "pipeline refuses a release without a gate verdict"

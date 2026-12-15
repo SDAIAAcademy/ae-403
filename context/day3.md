@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "day3"
 day: 3
 language: "en"
@@ -11,25 +11,25 @@ source: "https://sdaiaacademy.github.io/ae-403/slides/day3.html"
 
 # Reliability Engineering for AI Services
 
-## Day 3: Incidents and safe releases
+## Day 3: Incidents and release policy
 
-Burn-rate alerts on quality, incident leadership, canaries and blameless learning
+Burn-rate alerts on quality, incident leadership, error-budget policy for releases and blameless learning
 
-#### [day3#title] Incidents and safe releases
+#### [day3#title] Incidents and release policy
 
 *SDAIA Academy · Reliability Engineering for AI Services*
 
-Day 3: Burn-rate alerts on quality, incident leadership, canaries and blameless learning
+Day 3: Burn-rate alerts on quality, incident leadership, error-budget policy for releases and blameless learning
 
 AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs · AE-403
 
-#### [day3#agenda] Incidents and safe releases
+#### [day3#agenda] Incidents and release policy
 
 *Today*
 
 - **Session 1 · Finding silent regressions**: A quality budget burns silently; multi-window burn-rate alerts, sliced by language, find it in minutes
 - **Session 2 · Running an incident**: Roles, a decision log, mitigation before diagnosis, and personal data handled through the breach procedure
-- **Session 3 · Canary and rollback**: A canary with enough samples and a per-language quality gate rolls back without a human
+- **Session 3 · Error-budget policy for releases**: The policy that runs on the remaining budget over a quarter: change classes, freezes and thaws, exceptions, dependency burn and a release gate that logs its reasons
 - **Session 4 · Learning from incidents**: Blameless reviews find contributing factors, own the actions and turn the cases into tests
 
 #### [day3#review-day2] Which degraded mode for Arabic help questions?
@@ -61,7 +61,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Arabic answers fail 38% of the time; English is unchanged
 - Only the sampled quality indicator moves, and only in its Arabic slice
 
-- **The replayed day.** `replay_day.csv`: 288 five-minute slots. Athar v2.4 goes out at slot 130.
+- **The replayed day.** `replay_day.csv`: 288 five-minute slots. Version 2.4 of the parcel assistant goes out at slot 130.
 
 #### [day3#burn-rate] Burn rate is how fast the budget is being spent
 
@@ -104,7 +104,7 @@ After the update Arabic burns at about 8×, English at about 0.6×, all traffic 
 *Locating it*
 
 - slot 40: help index refresh (English)
-- slot 130: model update: athar-v2.4
+- slot 130: model update: assistant-v2.4
 - slot 210: gateway configuration
 
 - Arabic 30-minute error rate above 10% from slot 131, for the rest of the day
@@ -117,9 +117,9 @@ After the update Arabic burns at about 8×, English at about 0.6×, all traffic 
 
 ```
 # file: Prometheus rule (Lab 3.1)
-- alert: AtharArabicQualityBurn
-  expr: (athar:quality_bad:ratio_rate1h{lang="ar"} > (6 * 0.05))
-    and (athar:quality_bad:ratio_rate5m{lang="ar"} > (6 * 0.05))
+- alert: AssistantArabicQualityBurn
+  expr: (assistant:quality_bad:ratio_rate1h{lang="ar"} > (6 * 0.05))
+    and (assistant:quality_bad:ratio_rate5m{lang="ar"} > (6 * 0.05))
   labels:
     severity: page
 ```
@@ -159,6 +159,15 @@ Build a burn-rate alert on the sampled quality indicator and locate the regressi
 - Mitigate before diagnosing
 - Decide on breach notification from the facts
 
+#### [day3#declare-early] Declare early: closing a small incident costs less than starting late
+
+*Declaring*
+
+- Declare when a paging alert fires on an objective's indicator
+- Declare when users can see the fault, or personal data may be exposed
+- Declare when a second team must help, or an hour of analysis has not solved it
+- Declaring names a lead and opens the log; it does not say the service is down
+
 #### [day3#three-roles] Three roles keep deciding, doing and recording apart
 
 *Incident roles*
@@ -176,6 +185,15 @@ Build a burn-rate alert on the sampled quality indicator and locate the regressi
 
 Lab 3.2's simulator. A rollback is reversible; the minutes customers spend receiving wrong answers are not.
 
+#### [day3#mitigation-options] Choose the reversible step that stops the harm with the fewest side effects
+
+*Choosing a mitigation*
+
+- Roll back the last change: the first choice when a change came just before the alert
+- Move one slice to a degraded mode of Day 2, such as Arabic to the fallback
+- Turn off one feature, or drain one zone, when the fault is local
+- Add capacity only when the cause is load: it does not fix a bad model
+
 #### [day3#decision-log] Every decision gets a minute, an owner and a reason
 
 *The decision log*
@@ -187,9 +205,18 @@ Lab 3.2's simulator. A rollback is reversible; the minutes customers spend recei
 | 10 | lead | page the DPO | a customer saw another customer's address |
 | 40 | lead | notify SDAIA | names and addresses exposed: harm likely |
 
+#### [day3#status-updates] Updates go out on a fixed rhythm, in both languages
+
+*Communication*
+
+- One owner sends the updates, so the lead keeps deciding
+- Each update says what users see, what is being done and when the next update comes
+- Customer services need words for callers in Arabic and English: Lab 3.2 sends them at T+6
+- Keep the promised rhythm, even when there is no news
+
 #### [day3#breach-procedure] Personal data in answers is a breach: follow the procedure
 
-*Responsible use*
+*Recall · FN-106*
 
 1. **Contain** stop the exposure: the rollback
 2. **Assess** data, people, likely harm, with the DPO
@@ -203,6 +230,23 @@ Lab 3.2's simulator. A rollback is reversible; the minutes customers spend recei
 - Awareness came at T+9, when a customer reported another person's address
 - Waiting for the root cause before assessing spends the clock on the wrong question
 - Preserve the evidence before the rollback overwrites the logs you will need
+
+#### [day3#lead-hand-over] Hand over the lead out loud, and log it
+
+*Hand-over*
+
+- A long incident outlasts a shift, so the lead changes at least once
+- The outgoing lead states the impact, the mitigation, the open decisions and the next update time
+- The new lead says so out loud; the scribe logs the minute and the new lead
+
+#### [day3#incident-over] An incident ends on written conditions, not when the room goes quiet
+
+*Closing*
+
+- The indicator is back within objective for an agreed spell, such as an hour
+- The breach assessment and any notice have an owner and a date
+- Users and customer services have had a final update
+- The log is closed, and the review has an owner and a date
 
 #### [day3#check-first-action] Order the first actions
 
@@ -232,84 +276,143 @@ Run a game day on a model-update regression as incident lead, operator and scrib
 - [ ] Close and hand over the log (4 min)
 - [ ] ✱ Stretch: Rerun the drill with a different first action and compare time to mitigate
 
-### Session 3: Canary and rollback
+### Session 3: Error-budget policy for releases
 
-#### [day3#s3] Canary and rollback
+#### [day3#s3] Error-budget policy for releases
 
 *Session 3*
 
-- Design canary steps with analysis at each step
-- Size the minimum sample for a quality gate
-- Roll back automatically on latency or quality
+- Decide a release from its change class and the remaining budget of each objective it touches
+- Run freezes and thaws over a quarter, with exceptions and burn caused by dependencies
+- Automate the policy as a release gate that logs a reason for every decision
 
-#### [day3#canary-recap] A canary is a release that can stop itself
+#### [day3#release-policy] The policy decides from the remaining budget of what the change touches
 
-*Recap from AE-305*
+*The policy*
 
-**5%** 10 min → **25%** 20 min → **50%** 20 min → **100%** promote
+| Lowest remaining budget among the objectives the change touches | Decision |
+| --- | --- |
+| 50% or more | go |
+| 25% to 50% | go behind a canary (the canary gate of AE-305) |
+| below 25% | freeze: only security and reliability fixes go |
 
-Analysis at every step; a failed step rolls back without a human. Progressive delivery tools such as Argo Rollouts or Flagger run the steps; your gate decides them.
+Remaining budget = 1 - bad events / allowed events, over the 30 days before the decision. Day 1 computed it once; a policy computes it every day.
 
-#### [day3#old-gate] Ten minutes at 5% promoted the int4 model on 27 Arabic answers
+#### [day3#change-classes] Each class of change is charged to the objectives it can harm
 
-*Lab 3.3 · the old pipeline*
+*Change classes*
 
-- **Latency.** Canary p95 1,174 ms against stable 1,455 ms: the 4-bit model is faster.
-- **Quality.** 26 of 27 graded Arabic answers passed. Its true Arabic rate is 90.5%, against 97% for stable.
+| Class | Charged to | Example |
+| --- | --- | --- |
+| prompt, index | quality of its language | a new English greeting; an Arabic index refresh |
+| model | quality, both languages; first token | model v2.6 for all languages |
+| engine | first token; availability | a larger batch, a scheduler upgrade |
+| config | availability | new gateway rate limits |
+| security, reliability fix | none: they go during a freeze | a gateway patch; the fix for an incident |
 
-#### [day3#minimum-sample] No quality verdict below 200 graded answers per language
+#### [day3#five-requests] The policy freezes the change most likely to fix Arabic
 
-*The minimum sample*
+*Day 1's month · five pending releases*
 
-- Latency is judged at every step: it has thousands of samples
-- Quality is judged on the cumulative canary samples, once each language has 200
-- Before that the step continues, and the release cannot reach 100%
-- Canary answers are graded at 30%, stable ones at 5%, to reach 200 in minutes
+| Request | Touches | Decision |
+| --- | --- | --- |
+| RR-1 new model v2.5 | quality ar, en; first token | freeze (19% left) |
+| RR-2 shorter English prompt | quality en | go (57%) |
+| RR-3 larger engine batch | first token, availability | go (54%) |
+| RR-4 gateway security patch | availability | go (exempt) |
+| RR-5 Arabic index refresh | quality ar | freeze (19%) |
 
-#### [day3#canary-decisions] v2.6 is promoted; the int4 model rolls back at 25%
+#### [day3#freeze-thaw] A freeze ends when enough bad days leave the 30-day window
 
-*Lab 3.3 · the designed gate*
+*Lab 3.3 · Arabic quality over the quarter*
 
-| Candidate | 5% | 25% | 50% | Decision |
-| --- | --- | --- | --- | --- |
-| v2.6 | continue (35 ar) | pass (305 ar) | pass | promoted |
-| v2.6-int4 | continue (27 ar) | fail: ar 91.2% against 96.6% |  | rolled back |
+- **44%** left on day 74, when R-05 breaks Arabic digits
+- **21%** on day 76: frozen until day 104
+- **26%** on day 105: thawed, behind a canary
+
+Nobody lifts the freeze. Day 74 leaves the window on day 105 and the budget is back above 25%, so a freeze after a large incident lasts about a month.
+
+#### [day3#quarter-log] The same model update was asked for three times
+
+*Lab 3.3 · the quarter's requests*
+
+| Request | Day | Class | Decision and reason |
+| --- | --- | --- | --- |
+| R-05 Arabic index refresh | 72 | index | canary: Arabic quality 44% left |
+| R-06 model v2.6 | 78 | model | freeze: Arabic quality 15% left |
+| R-07 restore digit normalisation | 80 | reliability | go: the fix for INC-0815 |
+| R-09 model v2.6 | 95 | model | freeze: Arabic quality 15% left |
+| R-11 model v2.6 | 108 | model | canary: Arabic quality 45% left |
+
+#### [day3#exceptions] Exceptions are written in advance, and there are few
+
+*Exceptions*
+
+- **Security fixes** go during a freeze: the risk of waiting is larger
+- **Reliability fixes** go when they name the incident they fix and bring a test that failed before
+- **Burn caused by a dependency** does not freeze your releases when its owning team froze its own
+- **Anything else** is escalated to the executive named in the policy, with evidence, not argued in a meeting
+
+#### [day3#dependency-burn] Dependency burn still counts; it does not freeze your changes
+
+*Lab 3.3 · burn caused by a dependency*
+
+- **20%** availability left on day 63, counting the tracking database failover of day 61
+- **84%** left for the parcel assistant's own changes, without that failover
+
+Users felt the failover, so the objective and its review keep it. R-03, a gateway change, is judged on the 84% and goes.
+
+#### [day3#big-incident-review] An incident that spends over 20% of a budget gets a review with a first-priority action
+
+*Large incidents*
+
+| Incident | Objective | Share of a 30-day budget | Review with action |
+| --- | --- | --- | --- |
+| INC-0802 database failover | availability | 64% | yes |
+| INC-0815 Arabic index refresh | quality, Arabic | 30% | yes |
+| INC-0838 two campaign evenings | first token | 17% | no |
+
+The workbook's example uses 20% over four weeks for one incident, and 20% over a quarter for a class of outage.
 
 #### [day3#gate-as-policy] The release gate is the error budget policy, automated
 
 *The standard you set*
 
-| Rule | Value |
-| --- | --- |
-| first-token p95 | at most 1.2 × stable, every step |
-| quality per language | at least stable minus 3 points |
-| minimum sample | 200 graded answers per language, cumulative |
-| on failure | automatic rollback, alert to the release engineer |
+```
+# file: release gate, one step of the pipeline
+read:      remaining budget per objective, 30 days before today, from the metrics store
+exclude:   bad events of dependency incidents whose owner froze its releases
+charge:    the objectives of the change's class
+decide:    go | canary | freeze, from the lowest remaining budget
+log:       request, day, decision, reason, budgets read; posted to the release ticket
+override:  only by the executive named in the policy, logged with the evidence
+```
 
-#### [day3#check-canary] The canary passed; should it have?
+#### [day3#check-release] A failover spent the budget; may this change go?
 
 *Checkpoint*
 
-**Question:** A canary ran 10 minutes at 5% and passed with 25 of 26 Arabic answers correct, against 97% for stable. What do you do before promoting?
+**Question:** Another team's database failover spent 70% of the parcel assistant's availability budget; that team froze its own releases. Without the failover, 80% would be left. The parcel assistant's team asks to release a gateway change charged to availability. What does the policy decide?
 
-- A. Promote: 96% is within the 3-point margin
-- B. Roll back: the sample is too small to trust
-- C. Continue at a larger share until each language has the minimum sample
-- D. Ask the evaluation team to approve by hand
+- A. Go: judge the change on the 80% its own releases can affect
+- B. Freeze: availability has 10% of its budget left
+- C. Go behind a canary because the budget is uncertain
+- D. Go, and remove the failover from the objective's history
 
-#### [day3#lab-3-3] Canary with automated rollback
+#### [day3#lab-3-3] The release policy over a quarter
 
 Lab 3.3 · 25 min
 
-Release two candidate model versions as canaries with automated rollback on a latency and quality gate: one promotes, one rolls back on Arabic quality.
+Run the postal operator's error-budget policy over a quarter of budgets and eleven release requests: rolling remaining budget, freeze and thaw, a dependency outage and a gate that logs every decision.
 
-[D3_3_canary_rollback.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_3_canary_rollback.ipynb)
+[D3_3_release_policy.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_3_release_policy.ipynb)
 
-- [ ] Read the steps and the gate (3 min)
-- [ ] Write the analysis for one step (7 min)
-- [ ] Add the minimum-sample rule (6 min)
-- [ ] Run both candidates and read the decisions (9 min)
-- [ ] ✱ Stretch: Translate the gate into the supplied Argo Rollouts analysis template
+- [ ] Read the policy and the quarter (3 min)
+- [ ] Decide one request from its class and its budgets (7 min)
+- [ ] Roll the budget day by day: when does the freeze start and end? (7 min)
+- [ ] Burn caused by a dependency (4 min)
+- [ ] The gate as code: a decision and a reason for every request (4 min)
+- [ ] ✱ Stretch: Write the escalation line of the policy for a disputed freeze
 
 ### Session 4: Learning from incidents
 
@@ -321,6 +424,15 @@ Release two candidate model versions as canaries with automated rollback on a la
 - Write corrective actions with an owner and a test
 - Turn an incident's failing cases into a regression test
 
+#### [day3#review-triggers] Set the review triggers before the incident, so nobody argues after it
+
+*When to write a review*
+
+- User-visible harm above a threshold, such as 20% of one budget
+- Any loss or exposure of data, as in INC-0731
+- Any on-call intervention: a rollback, a drained zone or a mode switch
+- A fault that a person reported before monitoring did
+
 #### [day3#blameless] A blameless review asks what made the error easy, not who made it
 
 *Blameless reviews*
@@ -328,7 +440,7 @@ Release two candidate model versions as canaries with automated rollback on a la
 - **Not a factor.** "The engineer did not test Arabic."
 - **A factor.** "The evaluation set had no Arabic tracking questions and no Eastern Arabic digits."
 
-The SRE book: a blameless postmortem focuses on the contributing causes without indicting any individual or team.
+The Site Reliability Engineering (SRE) book: a blameless postmortem focuses on the contributing causes without indicting any individual or team.
 
 #### [day3#contributing-factors] Five conditions made the incident possible
 
@@ -340,6 +452,16 @@ The SRE book: a blameless postmortem focuses on the contributing causes without 
 4. The release went to everyone at once, with no quality gate
 5. On-call had no written authority to roll back
 
+#### [day3#impact-in-numbers] State the impact in counts and minutes, not adjectives
+
+*Lab 3.4 · the impact section*
+
+- **1,900** wrong Arabic answers between release and rollback
+- **40** answers exposed another customer's name and address; 37 customers affected
+- **49 min** from release to rollback: 35 before the page, 14 after
+
+Add the share of each budget spent, from the month's valid events: the number the release policy reads.
+
 #### [day3#owned-actions] An action has an owning role, a date and a check
 
 *Corrective actions*
@@ -348,7 +470,16 @@ The SRE book: a blameless postmortem focuses on the contributing causes without 
 | --- | --- | --- | --- |
 | Normalise digits in the gateway | model platform | 7 | unit test with Eastern Arabic digits passes |
 | Lookup refuses inexact matches | tracking API team | 7 | unknown number returns "not found" |
-| Every model release through the canary gate | release engineer | 21 | pipeline refuses a release without a verdict |
+| Every model release through a canary with an Arabic quality gate | release engineer | 21 | pipeline refuses a release without a verdict |
+
+#### [day3#actions-to-closure] A review is finished when its actions are closed, not when it is written
+
+*Following through*
+
+- Each action becomes a ticket in the owning team's queue, linked from the review
+- The reliability lead checks open actions weekly and reports late ones at the service review
+- An action closes only when its check passes, such as the regression test running in CI
+- A repeat incident with an open action is a finding about the process, not the team
 
 #### [day3#case-to-test] The incident's cases become a test that failed before the fix
 
@@ -402,7 +533,7 @@ Write a blameless review of a supplied incident and turn its failing cases into 
 - [ ] Timeline and contributing factors (7 min)
 - [ ] Owned corrective actions (5 min)
 - [ ] The regression test: fails before, passes after (9 min)
-- [ ] ✱ Stretch: Add the test to the canary gate of Lab 3.3
+- [ ] ✱ Stretch: Add the test to the release gate as a step that runs before any canary
 
 #### [day3#wrap-up] Three things to keep
 
@@ -410,7 +541,7 @@ Write a blameless review of a supplied incident and turn its failing cases into 
 
 - **Alert per slice.** Quality alerts per language, with windows short enough for step changes.
 - **Mitigate, then diagnose.** Roles, a decision log, and the breach procedure from awareness.
-- **Gates and tests.** A canary with a minimum sample; every incident leaves a test behind.
+- **Budgets decide releases.** A logged gate reads the remaining budget; every incident leaves a test behind.
 
 #### [day3#next] Day 4: integrity and readiness
 

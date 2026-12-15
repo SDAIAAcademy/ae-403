@@ -1,0 +1,35 @@
+{
+ "__frame__": true,
+ "columns": [
+  "objective",
+  "normal_bad_share",
+  "normal_burn",
+  "room_left"
+ ],
+ "rows": [
+  [
+   "availability",
+   0.0006,
+   0.13,
+   0.87
+  ],
+  [
+   "ttft",
+   0.0152,
+   0.3,
+   0.7
+  ],
+  [
+   "quality_ar",
+   0.0292,
+   0.58,
+   0.42
+  ],
+  [
+   "quality_en",
+   0.0211,
+   0.42,
+   0.58
+  ]
+ ]
+}

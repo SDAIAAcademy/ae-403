@@ -1,0 +1,12 @@
+id,day,change,change_class,touches,fixes
+R-01,35,Shorter English system prompt,prompt,quality_en,
+R-02,48,Raise the engine's batch size to 24,engine,ttft availability,
+R-03,63,New gateway rate limits for staff summaries,config,availability,
+R-04,66,Gateway security patch,security,availability,
+R-05,72,Arabic help index refresh,index,quality_ar,
+R-06,78,Model v2.6 for all languages,model,quality_ar quality_en ttft,
+R-07,80,Restore digit normalisation in the Arabic index,reliability,quality_ar,INC-0815
+R-08,86,New English greeting text,prompt,quality_en,
+R-09,95,"Model v2.6 for all languages, second request",model,quality_ar quality_en ttft,
+R-10,101,Engine scheduler upgrade,engine,ttft,
+R-11,108,"Model v2.6 for all languages, third request",model,quality_ar quality_en ttft,

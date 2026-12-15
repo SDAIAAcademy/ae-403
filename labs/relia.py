@@ -1,4 +1,5 @@
-"""Shared helpers for the AE-403 labs (Rasael Post and Parcels, the Athar assistant).
+"""Shared helpers for the AE-403 labs (a national postal and parcels operator, the case organisation, and its
+parcel assistant).
 
 Everything here runs on a laptop CPU. The self-hosted inference engine is a deterministic
 simulator (`Engine`), calibrated to behave like a continuous-batching server with a limited
@@ -62,6 +63,11 @@ _FILES = {
     "telemetry_month": "telemetry_month.csv",
     "release_requests": "release_requests.csv",
     "traffic_hourly": "traffic_hourly.csv",
+    "capacity_standard": "capacity_standard.json",
+    "dependencies": "dependencies.csv",
+    "quarter_budget": "quarter_budget.csv",
+    "quarter_incidents": "quarter_incidents.csv",
+    "quarter_requests": "quarter_requests.csv",
     "overload_trace": "overload_trace.csv",
     "replay_day": "replay_day.csv",
     "deploy_log": "deploy_log.csv",
@@ -70,8 +76,8 @@ _FILES = {
     "answer_cache": "answer_cache.jsonl",
     "articles": "help_articles.jsonl",
     "sessions": "redelivery_sessions.jsonl",
-    "taqdir_checklist": "taqdir/checklist.csv",
-    "taqdir_evidence": "taqdir/evidence.json",
+    "estimate_checklist": "estimate/checklist.csv",
+    "estimate_evidence": "estimate/evidence.json",
 }
 
 
@@ -161,7 +167,7 @@ def runs(mask, gap: int = 0):
 
 # ---------------------------------------------------------------- the simulated engine
 
-OBJ_TTFT_MS = 1500   # Athar's first-token objective threshold
+OBJ_TTFT_MS = 1500   # The parcel assistant's first-token objective threshold
 OBJ_TPOT_MS = 100    # per-output-token threshold
 
 
@@ -475,7 +481,7 @@ def live_answer(question: str, mode: str = "full", recorded: str = "") -> tuple[
     model = os.environ.get("RELIA_MODEL" if mode == "full" else "RELIA_SMALL_MODEL",
                            "google/gemma-4-31b-it:free" if mode == "full" else "google/gemma-4-26b-a4b-it:free")
     body = json.dumps({"model": model, "messages": [
-        {"role": "system", "content": "You are Athar, the help assistant of a postal operator. Answer in the language of the question, briefly."},
+        {"role": "system", "content": "You are the help assistant of a postal operator. Answer in the language of the question, briefly."},
         {"role": "user", "content": question}]}).encode()
     req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions", data=body,
                                  headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
@@ -488,24 +494,22 @@ def live_answer(question: str, mode: str = "full", recorded: str = "") -> tuple[
 
 
 DISCLOSURE = {
-    "fallback": {"en": "Athar is running in reduced mode: this answer may be less complete than usual.",
-                 "ar": "يعمل أثر حاليًا بوضع مخفَّض، وقد تكون هذه الإجابة أقل اكتمالًا من المعتاد."},
-    "cache": {"en": "Athar is answering from saved answers: details may not reflect the latest updates.",
-              "ar": "يجيب أثر حاليًا من إجابات محفوظة، وقد لا تعكس التفاصيل آخر التحديثات."},
+    "fallback": {"en": "The parcel assistant is running in reduced mode: this answer may be less complete than usual.",
+                 "ar": "يعمل المساعد حاليًا بوضع مخفَّض، وقد تكون هذه الإجابة أقل اكتمالًا من المعتاد."},
+    "cache": {"en": "The parcel assistant is answering from saved answers: details may not reflect the latest updates.",
+              "ar": "يجيب المساعد حاليًا من إجابات محفوظة، وقد لا تعكس التفاصيل آخر التحديثات."},
 }
 
 
-# ---------------------------------------------------------------- the service under chaos (Lab 2.4)
+# ---------------------------------------------------------------- the service under chaos and lost zones (Labs 2.1, 2.4)
 
 class Service:
-    """Athar as a request path: gateway, retrieval, model provider (with a fallback model) and the
+    """The parcel assistant as a request path: gateway, retrieval, model provider (with a fallback model) and the
     tracking API. Faults are switched on per experiment. Latencies in milliseconds."""
 
-    def __init__(self, seed=SEED, timeout_ms=3000, fallback=True, cache=True, retry_budget=None,
-                 backoff=False):
+    def __init__(self, seed=SEED, timeout_ms=3000, fallback=True, cache=True):
         self.rng = random.Random(seed)
         self.timeout_ms, self.fallback, self.cache = timeout_ms, fallback, cache
-        self.retry_budget, self.backoff = retry_budget, backoff
         self.faults = set()
 
     def handle(self, kind: str, lang: str, load: float = 1.0):
@@ -538,42 +542,36 @@ class Service:
         return mode, lat + base, True
 
 
-def retry_storm(base_rps: float, capacity_rps: float, seconds: int, fault_window: tuple,
-                max_retries: int = 3, retry_budget: float | None = None, backoff: bool = False, seed=SEED):
-    """A fluid model of client retries. During the fault window every request fails; failed
-    requests are retried (immediately, or with exponential backoff and jitter), each retry adds
-    load. Over capacity goodput collapses, as in Lab 2.1, so the excess drags the served rate down. `retry_budget` caps retries at a share of first
-    attempts. Returns a per-second frame: offered, served, failed, retries."""
-    rng = random.Random(seed)
-    pending = collections.defaultdict(float)  # second -> retries scheduled
-    rows = []
-    a, b = fault_window
-    for s in range(seconds):
-        first = base_rps
-        retries = pending.pop(s, 0.0)
-        if retry_budget is not None:
-            retries = min(retries, retry_budget * first)
-        offered = first + retries
-        if a <= s < b:
-            served = 0.0
-        elif offered <= capacity_rps:
-            served = offered
-        else:  # past the knee goodput collapses (Lab 2.1): requests time out after using capacity
-            served = capacity_rps * max(0.15, 1 - 1.2 * (offered / capacity_rps - 1))
-        failed = offered - served
-        # each failed request is retried until max_retries; approximate the attempt mix
-        share_retryable = 1.0 - (1.0 / (max_retries + 1)) if retries else 1.0
-        to_retry = failed * share_retryable if max_retries > 0 else 0.0
-        if to_retry > 0:
-            if backoff:
-                for k in (1, 2, 4):
-                    delay = k + rng.random() * k
-                    pending[s + int(math.ceil(delay))] += to_retry / 3
-            else:
-                pending[s + 1] += to_retry
-        rows.append({"second": s, "offered": round(offered, 2), "served": round(served, 2),
-                     "failed": round(failed, 2), "retries": round(retries, 2)})
-    return pd.DataFrame(rows)
+def busiest_hour_trace(rps: float, seconds: int = 900, p1_share: float = 0.4) -> pd.DataFrame:
+    """A per-second trace for `Engine.replay`: `rps` customer requests a second, P1 tracking and P2 help."""
+    return pd.DataFrame([{"second": s, "P1": p1_share * rps, "P2": (1 - p1_share) * rps, "P3": 0.0}
+                         for s in range(seconds)])
+
+
+def survivors(replicas_by_zone: dict, lost: str | None) -> int:
+    """Replicas left serving after one failure domain (a zone) is lost."""
+    return sum(n for z, n in replicas_by_zone.items() if z != lost)
+
+
+def zone_loss(replicas_by_zone: dict, lost: str | None, busiest_rps: float, gateway=None,
+              seconds: int = 900, engine: "Engine | None" = None) -> dict:
+    """Replay the busiest hour on the replicas that survive the loss of zone `lost`.
+
+    The gateway spreads requests evenly, so every survivor carries busiest_rps / survivors and one
+    simulated replica stands for all of them. `gateway` is a factory (a function returning a new
+    `Gateway`) or None. Returns per-replica load and, per class, the share that met 1,500 ms."""
+    n = survivors(replicas_by_zone, lost)
+    if n == 0:
+        return {"lost": lost, "survivors": 0, "per_replica_rps": float("inf"), "P1_met": 0.0, "P2_met": 0.0,
+                "P2_shed": 1.0, "P1_ttft_p95_ms": float("nan")}
+    per = busiest_rps / n
+    eng = engine or Engine()
+    d = eng.replay(busiest_hour_trace(per, seconds), gateway=gateway() if gateway else None)
+    rep = class_report(d, {"P1": OBJ_TTFT_MS, "P2": OBJ_TTFT_MS}).set_index("cls")
+    return {"lost": lost, "survivors": n, "per_replica_rps": round(per, 2),
+            "P1_met": float(rep.loc["P1", "met_objective"]), "P2_met": float(rep.loc["P2", "met_objective"]),
+            "P2_shed": round(float(rep.loc["P2", "shed"]) / max(float(rep.loc["P2", "offered"]), 1), 3),
+            "P1_ttft_p95_ms": float(rep.loc["P1", "ttft_p95_ms"])}
 
 
 # ---------------------------------------------------------------- burn rates (Lab 3.1)
@@ -609,11 +607,11 @@ class GameDay:
     and, for parcel numbers written in Eastern Arabic digits, puts another customer's parcel record
     into the answer. Minutes are counted from the page (T+0)."""
 
-    PAGE = ("T+0 page: the Arabic quality burn-rate alert fired on Athar. English is normal. "
+    PAGE = ("T+0 page: the Arabic quality burn-rate alert fired on the parcel assistant. English is normal. "
             "Model v2.4 was released 35 minutes before the page.")
     EVENTS = {
-        4: "Customer services: three Arabic customers say Athar gives the wrong parcel status.",
-        9: "Customer services: a customer received another person's delivery address in Athar's answer.",
+        4: "Customer services: three Arabic customers say the parcel assistant gives the wrong parcel status.",
+        9: "Customer services: a customer received another person's delivery address in the parcel assistant's answer.",
         15: "Operator: 2.1% of Arabic answers since the release contain a parcel number the customer did not ask about.",
     }
 
@@ -662,43 +660,6 @@ class GameDay:
                   "customers_notified_at": state["customers"], "roles_assigned_at": state["roles"],
                   "log_entries": len(log), "entries_without_reason": sum(1 for e in log if not e["reason"].strip())}
         return pd.DataFrame(log), report
-
-
-# ---------------------------------------------------------------- the canary (Lab 3.3)
-
-CANDIDATES = {
-    # quality pass rate by language, first-token p95 factor relative to the stable version
-    "stable": {"en": 0.975, "ar": 0.970, "ttft_factor": 1.00},
-    "v2.6": {"en": 0.976, "ar": 0.968, "ttft_factor": 0.97},
-    "v2.6-int4": {"en": 0.972, "ar": 0.905, "ttft_factor": 0.82},
-}
-
-CANARY_STEPS = [(5, 10), (25, 20), (50, 20), (100, 0)]  # (traffic percent, minutes of analysis)
-FAST_STEPS = [(5, 10), (100, 0)]  # the old pipeline: ten minutes at 5%, then everyone
-CANARY_SEED = 0
-
-
-def canary_window(candidate: str, percent: int, minutes: int, step: int, seed: int = CANARY_SEED,
-                  rps: float = 5.0, canary_graded: float = 0.30, stable_graded: float = 0.05):
-    """Simulated observations of one canary step over the same minutes: graded samples per
-    language and first-token p95, for the canary arm and the stable arm. Canary answers are
-    graded more often (30%) than stable ones (5%), as a release gate does."""
-    rng = np.random.default_rng(seed * 100 + step * 7 + sum(map(ord, candidate)))
-    out = {}
-    for who, share in (("canary", percent / 100), ("stable", 1 - percent / 100)):
-        name = candidate if who == "canary" else "stable"
-        q = CANDIDATES[name]
-        n_req = int(rps * 60 * minutes * share)
-        g = canary_graded if who == "canary" else stable_graded
-        res = {"requests": n_req}
-        for lang, mix in (("ar", 0.6), ("en", 0.4)):
-            n = int(rng.binomial(int(n_req * mix), g)) if n_req else 0
-            res[f"graded_{lang}"] = n
-            res[f"passed_{lang}"] = int(rng.binomial(n, q[lang])) if n else 0
-        lat = rng.lognormal(mean=math.log(700 * q["ttft_factor"]), sigma=0.45, size=max(n_req, 1))
-        res["ttft_p95_ms"] = round(float(np.quantile(lat, 0.95)), 1) if n_req else float("nan")
-        out[who] = res
-    return out
 
 
 # ---------------------------------------------------------------- model artefacts (Day 4)

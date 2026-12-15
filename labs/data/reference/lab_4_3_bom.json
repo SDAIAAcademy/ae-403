@@ -2,21 +2,21 @@
  "bomFormat": "CycloneDX",
  "specVersion": "1.7",
  "version": 1,
- "serialNumber": "urn:uuid:b84637be-1384-5a73-812e-aa3a5f3090fd",
+ "serialNumber": "urn:uuid:c40820d9-52f5-5898-b9bb-bb8aabc0792e",
  "metadata": {
   "component": {
    "type": "application",
-   "bom-ref": "athar",
-   "name": "Athar"
+   "bom-ref": "assistant",
+   "name": "Parcel assistant"
   }
  },
  "components": [
   {
    "type": "machine-learning-model",
-   "bom-ref": "athar-small-v1",
-   "name": "athar-small-v1",
+   "bom-ref": "assistant-small-v1",
+   "name": "assistant-small-v1",
    "version": "ac942ec9cc87",
-   "publisher": "Rasael ML platform team",
+   "publisher": "the operator's ML platform team",
    "licenses": [
     {
      "license": {
@@ -30,14 +30,14 @@
     },
     "considerations": {
      "useCases": [
-      "fallback model for Athar's degraded mode"
+      "fallback model for the parcel assistant's degraded mode"
      ]
     }
    },
    "components": [
     {
      "type": "file",
-     "bom-ref": "athar-small-v1/LICENSE",
+     "bom-ref": "assistant-small-v1/LICENSE",
      "name": "LICENSE",
      "hashes": [
       {
@@ -48,29 +48,29 @@
     },
     {
      "type": "file",
-     "bom-ref": "athar-small-v1/README.md",
+     "bom-ref": "assistant-small-v1/README.md",
      "name": "README.md",
      "hashes": [
       {
        "alg": "SHA-256",
-       "content": "e25269c41c459871f6ac41c5cbdca9def369318b322839e5c7618c9b093ddb33"
+       "content": "3171640ff5d6f3070f688e07441ca7f7fd1b32083e8e044b2fe4e03b96166c53"
       }
      ]
     },
     {
      "type": "file",
-     "bom-ref": "athar-small-v1/config.json",
+     "bom-ref": "assistant-small-v1/config.json",
      "name": "config.json",
      "hashes": [
       {
        "alg": "SHA-256",
-       "content": "ce076e84eedb45b30c01c8d05b6f58400b01f8d9570fcc8a219eddf6fbc7d8b1"
+       "content": "aa3a8dd4c19d85378715d164e0012daf50719951264f767cb0319fe7aabb2fab"
       }
      ]
     },
     {
      "type": "file",
-     "bom-ref": "athar-small-v1/generation_config.json",
+     "bom-ref": "assistant-small-v1/generation_config.json",
      "name": "generation_config.json",
      "hashes": [
       {
@@ -81,7 +81,7 @@
     },
     {
      "type": "file",
-     "bom-ref": "athar-small-v1/model-00001-of-00002.safetensors",
+     "bom-ref": "assistant-small-v1/model-00001-of-00002.safetensors",
      "name": "model-00001-of-00002.safetensors",
      "hashes": [
       {
@@ -92,7 +92,7 @@
     },
     {
      "type": "file",
-     "bom-ref": "athar-small-v1/model-00002-of-00002.safetensors",
+     "bom-ref": "assistant-small-v1/model-00002-of-00002.safetensors",
      "name": "model-00002-of-00002.safetensors",
      "hashes": [
       {
@@ -103,7 +103,7 @@
     },
     {
      "type": "file",
-     "bom-ref": "athar-small-v1/tokenizer.json",
+     "bom-ref": "assistant-small-v1/tokenizer.json",
      "name": "tokenizer.json",
      "hashes": [
       {

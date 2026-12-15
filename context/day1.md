@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "day1"
 day: 1
 language: "en"
@@ -29,7 +29,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 - **Session 1 · AI services fail differently**: An AI service can be up, fast on a probe and still wrong, slow or silent for its users
 - **Session 2 · Indicators for latency and quality**: Indicators as good events over valid events: first-token time, per-token time, availability and a sampled quality grade
-- **Session 3 · Objectives and error budgets**: Objectives tied to what users need, the budget they leave, and a release policy that spends it
+- **Session 3 · Objectives and error budgets**: Objectives tied to what users need, the budget they leave, and how much of it a normal month spends
 - **Session 4 · Objectives for multi-step tasks**: A booking flow succeeds per task, not per call: completion, cost per completed task and escalation
 
 #### [day1#setup-check] One notebook proves the setup: run it before Session 1
@@ -53,13 +53,13 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Read per-minute telemetry by language and by mode
 - Separate what users felt from what the probe measured
 
-#### [day1#meet-athar] Athar answers parcel questions for Rasael in Arabic and English
+#### [day1#meet-assistant] A national postal and parcels operator answers parcel questions with an assistant, in Arabic and English
 
 *The case*
 
 1. **Gateway** admission, priorities, rate limits
 2. **Retrieval** 3,000 help articles, Arabic and English
-3. **Self-hosted model** an open-weight model on Rasael's own engine
+3. **Self-hosted model** an open-weight model on the operator's own engine
 4. **Tracking API** the parcel's status for a parcel number
 
 - **Your role.** The reliability lead who sets the standards other teams must meet, and defends them.
@@ -80,7 +80,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 *Why the uptime check is green*
 
-| The probe | A real Athar request |
+| The probe | A real parcel-assistant request |
 | --- | --- |
 | one tiny English prompt a minute | a question plus 1,000 to 3,000 tokens of retrieved articles |
 | needs no retrieval | fails when the index is wrong or down |
@@ -128,7 +128,7 @@ minute,day,lang,requests,errors,ttft_p95_ms,tpot_p95_ms,empty_answers,graded,pas
 
 *Checkpoint*
 
-**Question:** Athar's uptime check sends one short English prompt a minute. Which of these incidents does it detect?
+**Question:** The parcel assistant's uptime check sends one short English prompt a minute. Which of these incidents does it detect?
 
 - A. Arabic answers wrong after an index refresh
 - B. First token over four seconds at the evening peak
@@ -139,7 +139,7 @@ minute,day,lang,requests,errors,ttft_p95_ms,tpot_p95_ms,empty_answers,graded,pas
 
 Lab 1.1 · 25 min
 
-Read a week of Athar telemetry and list the incidents an uptime check would miss, with their duration and the indicator that shows each one.
+Read a week of parcel-assistant telemetry and list the incidents an uptime check would miss, with their duration and the indicator that shows each one.
 
 [D1_1_uptime_blind_spots.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_1_uptime_blind_spots.ipynb)
 
@@ -155,20 +155,20 @@ Read a week of Athar telemetry and list the incidents an uptime check would miss
 
 *Session 2*
 
-- Define an indicator as good events over valid events
+- Define availability, first-token and per-token indicators over valid events
 - Exclude probes and client cancellations with a written reason
 - Estimate a sampled quality rate with its interval, by language
 
 #### [day1#good-over-valid] An indicator is good events divided by valid events
 
-*An indicator*
+*Recall · AE-205*
 
 1. **All events** every row in the log
 2. **Valid** remove what the service owed nobody
 3. **Good** met the threshold
 4. **Indicator** good / valid
 
-> **Write every exclusion down with its reason.** The exclusions are where an indicator is made to look better than the service.
+> **Write every exclusion down with its reason.** The exclusions are where an indicator is made to look better than the service, so a reviewer reads them first.
 
 #### [day1#exclusions-move-numbers] The same day gives three availabilities
 
@@ -180,7 +180,7 @@ Read a week of Athar telemetry and list the incidents an uptime check would miss
 | Probe and cancels excluded | 98.95% |
 | Probe counted as a user | 99.06% |
 
-A 499 is a user who closed the chat; a 429 is Athar refusing a user. Only one of them is the service's fault.
+A 499 is a user who closed the chat; a 429 is the parcel assistant refusing a user. Only one of them is the service's fault.
 
 #### [day1#two-latencies] First-token time and per-token time fail for different reasons
 
@@ -189,7 +189,7 @@ A 499 is a user who closed the chat; a 429 is Athar refusing a user. Only one of
 - **Time to first token.** Queueing plus prefill of the whole prompt. Grows with load and with prompt length. Users feel it as "is it working?"
 - **Time per output token.** One decode step of the batch. Grows with the batch size. Users feel it as reading slower than the text appears.
 
-Athar's thresholds: first token within **1,500 ms**, then within **100 ms** a token. On the lab day 94.2% and 98.9% of served requests met them.
+The parcel assistant's thresholds: first token within **1,500 ms**, then within **100 ms** a token. On the lab day 94.2% and 98.9% of served requests met them.
 
 #### [day1#quality-is-sampled] Answer quality is a sampled indicator: report its interval
 
@@ -206,7 +206,7 @@ Graders follow a written rubric; the sample is random, not the answers someone c
 
 *Responsible use*
 
-- Athar's traffic is 60% Arabic: an average lets English mask an Arabic failure
+- The parcel assistant's traffic is 60% Arabic: an average lets English mask an Arabic failure
 - Degraded modes and model updates fail one language more often than the other
 - The slice is part of the objective, not a dashboard filter
 
@@ -217,7 +217,7 @@ Graders follow a written rubric; the sample is random, not the answers someone c
 *Write it down*
 
 ```
-# file: Athar indicators
+# file: Parcel-assistant indicators
 availability: good = status 200; valid = users (not probe), not 499
 first_token:  good = ttft_ms <= 1500 among served user requests
 per_token:    good = tpot_ms <= 100 among served user requests
@@ -229,7 +229,7 @@ quality_en:   good = passed; valid = graded English answers (random 6%)
 
 *Checkpoint*
 
-**Question:** A customer closes the chat after two seconds, before Athar's first token. The gateway logs a 499. How should the availability indicator count it?
+**Question:** A customer closes the chat after two seconds, before the parcel assistant's first token. The gateway logs a 499. How should the availability indicator count it?
 
 - A. As a bad event
 - B. As a good event
@@ -259,7 +259,7 @@ Define first-token time, per-token time, availability and a sampled quality grad
 
 - Set an objective from a user task, not from last month
 - Compute budget burn over a month and per week
-- Write a release policy that decides from the remaining budget
+- Find the objective whose budget a normal month already spends
 
 #### [day1#objective-from-task] Set the objective from the user's task, then check it against history
 
@@ -268,7 +268,7 @@ Define first-token time, per-token time, availability and a sampled quality grad
 - **From the task.** A customer waiting at the door needs the parcel status before the courier leaves: a first token within 1.5 s, an answer that is right.
 - **Not from last month.** "We had 99.82%, so the objective is 99.8%" makes every bad month a target and every good one a waste.
 
-> **Athar's four:** availability 99.5%; first token within 1,500 ms for 95%; quality 95% for Arabic and 95% for English; all over a rolling 30 days.
+> **The parcel assistant's four:** availability 99.5%; first token within 1,500 ms for 95%; quality 95% for Arabic and 95% for English; all over a rolling 30 days.
 
 #### [day1#budget-arithmetic] The error budget is the bad events the objective allows
 
@@ -279,6 +279,16 @@ Define first-token time, per-token time, availability and a sampled quality grad
 - **36%** of the availability budget burned
 
 Burned = bad events / (1 - target) / valid events. It is a count of users, not of minutes.
+
+#### [day1#budget-in-minutes] A budget can be read as minutes of full outage, if traffic is even
+
+*Budget arithmetic*
+
+- **43,200** minutes in 30 days
+- **0.5%** may fail at 99.5%
+- **216** minutes of full outage allowed
+
+Why only a guide: traffic is not even. One hour down at the busiest evening, with twice the average traffic, spends the budget of two average hours.
 
 #### [day1#month-budgets] Arabic quality has spent four fifths of its budget
 
@@ -291,65 +301,65 @@ Burned = bad events / (1 - target) / valid events. It is a count of users, not o
 | Quality, English | 43% |
 | Quality, Arabic | 81% |
 
-Normal Arabic operation (97.2% pass) already burns more than half; a 48-hour drop to 80% spent the rest.
+Ordinary Arabic days (about 97.1% pass) already burn more than half; a 48-hour drop to 80% spent most of the rest.
+
+#### [day1#normal-burn] A normal burn rate shows the budget spent when nothing is wrong
+
+*Lab 1.3 · normal burn*
+
+Normal burn rate = bad share of a typical day / budget share (1 - target). At 1.0, ordinary days spend the whole budget.
+
+| Objective | Typical day, bad | Budget share | Normal burn |
+| --- | --- | --- | --- |
+| Availability, 99.5% | 0.06% | 0.5% | 0.13 |
+| First token, 95% | 1.52% | 5% | 0.30 |
+| Quality, English, 95% | 2.11% | 5% | 0.42 |
+| Quality, Arabic, 95% | 2.92% | 5% | 0.58 |
 
 #### [day1#tight-objective] An objective just below normal leaves no room to work
 
 *What goes wrong*
 
-- Arabic passes 97.2% on a normal day; the objective is 95%
-- So 56% of the budget goes on days when nothing is wrong
-- Either improve normal Arabic quality, or accept that every Arabic incident freezes releases
+- Arabic passes about 97.1% on a typical day; the objective is 95%
+- So 58% of the budget goes on days when nothing is wrong, and 42% is left for incidents and changes
+- Either improve normal Arabic quality, or accept that every Arabic incident stops Arabic releases
 - Both are decisions for the service owner, made with the numbers, before the incident
 
-#### [day1#release-policy] The policy decides from the remaining budget of what the change touches
+#### [day1#budget-spenders] Four things spend a budget; only one of them is planned
 
-*A release policy*
+*Who spends the budget*
 
-| Lowest remaining budget among the touched objectives | Decision |
-| --- | --- |
-| 50% or more | go |
-| 25% to 50% | go behind a canary |
-| below 25% | freeze: reliability and security fixes only |
+- **Ordinary days.** The normal burn: Arabic quality loses 58% before anything goes wrong.
+- **Incidents.** A two-day Arabic drop spent most of what was left this month.
+- **Releases.** Every change risks some budget. This is the spending a team can choose.
+- **Dependencies.** A database or a provider fails, and your users still feel it.
 
-The SRE workbook's example policy halts changes other than urgent and security fixes once a service exceeds its budget over four weeks.
-
-#### [day1#five-requests] The policy freezes the change most likely to fix Arabic
-
-*Lab 1.3 · five pending releases*
-
-| Request | Touches | Decision |
-| --- | --- | --- |
-| RR-1 new model v2.5 | quality ar, en; first token | freeze (19% left) |
-| RR-2 shorter English prompt | quality en | go (57%) |
-| RR-3 larger engine batch | first token, availability | go (54%) |
-| RR-4 gateway security patch | availability | go (exempt) |
-| RR-5 Arabic index refresh | quality ar | freeze (19%) |
+Today you measure what is left. Day 3 writes the policy that decides releases from it.
 
 #### [day1#check-budget] How much budget is left?
 
 *Checkpoint*
 
-**Question:** Over 30 days Athar served 2,000,000 valid requests and 6,000 failed. The availability objective is 99.5%. What share of the error budget remains?
+**Question:** Over 30 days the parcel assistant served 2,000,000 valid requests and 6,000 failed. The availability objective is 99.5%. What share of the error budget remains?
 
 - A. 99.7%
 - B. 0.3%
 - C. 40%
 - D. 167%
 
-#### [day1#lab-1-3] Objectives, budget and release policy
+#### [day1#lab-1-3] Objectives and their budgets
 
 Lab 1.3 · 25 min
 
-Set objectives for Athar, compute the budget burned over a supplied month and write the release policy that decides five pending release requests.
+Set objectives for the parcel assistant, compute the budget burned over a supplied month, find the worst week and measure how much of each budget an ordinary day spends.
 
 [D1_3_error_budgets.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_3_error_budgets.ipynb)
 
 - [ ] Write the four objectives with their windows (5 min)
 - [ ] Compute the budget and what the month burned (7 min)
 - [ ] Find the week that burned most and why (5 min)
-- [ ] Write the release policy and decide five requests (8 min)
-- [ ] ✱ Stretch: Add a policy line for a budget spent by a dependency, not by a release
+- [ ] Measure the normal burn of each budget (8 min)
+- [ ] ✱ Stretch: Convert the availability budget into minutes of full outage and say why the minutes are only a guide
 
 ### Session 4: Objectives for multi-step tasks
 
@@ -370,7 +380,7 @@ Set objectives for Athar, compute the budget burned over a supplied month and wr
 
 2,000 sessions of the redelivery flow (Lab 1.4). Retried tool errors succeed; sessions fail on calls that worked.
 
-#### [day1#chain-of-steps] Athar's address change runs five steps, each needing the one before
+#### [day1#chain-of-steps] The parcel assistant's address change runs five steps, each needing the one before
 
 *A chain of steps*
 
@@ -386,7 +396,7 @@ Objectives for the flow: 95% of changes completed; the whole flow within 8 s for
 
 #### [day1#chain-arithmetic] Success multiplies and time adds: the flow misses both objectives
 
-*Joint reliability*
+*Joint reliability · from AE-302*
 
 - **94.2%** completed: the product of the five, below the weakest step
 - **5.9 s** mean time: the sum of the step means
@@ -431,7 +441,7 @@ Two objectives missed, two different steps: check_address for completion, rerout
 *Escalation*
 
 - A parcel held by customs cannot be rebooked online: escalating it is correct
-- Measure the hand-over: every escalated session reaches a person, in its language
+- Measure the hand-over: every escalated session reaches a person, in its language, with the conversation attached
 
 #### [day1#flow-objectives] Objectives for a flow say what is fixable and what is not
 
@@ -447,7 +457,7 @@ Two objectives missed, two different steps: check_address for completion, rerout
 
 *Checkpoint*
 
-**Question:** The head of digital customer services asks for one headline indicator for the redelivery booking flow on her monthly review. Which do you propose?
+**Question:** The head of digital customer services asks for one headline indicator for the redelivery booking flow on the monthly service review. Which do you propose?
 
 - A. Share of successful model and tool calls
 - B. Share of sessions that booked a slot, per language
@@ -474,11 +484,11 @@ Define completion, cost and escalation indicators for the redelivery booking flo
 
 - **Users, not probes.** Four of five incidents were invisible to the uptime check.
 - **Every number has a slice and a sample.** Quality per language, with its interval.
-- **Budgets decide releases.** Per objective, from the remaining budget, written before the incident.
+- **Know the budget before you spend it.** Per objective: what is left, and how much an ordinary month spends.
 
 #### [day1#next] Day 2: capacity and failure
 
 *Next*
 
 - Bring your objectives from Lab 1.3: Day 2 sizes the service to meet them at the busiest hour
-- Optional reading: the SRE book chapters on handling overload and cascading failures
+- Optional reading: the Site Reliability Engineering (SRE) book chapters on handling overload and cascading failures

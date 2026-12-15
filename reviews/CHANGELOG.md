@@ -1,5 +1,9 @@
 # Changes
 
+## 2027.3.1 (2026-12-15)
+
+- Questions: two exam-style practice questions on the slides added in 2027.3.0: `q-inc-review-trigger` (day 3, session 4: which review trigger an incident record meets, from `review-triggers`) and `q-int-key-leak` (day 4, session 2: revoke a leaked key, then re-sign only the models whose files match their recorded hashes, from `key-rotation`). No slide changed.
+
 ## 2027.3.0 (2026-12-14)
 
 Aligned with the AI Engineering track so that no topic is taught twice: canary basics stay with AE-205 and canary statistics with AE-305, load tests and fleet sizing with AE-205, goodput measurement with AE-401, and client retries with AE-204.

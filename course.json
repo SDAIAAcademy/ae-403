@@ -70,8 +70,8 @@
     }
   ],
   "case_study": {
-    "name": "Rasael Post and Parcels",
-    "summary": "Rasael Post and Parcels is a fictional national postal and parcels operator whose bilingual assistant, Athar, answers tracking, redelivery and help questions on a self-hosted open-weight model with retrieval over 3,000 Arabic and English help articles. Participants set its objectives, place its replicas across zones, decide its admission limit, design and chaos-test its degraded modes, run an incident drill on a silent quality regression, decide its releases from the remaining error budget, and admit models only after verifying signatures and bills of materials; all telemetry, traffic, answers, incidents and model artefacts are synthetic and generated with a fixed seed."
+    "name": "A national postal and parcels operator",
+    "summary": "The case organisation is a fictional national postal and parcels operator whose bilingual parcel assistant answers tracking, redelivery and help questions on a self-hosted open-weight model with retrieval over 3,000 Arabic and English help articles. Participants set its objectives, place its replicas across zones, decide its admission limit, design and chaos-test its degraded modes, run an incident drill on a silent quality regression, decide its releases from the remaining error budget, and admit models only after verifying signatures and bills of materials; all telemetry, traffic, answers, incidents and model artefacts are synthetic and generated with a fixed seed."
   },
   "format": "intensive",
   "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task",
@@ -105,7 +105,7 @@
             "id": "1.1",
             "title": "What the uptime check missed",
             "minutes": 25,
-            "summary": "Read a week of Athar telemetry and list the incidents an uptime check would miss, with their duration and the indicator that shows each one.",
+            "summary": "Read a week of parcel-assistant telemetry and list the incidents an uptime check would miss, with their duration and the indicator that shows each one.",
             "href": "D1_1_uptime_blind_spots.ipynb",
             "steps": [
               {
@@ -185,7 +185,7 @@
             "id": "1.3",
             "title": "Objectives and their budgets",
             "minutes": 25,
-            "summary": "Set objectives for Athar, compute the budget burned over a supplied month, find the worst week and measure how much of each budget an ordinary day spends.",
+            "summary": "Set objectives for the parcel assistant, compute the budget burned over a supplied month, find the worst week and measure how much of each budget an ordinary day spends.",
             "href": "D1_3_error_budgets.ipynb",
             "steps": [
               {
@@ -513,7 +513,7 @@
             "id": "3.3",
             "title": "The release policy over a quarter",
             "minutes": 25,
-            "summary": "Run Rasael's error-budget policy over a quarter of budgets and eleven release requests: rolling remaining budget, freeze and thaw, a dependency outage and a gate that logs every decision.",
+            "summary": "Run the postal operator's error-budget policy over a quarter of budgets and eleven release requests: rolling remaining budget, freeze and thaw, a dependency outage and a gate that logs every decision.",
             "href": "D3_3_release_policy.ipynb",
             "steps": [
               {
@@ -718,9 +718,9 @@
           ],
           "lab": {
             "id": "4.4",
-            "title": "Readiness review of Taqdir",
+            "title": "Readiness review of the delivery-estimate assistant",
             "minutes": 25,
-            "summary": "Apply the readiness checklist to Taqdir, the cross-border team's delivery-estimate assistant, and rank the findings by risk.",
+            "summary": "Apply the readiness checklist to the cross-border team's delivery-estimate assistant and rank the findings by risk.",
             "href": "D4_4_readiness_review.ipynb",
             "steps": [
               {

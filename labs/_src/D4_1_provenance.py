@@ -25,11 +25,11 @@ import pandas as pd
 # %% [markdown]
 # ## 1 · Read the three provenance records
 #
-# The release engineer has three candidate artefacts for Athar's fallback model in
+# The release engineer has three candidate artefacts for the parcel assistant's fallback model in
 # `data/models/`. Each folder holds a configuration, a tokenizer, two weight shards, a licence
 # and a model card. The weights are random bytes for the course, not a model: the integrity
 # questions are the same. `provenance.json` records, for each artefact, its publisher, source,
-# revision, where Rasael obtained it, its licence and the publisher's SHA-256 of every file.
+# revision, where the national postal and parcels operator (the case organisation) obtained it, its licence and the publisher's SHA-256 of every file.
 
 # %%
 prov = json.loads((U.MODELS / "provenance.json").read_text(encoding="utf-8"))
@@ -88,7 +88,7 @@ except NotImplementedError:
 U.keep("lab_4_1_compare", cmp)
 print(cmp.to_string(index=False))
 bad = cmp[cmp.changed.apply(len) > 0]
-U.ok(list(bad.artefact) == ["athar-small-v1-mirror"] and bad.changed.iloc[0] == ["model-00002-of-00002.safetensors"],
+U.ok(list(bad.artefact) == ["assistant-small-v1-mirror"] and bad.changed.iloc[0] == ["model-00002-of-00002.safetensors"],
      "one file of the mirrored artefact differs from what the publisher released")
 
 # %% [markdown]
@@ -118,8 +118,8 @@ except NotImplementedError:
 U.keep("lab_4_1_finding", F)
 for k, v in F.items():
     print(f"{k:10s} {v}")
-other = [p["licence"] for p in prov if p["artefact"] == "athar-tiny-q4"][0]
-print("\nAlso note for Lab 4.3: athar-tiny-q4 hashes match, and its licence is", repr(other))
+other = [p["licence"] for p in prov if p["artefact"] == "assistant-tiny-q4"][0]
+print("\nAlso note for Lab 4.3: assistant-tiny-q4 hashes match, and its licence is", repr(other))
 
 # %% [markdown]
 # **Look at** the limit of this check: the publisher's list came in the same channel as the

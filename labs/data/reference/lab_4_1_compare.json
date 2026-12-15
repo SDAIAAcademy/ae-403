@@ -9,14 +9,14 @@
  ],
  "rows": [
   [
-   "athar-small-v1",
+   "assistant-small-v1",
    "the publisher",
    [],
    [],
    []
   ],
   [
-   "athar-small-v1-mirror",
+   "assistant-small-v1-mirror",
    "a third-party mirror",
    [
     "model-00002-of-00002.safetensors"
@@ -25,7 +25,7 @@
    []
   ],
   [
-   "athar-tiny-q4",
+   "assistant-tiny-q4",
    "the publisher",
    [],
    [],

@@ -1,4 +1,5 @@
-"""Shared helpers for the AE-403 labs (Rasael Post and Parcels, the Athar assistant).
+"""Shared helpers for the AE-403 labs (a national postal and parcels operator, the case organisation, and its
+parcel assistant).
 
 Everything here runs on a laptop CPU. The self-hosted inference engine is a deterministic
 simulator (`Engine`), calibrated to behave like a continuous-batching server with a limited
@@ -75,8 +76,8 @@ _FILES = {
     "answer_cache": "answer_cache.jsonl",
     "articles": "help_articles.jsonl",
     "sessions": "redelivery_sessions.jsonl",
-    "taqdir_checklist": "taqdir/checklist.csv",
-    "taqdir_evidence": "taqdir/evidence.json",
+    "estimate_checklist": "estimate/checklist.csv",
+    "estimate_evidence": "estimate/evidence.json",
 }
 
 
@@ -166,7 +167,7 @@ def runs(mask, gap: int = 0):
 
 # ---------------------------------------------------------------- the simulated engine
 
-OBJ_TTFT_MS = 1500   # Athar's first-token objective threshold
+OBJ_TTFT_MS = 1500   # The parcel assistant's first-token objective threshold
 OBJ_TPOT_MS = 100    # per-output-token threshold
 
 
@@ -480,7 +481,7 @@ def live_answer(question: str, mode: str = "full", recorded: str = "") -> tuple[
     model = os.environ.get("RELIA_MODEL" if mode == "full" else "RELIA_SMALL_MODEL",
                            "google/gemma-4-31b-it:free" if mode == "full" else "google/gemma-4-26b-a4b-it:free")
     body = json.dumps({"model": model, "messages": [
-        {"role": "system", "content": "You are Athar, the help assistant of a postal operator. Answer in the language of the question, briefly."},
+        {"role": "system", "content": "You are the help assistant of a postal operator. Answer in the language of the question, briefly."},
         {"role": "user", "content": question}]}).encode()
     req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions", data=body,
                                  headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
@@ -493,17 +494,17 @@ def live_answer(question: str, mode: str = "full", recorded: str = "") -> tuple[
 
 
 DISCLOSURE = {
-    "fallback": {"en": "Athar is running in reduced mode: this answer may be less complete than usual.",
-                 "ar": "يعمل أثر حاليًا بوضع مخفَّض، وقد تكون هذه الإجابة أقل اكتمالًا من المعتاد."},
-    "cache": {"en": "Athar is answering from saved answers: details may not reflect the latest updates.",
-              "ar": "يجيب أثر حاليًا من إجابات محفوظة، وقد لا تعكس التفاصيل آخر التحديثات."},
+    "fallback": {"en": "The parcel assistant is running in reduced mode: this answer may be less complete than usual.",
+                 "ar": "يعمل المساعد حاليًا بوضع مخفَّض، وقد تكون هذه الإجابة أقل اكتمالًا من المعتاد."},
+    "cache": {"en": "The parcel assistant is answering from saved answers: details may not reflect the latest updates.",
+              "ar": "يجيب المساعد حاليًا من إجابات محفوظة، وقد لا تعكس التفاصيل آخر التحديثات."},
 }
 
 
 # ---------------------------------------------------------------- the service under chaos and lost zones (Labs 2.1, 2.4)
 
 class Service:
-    """Athar as a request path: gateway, retrieval, model provider (with a fallback model) and the
+    """The parcel assistant as a request path: gateway, retrieval, model provider (with a fallback model) and the
     tracking API. Faults are switched on per experiment. Latencies in milliseconds."""
 
     def __init__(self, seed=SEED, timeout_ms=3000, fallback=True, cache=True):
@@ -606,11 +607,11 @@ class GameDay:
     and, for parcel numbers written in Eastern Arabic digits, puts another customer's parcel record
     into the answer. Minutes are counted from the page (T+0)."""
 
-    PAGE = ("T+0 page: the Arabic quality burn-rate alert fired on Athar. English is normal. "
+    PAGE = ("T+0 page: the Arabic quality burn-rate alert fired on the parcel assistant. English is normal. "
             "Model v2.4 was released 35 minutes before the page.")
     EVENTS = {
-        4: "Customer services: three Arabic customers say Athar gives the wrong parcel status.",
-        9: "Customer services: a customer received another person's delivery address in Athar's answer.",
+        4: "Customer services: three Arabic customers say the parcel assistant gives the wrong parcel status.",
+        9: "Customer services: a customer received another person's delivery address in the parcel assistant's answer.",
         15: "Operator: 2.1% of Arabic answers since the release contain a parcel number the customer did not ask about.",
     }
 

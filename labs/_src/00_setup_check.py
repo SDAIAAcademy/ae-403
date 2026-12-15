@@ -33,7 +33,7 @@ for mod in ["numpy", "pandas", "matplotlib", "yaml", "cryptography", "model_sign
 # %%
 import relia as U
 print("✅ relia, quick mode:", U.QUICK)
-for name in ["telemetry_week", "overload_trace", "replay_day", "taqdir_checklist"]:
+for name in ["telemetry_week", "overload_trace", "replay_day", "estimate_checklist"]:
     df = U.load(name)
     print("✅", name, len(df), "rows")
 print("✅ model artefacts:", sorted(p.name for p in U.MODELS.iterdir() if p.is_dir()))
@@ -41,5 +41,5 @@ print("✅ model artefacts:", sorted(p.name for p in U.MODELS.iterdir() if p.is_
 # %%
 run = U.Engine().closed_loop(8, duration_s=30, warmup_s=5)
 U.ok(len(run) > 20, f"engine simulator: {len(run)} requests at 8 concurrent, goodput {U.goodput(run, 25)} a second")
-answer, source = U.live_answer("What is the fee for a domestic parcel in Riyadh?", recorded="(recorded answer)")
+answer, source = U.live_answer("What is the fee for a domestic parcel in City C1?", recorded="(recorded answer)")
 print("✅ answers come from:", source, "(set OPENROUTER_API_KEY to try a free hosted model; the labs do not need it)")

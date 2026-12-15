@@ -82,7 +82,7 @@ U.ok(worst.P1_met < 0.5, f"losing zone-a leaves {worst.survivors} replicas at {w
 #
 # ## 3 · Size the fleet for the loss of one zone
 #
-# ✏️ **Exercise** · Rasael's new standard: after losing its largest zone, the fleet still carries
+# ✏️ **Exercise** · The new standard of the national postal and parcels operator (the case organisation): after losing its largest zone, the fleet still carries
 # the busiest hour at no more than the goodput of the operating point, and with every zone up the
 # busiest hour uses at most 80% of goodput. For 2, 3 and 4 zones of equal size, return the
 # replicas per zone, the total, the load share with every zone up and after a loss, and the

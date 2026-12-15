@@ -1,6 +1,6 @@
 [
  {
-  "artefact": "athar-small-v1",
+  "artefact": "assistant-small-v1",
   "decision": "admit",
   "rules": [
    {
@@ -26,7 +26,7 @@
   ]
  },
  {
-  "artefact": "athar-small-v1-mirror",
+  "artefact": "assistant-small-v1-mirror",
   "decision": "reject",
   "rules": [
    {
@@ -52,7 +52,7 @@
   ]
  },
  {
-  "artefact": "athar-tiny-q4",
+  "artefact": "assistant-tiny-q4",
   "decision": "reject",
   "rules": [
    {

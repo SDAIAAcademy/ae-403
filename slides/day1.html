@@ -22,16 +22,16 @@
 <!-- ======================= SESSION 1 ======================= -->
 <section class="slide section" id="s1" data-auto="section" data-session="1"></section>
 
-<section class="slide" id="meet-athar" data-lo="LO1">
+<section class="slide" id="meet-assistant" data-lo="LO1">
   <div class="kicker">The case</div>
-  <h2>Athar answers parcel questions for Rasael in Arabic and English</h2>
+  <h2>A national postal and parcels operator answers parcel questions with an assistant, in Arabic and English</h2>
   <div class="cols cols-32">
     <div class="flow v">
       <div class="step c-navy"><b>Gateway</b>admission, priorities, rate limits</div>
       <div class="arrow">↓</div>
       <div class="step c-teal"><b>Retrieval</b>3,000 help articles, Arabic and English</div>
       <div class="arrow">↓</div>
-      <div class="step c-cyan"><b>Self-hosted model</b>an open-weight model on Rasael's own engine</div>
+      <div class="step c-cyan"><b>Self-hosted model</b>an open-weight model on the operator's own engine</div>
       <div class="arrow">↓</div>
       <div class="step c-coral"><b>Tracking API</b>the parcel's status for a parcel number</div>
     </div>
@@ -60,7 +60,7 @@
   <div class="kicker">Why the uptime check is green</div>
   <h2>A probe measures the probe, not the users</h2>
   <table class="t small">
-    <tr><th>The probe</th><th>A real Athar request</th></tr>
+    <tr><th>The probe</th><th>A real parcel-assistant request</th></tr>
     <tr><td>one tiny English prompt a minute</td><td>a question plus 1,000 to 3,000 tokens of retrieved articles</td></tr>
     <tr><td>needs no retrieval</td><td>fails when the index is wrong or down</td></tr>
     <tr><td>four output tokens</td><td>60 to 300 tokens, streamed</td></tr>
@@ -115,7 +115,7 @@
   <div class="kicker">Checkpoint</div>
   <h2>Which incident turns the probe red?</h2>
   <div class="quiz" data-type="single" data-lo="LO1">
-    <p class="lead">Athar's uptime check sends one short English prompt a minute. Which of these incidents does it detect?</p>
+    <p class="lead">The parcel assistant's uptime check sends one short English prompt a minute. Which of these incidents does it detect?</p>
     <div class="opts">
       <div class="opt" data-why="Assumes the probe is graded: it checks that an answer came back, not that it is right">Arabic answers wrong after an index refresh</div>
       <div class="opt" data-why="Assumes the probe waits like users: a tiny prompt needs almost no prefill and skips most of the queue">First token over four seconds at the evening peak</div>
@@ -158,7 +158,7 @@
     <div class="row"><span>Probe and cancels excluded</span><div class="bar c-teal" style="--w:76%"></div><span class="val">98.95%</span></div>
     <div class="row"><span>Probe counted as a user</span><div class="bar c-purple" style="--w:80%"></div><span class="val">99.06%</span></div>
   </div>
-  <p class="small mt">A 499 is a user who closed the chat; a 429 is Athar refusing a user. Only one of them is the service's fault.</p>
+  <p class="small mt">A 499 is a user who closed the chat; a 429 is the parcel assistant refusing a user. Only one of them is the service's fault.</p>
   <aside class="notes"><p>Numbers from the Lab 1.2 solution run on requests_day.csv (12,645 user requests and 1,440 probe requests). Bars are scaled from 96% to 99.5% so the gap is visible: say so if asked.</p></aside>
 </section>
 
@@ -169,7 +169,7 @@
     <div class="card c-teal"><h4>Time to first token</h4><p class="small mb0">Queueing plus prefill of the whole prompt. Grows with load and with prompt length. Users feel it as "is it working?"</p></div>
     <div class="card c-cyan"><h4>Time per output token</h4><p class="small mb0">One decode step of the batch. Grows with the batch size. Users feel it as reading slower than the text appears.</p></div>
   </div>
-  <p class="small mt">Athar's thresholds: first token within <b>1,500 ms</b>, then within <b>100 ms</b> a token. On the lab day 94.2% and 98.9% of served requests met them.</p>
+  <p class="small mt">The parcel assistant's thresholds: first token within <b>1,500 ms</b>, then within <b>100 ms</b> a token. On the lab day 94.2% and 98.9% of served requests met them.</p>
   <aside class="notes"><p>An end-to-end latency hides both: a long answer that streams well looks slow, a short answer stuck in the queue looks fast. Day 2 shows which knob moves which number.</p></aside>
 </section>
 
@@ -190,7 +190,7 @@
   <h2>Every quality objective is sliced by language</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>Athar's traffic is 60% Arabic: an average lets English mask an Arabic failure</li>
+      <li>The parcel assistant's traffic is 60% Arabic: an average lets English mask an Arabic failure</li>
       <li>Degraded modes and model updates fail one language more often than the other</li>
       <li>The slice is part of the objective, not a dashboard filter</li>
     </ul>
@@ -202,7 +202,7 @@
 <section class="slide" id="indicator-spec" data-lo="LO1">
   <div class="kicker">Write it down</div>
   <h2>An indicator specification fits on five lines</h2>
-  <pre class="code s" data-file="Athar indicators"><code>availability: good = status 200; valid = users (not probe), not 499
+  <pre class="code s" data-file="Parcel-assistant indicators"><code>availability: good = status 200; valid = users (not probe), not 499
 first_token:  good = ttft_ms &lt;= 1500 among served user requests
 per_token:    good = tpot_ms &lt;= 100 among served user requests
 quality_ar:   good = passed; valid = graded Arabic answers (random 6%)
@@ -214,9 +214,9 @@ quality_en:   good = passed; valid = graded English answers (random 6%)</code></
   <div class="kicker">Checkpoint</div>
   <h2>Is this request a bad event?</h2>
   <div class="quiz" data-type="single" data-lo="LO1">
-    <p class="lead">A customer closes the chat after two seconds, before Athar's first token. The gateway logs a 499. How should the availability indicator count it?</p>
+    <p class="lead">A customer closes the chat after two seconds, before the parcel assistant's first token. The gateway logs a 499. How should the availability indicator count it?</p>
     <div class="opts">
-      <div class="opt" data-why="Treats every non-200 as the service's failure, which blames Athar for users who left">As a bad event</div>
+      <div class="opt" data-why="Treats every non-200 as the service's failure, which blames the parcel assistant for users who left">As a bad event</div>
       <div class="opt" data-why="Confuses a user's choice with success: no answer was delivered">As a good event</div>
       <div class="opt" data-why="Moves the problem rather than deciding it: the indicator still needs a rule">As half a bad event</div>
       <div class="opt" data-ok>Excluded from valid events, and counted in its own abandonment signal</div>
@@ -240,7 +240,7 @@ quality_en:   good = passed; valid = graded English answers (random 6%)</code></
     <div class="card c-teal"><h4>From the task</h4><p class="small mb0">A customer waiting at the door needs the parcel status before the courier leaves: a first token within 1.5 s, an answer that is right.</p></div>
     <div class="card c-coral"><h4>Not from last month</h4><p class="small mb0">"We had 99.82%, so the objective is 99.8%" makes every bad month a target and every good one a waste.</p></div>
   </div>
-  <div class="callout tip mt"><b>Athar's four:</b> availability 99.5%; first token within 1,500 ms for 95%; quality 95% for Arabic and 95% for English; all over a rolling 30 days.</div>
+  <div class="callout tip mt"><b>The parcel assistant's four:</b> availability 99.5%; first token within 1,500 ms for 95%; quality 95% for Arabic and 95% for English; all over a rolling 30 days.</div>
   <aside class="notes"><p>The head of digital customer services owns the objectives; you propose them and defend them. History is a sanity check: an objective far above what the service has ever achieved is a wish.</p></aside>
 </section>
 
@@ -324,7 +324,7 @@ quality_en:   good = passed; valid = graded English answers (random 6%)</code></
   <div class="kicker">Checkpoint</div>
   <h2>How much budget is left?</h2>
   <div class="quiz" data-type="single" data-lo="LO1">
-    <p class="lead">Over 30 days Athar served 2,000,000 valid requests and 6,000 failed. The availability objective is 99.5%. What share of the error budget remains?</p>
+    <p class="lead">Over 30 days the parcel assistant served 2,000,000 valid requests and 6,000 failed. The availability objective is 99.5%. What share of the error budget remains?</p>
     <div class="opts">
       <div class="opt" data-why="Reports the success rate (99.7%) as if it were the budget left, without comparing failures with the 0.5% allowed">99.7%</div>
       <div class="opt" data-why="Reads the 0.3% failure rate as the budget left">0.3%</div>
@@ -356,7 +356,7 @@ quality_en:   good = passed; valid = graded English answers (random 6%)</code></
 
 <section class="slide" id="chain-of-steps" data-lo="LO1">
   <div class="kicker">A chain of steps</div>
-  <h2>Athar's address change runs five steps, each needing the one before</h2>
+  <h2>The parcel assistant's address change runs five steps, each needing the one before</h2>
   <table class="t small">
     <tr><th>Step</th><th>Success</th><th>Mean time</th></tr>
     <tr><td>verify_caller</td><td>99.6%</td><td>0.8 s</td></tr>
@@ -366,7 +366,7 @@ quality_en:   good = passed; valid = graded English answers (random 6%)</code></
     <tr><td>confirm_change</td><td>99.5%</td><td>0.6 s</td></tr>
   </table>
   <p class="small mt">Objectives for the flow: 95% of changes completed; the whole flow within 8 s for 95% of them.</p>
-  <aside class="notes"><p>A second Athar flow, changing the delivery address of a parcel in transit, not the redelivery flow of the lab. Each step uses the result of the one before, so a failure anywhere ends the task. Before the next slide, ask the room: does the flow meet its two objectives? Most will say yes, because every step is at 96% or better.</p></aside>
+  <aside class="notes"><p>A second parcel-assistant flow, changing the delivery address of a parcel in transit, not the redelivery flow of the lab. Each step uses the result of the one before, so a failure anywhere ends the task. Before the next slide, ask the room: does the flow meet its two objectives? Most will say yes, because every step is at 96% or better.</p></aside>
 </section>
 
 <section class="slide" id="chain-arithmetic" data-lo="LO1">

@@ -48,26 +48,26 @@ def make_bom(name: str) -> dict:
               "hashes": [{"alg": "SHA-256", "content": U.sha256_file(folder / f)}]} for f in U.model_files(folder)]
     return {
         "bomFormat": "CycloneDX", "specVersion": "1.7", "version": 1,
-        "serialNumber": f"urn:uuid:{uuid.uuid5(uuid.NAMESPACE_URL, 'athar/' + name)}",
-        "metadata": {"component": {"type": "application", "bom-ref": "athar", "name": "Athar"}},
+        "serialNumber": f"urn:uuid:{uuid.uuid5(uuid.NAMESPACE_URL, 'assistant/' + name)}",
+        "metadata": {"component": {"type": "application", "bom-ref": "assistant", "name": "Parcel assistant"}},
         "components": [{
             "type": "machine-learning-model", "bom-ref": name, "name": name, "version": p["revision"][:12],
             "publisher": p["publisher"], "licenses": [{"license": {"id": p["licence"]}}
                                                       if not p["licence"].startswith("LicenseRef-") else {"license": {"name": p["licence"]}}],
             "modelCard": {"modelParameters": {"task": "text-generation"},
-                          "considerations": {"useCases": ["fallback model for Athar's degraded mode"]}},
+                          "considerations": {"useCases": ["fallback model for the parcel assistant's degraded mode"]}},
             "components": files}],
     }
     # END SOLUTION
 
 # %%
 try:
-    bom = make_bom("athar-small-v1")
+    bom = make_bom("assistant-small-v1")
 except NotImplementedError:
     bom = U.reference("lab_4_3_bom")
 U.keep("lab_4_3_bom", bom)
 text = json.dumps(bom, indent=1)
-(work / "athar-small-v1.cdx.json").write_text(text, encoding="utf-8")
+(work / "assistant-small-v1.cdx.json").write_text(text, encoding="utf-8")
 error = validator.validate_str(text)
 print(text[:700], "…")
 U.ok(error is None, f"the bill of materials validates against CycloneDX 1.7 ({error})")
@@ -77,7 +77,7 @@ U.ok(error is None, f"the bill of materials validates against CycloneDX 1.7 ({er
 #
 # ✏️ **Exercise** · `admit(name)` returns a log record: the artefact, the decision `admit` or
 # `reject`, and one entry per rule with `ok` and a reason. Rules, all of which must pass:
-# 1. the signature in `data/models/signatures/<name>.sig` verifies with Rasael's release key
+# 1. the signature in `data/models/signatures/<name>.sig` verifies with the release key of the national postal and parcels operator (the case organisation)
 #    (`data/models/release_key.pub`, which the pipeline holds, not the model's source);
 # 2. the bill of materials validates and each file hash in it equals the signed digest;
 # 3. the licence is on the allow list (`Apache-2.0`, `MIT`);
@@ -119,7 +119,7 @@ def admit(name: str) -> dict:
 
 # %%
 try:
-    records = [admit(n) for n in ("athar-small-v1", "athar-small-v1-mirror", "athar-tiny-q4")]
+    records = [admit(n) for n in ("assistant-small-v1", "assistant-small-v1-mirror", "assistant-tiny-q4")]
 except NotImplementedError:
     records = U.reference("lab_4_3_records")
 U.keep("lab_4_3_records", records)
@@ -128,7 +128,7 @@ with (work / "admission.log").open("w", encoding="utf-8") as f:
         f.write(json.dumps(r, ensure_ascii=False) + "\n")
 decisions = {r["artefact"]: r["decision"] for r in records}
 print(decisions)
-U.ok(decisions == {"athar-small-v1": "admit", "athar-small-v1-mirror": "reject", "athar-tiny-q4": "reject"},
+U.ok(decisions == {"assistant-small-v1": "admit", "assistant-small-v1-mirror": "reject", "assistant-tiny-q4": "reject"},
      "the gate admits the valid artefact and rejects the tampered and the unlicensed one")
 
 # %% [markdown]
@@ -142,12 +142,12 @@ rows = [{"artefact": r["artefact"], "decision": r["decision"], "rule": x["rule"]
 log = pd.DataFrame(rows)
 print(log.to_string(index=False))
 failed = log[~log.ok].groupby("artefact").rule.apply(list).to_dict()
-U.ok(failed.get("athar-small-v1-mirror", [])[:1] == ["signature"] and failed.get("athar-tiny-q4") == ["licence"],
+U.ok(failed.get("assistant-small-v1-mirror", [])[:1] == ["signature"] and failed.get("assistant-tiny-q4") == ["licence"],
      "the mirror fails on its signature and the research model on its licence")
 
 # %% [markdown]
 # **Look at** the research model: its signature is valid and its files are intact. Integrity
-# is not permission. The licence rule is the one that protects Rasael from shipping a model it
+# is not permission. The licence rule is the one that protects the postal operator from shipping a model it
 # may not use commercially.
 #
 # ✱ **Stretch** · Map each rule to `release/kyverno-model-admission.yaml`: which rules does the

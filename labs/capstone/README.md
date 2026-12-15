@@ -8,8 +8,9 @@ and ask you to diagnose it live.
 
 - **A peer's service**: a service another participant (or their team) runs, with its telemetry.
   Agree the scope with the owner and the trainer on Day 4.
-- **The supplied pack**: Athar v2.7, a release candidate of Rasael's assistant. Its facts are in
-  `athar_v27_pack.json`; the course's data, `relia.Engine`, `relia.Service` and the labs' gates
+- **The supplied pack**: a release candidate, version 2.7, of the parcel assistant of a national postal
+  and parcels operator (the case organisation). Its facts are in
+  `assistant_v27_pack.json`; the course's data, `relia.Engine`, `relia.Service` and the labs' gates
   are its environment. Every lab's supplied file is a starting point.
 
 ## What the review covers

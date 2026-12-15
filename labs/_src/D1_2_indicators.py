@@ -24,7 +24,7 @@ import pandas as pd
 # %% [markdown]
 # ## 1 · Read the request log and its fields
 #
-# One row per request to Athar over one day. `client` is `app`, `web` or `probe` (the uptime
+# One row per request to the parcel assistant over one day. `client` is `app`, `web` or `probe` (the uptime
 # check). `status`: 200 served; 499 the user closed the chat before the answer; 429 rate limited
 # by the gateway; 500 and 503 server failures. `ttft_ms` and `tpot_ms` exist for served requests.
 # About 6% of served answers are graded by the quality team (`graded`, `passed`).
@@ -41,7 +41,7 @@ print(f"naive availability over every row: {naive:.4f}")
 #
 # An indicator is good events over valid events. ✏️ **Exercise** · Return the valid requests and
 # a dictionary of exclusions, each with a one-line reason. Decide: is the probe a user? Is a 499
-# the service's fault? Is a 429 from Athar's own gateway a failure the user felt?
+# the service's fault? Is a 429 from the parcel assistant's own gateway a failure the user felt?
 
 # %%
 def valid_requests(log: pd.DataFrame):
@@ -64,7 +64,7 @@ U.keep("lab_1_2_exclusions", exclusions)
 for k, v in exclusions.items():
     print(f"excluded {k}: {v}")
 U.ok(not (valid.client == "probe").any(), "no probe request is counted as a user")
-U.ok((valid.status == 429).any(), "429 stays valid: the user asked and Athar refused")
+U.ok((valid.status == 429).any(), "429 stays valid: the user asked and the parcel assistant refused")
 
 # %% [markdown]
 # ## 3 · Latency indicators: first token and per token
@@ -149,8 +149,8 @@ U.ok(ar.high < en.rate, "Arabic quality is lower than English, and the interval 
 #
 # 1. Why does leaving the probe in raise the first-token indicator?
 #    <details><summary>Answer</summary>The probe is one fast request a minute, always within the threshold; it adds good events no user received.</details>
-# 2. Why is a 429 from Athar's own gateway a bad event, while a 499 is excluded?
-#    <details><summary>Answer</summary>A 429 is Athar refusing a user who wanted an answer; a 499 is the user leaving before the answer was due.</details>
+# 2. Why is a 429 from the parcel assistant's own gateway a bad event, while a 499 is excluded?
+#    <details><summary>Answer</summary>A 429 is the parcel assistant refusing a user who wanted an answer; a 499 is the user leaving before the answer was due.</details>
 # 3. What does the Wilson interval add to a pass rate?
 #    <details><summary>Answer</summary>How far the true rate could be from the sampled one; with small samples, two rates that look different may not be.</details>
 #

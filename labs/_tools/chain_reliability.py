@@ -85,7 +85,7 @@ def with_(steps: list[dict], step: str, **kw) -> list[dict]:
     return [dict(s, **kw) if s["step"] == step else dict(s) for s in steps]
 
 
-# The address-change flow of Athar (the slides' example): five steps in a row.
+# The address-change flow of the parcel assistant (the slides' example): five steps in a row.
 ADDRESS = [
     {"step": "verify_caller", "success": 0.996, "mean_s": 0.8, "sigma": 0.4},
     {"step": "find_parcel", "success": 0.998, "mean_s": 0.4, "sigma": 0.3},

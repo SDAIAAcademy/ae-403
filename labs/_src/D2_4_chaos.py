@@ -24,7 +24,7 @@ import pandas as pd
 # %% [markdown]
 # ## 1 · Write the hypothesis and the minimum service
 #
-# `U.Service` is Athar's request path: gateway, retrieval, the model (with a fallback model),
+# `U.Service` is the parcel assistant's request path: gateway, retrieval, the model (with a fallback model),
 # and the tracking API. Faults are switched on by name, the way Toxiproxy adds a toxic to a
 # connection or Chaos Mesh injects a fault into a pod: `retrieval_outage`, `provider_timeout`.
 # A lost zone is replayed with `U.zone_loss`, as in Lab 2.1.
@@ -36,7 +36,7 @@ import pandas as pd
 def experiment() -> dict:
     # BEGIN SOLUTION
     return {
-        "hypothesis": "With retrieval down, the model provider timing out or one zone lost, Athar still answers tracking questions and answers or plainly declines every help question",
+        "hypothesis": "With retrieval down, the model provider timing out or one zone lost, the parcel assistant still answers tracking questions and answers or plainly declines every help question",
         "minimum_service": {"tracking_answered": 0.95, "p95_latency_ms": 5000, "silent_failures": 0,
                             "tracking_within_objective": 0.95},
         "blast_radius": "the simulated service only; in production, one replica's share of traffic behind a flag",

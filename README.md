@@ -39,7 +39,7 @@ Participants set and defend reliability standards for AI services that other tea
 
 ## Case study
 
-**Rasael Post and Parcels** (رسائل للبريد والطرود), a fictional national postal and parcels operator. Its bilingual assistant, Athar, answers parcel tracking, redelivery and help questions in Arabic and English on a self-hosted open-weight model with retrieval over 3,000 help articles; participants set its objectives, size and protect its capacity, chaos-test its degraded modes, run an incident drill on a silent quality regression, release through a canary, admit models only after verifying them, and finally review a second team's assistant, Taqdir, for launch.
+**A national postal and parcels operator.** The case organisation is a fictional national postal and parcels operator. Its bilingual parcel assistant answers parcel tracking, redelivery and help questions in Arabic and English on a self-hosted open-weight model with retrieval over 3,000 help articles; participants set its objectives, size and protect its capacity, chaos-test its degraded modes, run an incident drill on a silent quality regression, release through a canary, admit models only after verifying them, and finally review a second team's assistant, a delivery-estimate assistant, for launch.
 
 All data is synthetic and generated with a fixed seed by `labs/prepare_data.py`: a month of telemetry, recorded traffic, graded answers, incident records and three small model artefacts (random weights) with their provenance and signatures. The model serving and its load behaviour are a calibrated simulator (`labs/relia.py`), so every lab runs on a laptop CPU or in Colab with no model download; recorded answers stand in for live model calls, and a lab can call a free hosted model instead when a key is set.
 
@@ -65,7 +65,7 @@ Every lab is a notebook in `labs/`. Open it in Google Colab from the course page
 | 4.1 | Day 4 · Session 1 | Provenance and the tampered file | [`D4_1_provenance.ipynb`](labs/D4_1_provenance.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_1_provenance.ipynb) |
 | 4.2 | Day 4 · Session 2 | Sign and verify a model folder | [`D4_2_signing.ipynb`](labs/D4_2_signing.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_2_signing.ipynb) |
 | 4.3 | Day 4 · Session 3 | Bill of materials and admission gate | [`D4_3_bom_admission.ipynb`](labs/D4_3_bom_admission.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_3_bom_admission.ipynb) |
-| 4.4 | Day 4 · Session 4 | Readiness review of Taqdir | [`D4_4_readiness_review.ipynb`](labs/D4_4_readiness_review.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_4_readiness_review.ipynb) |
+| 4.4 | Day 4 · Session 4 | Readiness review of the delivery-estimate assistant | [`D4_4_readiness_review.ipynb`](labs/D4_4_readiness_review.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_4_readiness_review.ipynb) |
 <!-- /academy:labs -->
 
 ## Capstone

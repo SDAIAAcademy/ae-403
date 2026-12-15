@@ -1,6 +1,6 @@
 {
- "service": "Athar v2.7, release candidate",
- "owner": "Digital customer services, Rasael Post and Parcels",
+ "service": "Parcel assistant v2.7, release candidate",
+ "owner": "Digital customer services of the postal operator",
  "changes_since_v2.6": [
   "a new model version whose Arabic answers are about 30% longer in tokens",
   "a new tool that changes a parcel's delivery address (writes personal data)",

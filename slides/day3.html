@@ -1,5 +1,5 @@
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>Today follows one incident from its alert to its review: a model update that broke Arabic answers silently. Session 2 is a game day without AI assistance; groups of three. Every lab starts from supplied files.</p></aside>
+  <aside class="notes"><p>Today follows one incident of the parcel assistant at the national postal and parcels operator (the case organisation) from its alert to its review: a model update that broke Arabic answers silently. Session 2 is a game day without AI assistance; groups of three. Every lab starts from supplied files.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -32,7 +32,7 @@
       <li>Arabic answers fail 38% of the time; English is unchanged</li>
       <li>Only the sampled quality indicator moves, and only in its Arabic slice</li>
     </ul>
-    <div class="card c-coral flat"><h4>The replayed day</h4><p class="small mb0"><code>replay_day.csv</code>: 288 five-minute slots. Athar v2.4 goes out at slot 130.</p></div>
+    <div class="card c-coral flat"><h4>The replayed day</h4><p class="small mb0"><code>replay_day.csv</code>: 288 five-minute slots. Version 2.4 of the parcel assistant goes out at slot 130.</p></div>
   </div>
   <aside class="notes"><p>This is the same kind of failure as Day 1's first incident, now caused by a release. The question of the session: how fast does your alerting find it?</p></aside>
 </section>
@@ -79,7 +79,7 @@
   <div class="cols cols-2">
     <div class="trace s">
       <div class="ev result dim"><b>slot 40</b>help index refresh (English)</div>
-      <div class="ev error"><b>slot 130</b>model update: athar-v2.4</div>
+      <div class="ev error"><b>slot 130</b>model update: assistant-v2.4</div>
       <div class="ev result dim"><b>slot 210</b>gateway configuration</div>
     </div>
     <ul class="bullets small">
@@ -94,12 +94,12 @@
 <section class="slide" id="alert-as-code" data-lo="LO4">
   <div class="kicker">The rule</div>
   <h2>The alert is code in the repository, reviewed like code</h2>
-  <pre class="code s" data-file="Prometheus rule (Lab 3.1)"><code>- alert: AtharArabicQualityBurn
-  expr: (athar:quality_bad:ratio_rate1h{lang="ar"} &gt; (6 * 0.05))
-    and (athar:quality_bad:ratio_rate5m{lang="ar"} &gt; (6 * 0.05))
+  <pre class="code s" data-file="Prometheus rule (Lab 3.1)"><code>- alert: AssistantArabicQualityBurn
+  expr: (assistant:quality_bad:ratio_rate1h{lang="ar"} &gt; (6 * 0.05))
+    and (assistant:quality_bad:ratio_rate5m{lang="ar"} &gt; (6 * 0.05))
   labels:
     severity: page</code></pre>
-  <aside class="notes"><p>The recording rules athar:quality_bad:* are assumed to exist; Prometheus with Grafana is one example of the metrics slot. One rule per language, generated from the objectives file so they never drift apart.</p></aside>
+  <aside class="notes"><p>The recording rules assistant:quality_bad:* are assumed to exist; Prometheus with Grafana is one example of the metrics slot. One rule per language, generated from the objectives file so they never drift apart.</p></aside>
 </section>
 
 <section class="slide" id="check-averaged" data-lo="LO4">
@@ -133,7 +133,7 @@
     <div class="card c-teal"><h4>Operator</h4><p class="small mb0">Runs the mitigation and reports what the system shows.</p></div>
     <div class="card c-purple"><h4>Scribe</h4><p class="small mb0">Keeps the decision log: minute, role, decision, reason.</p></div>
   </div>
-  <aside class="notes"><p>The SRE workbook's incident response chapter separates command, operations and communications roles. Three is enough for a team of Athar's size; the separation matters more than the titles.</p><p>Sources: Google SRE workbook, Incident Response.</p></aside>
+  <aside class="notes"><p>The SRE workbook's incident response chapter separates command, operations and communications roles. Three is enough for a team of the parcel assistant's size; the separation matters more than the titles.</p><p>Sources: Google SRE workbook, Incident Response.</p></aside>
 </section>
 
 <section class="slide" id="mitigate-first" data-lo="LO4">
@@ -285,7 +285,7 @@
     <li><b>Burn caused by a dependency</b> does not freeze your releases when its owning team froze its own</li>
     <li><b>Anything else</b> is escalated to the executive named in the policy, with evidence, not argued in a meeting</li>
   </ul>
-  <aside class="notes"><p>The workbook's example policy names the CTO as the final word on disputes and allows P0 issues and security fixes during a halt. Rasael's policy names the head of digital customer services; the role, not a person, goes in the document.</p><p>Sources: Google SRE Workbook, Example Error Budget Policy.</p></aside>
+  <aside class="notes"><p>The workbook's example policy names the CTO as the final word on disputes and allows P0 issues and security fixes during a halt. The postal operator's policy names the head of digital customer services; the role, not a person, goes in the document.</p><p>Sources: Google SRE Workbook, Example Error Budget Policy.</p></aside>
 </section>
 
 <section class="slide" id="dependency-burn" data-lo="LO1">
@@ -293,10 +293,10 @@
   <h2>Dependency burn still counts; it does not freeze your changes</h2>
   <div class="cols cols-2">
     <div class="stat center"><div class="big">20%</div><div class="lbl">availability left on day 63, counting the tracking database failover of day 61</div></div>
-    <div class="stat center"><div class="big">84%</div><div class="lbl">left for Athar's own changes, without that failover</div></div>
+    <div class="stat center"><div class="big">84%</div><div class="lbl">left for the parcel assistant's own changes, without that failover</div></div>
   </div>
   <p class="small mt">Users felt the failover, so the objective and its review keep it. R-03, a gateway change, is judged on the 84% and goes.</p>
-  <aside class="notes"><p>The tracking API team owns the database and froze its own releases after INC-0802. The tracking database primary is the single-zone part found in Lab 2.1: if a hard dependency could be softened (a replica in a second zone, a cached status), that work becomes Athar's reliability priority, as the workbook's example policy says.</p></aside>
+  <aside class="notes"><p>The tracking API team owns the database and froze its own releases after INC-0802. The tracking database primary is the single-zone part found in Lab 2.1: if a hard dependency could be softened (a replica in a second zone, a cached status), that work becomes the parcel assistant's reliability priority, as the workbook's example policy says.</p></aside>
 </section>
 
 <section class="slide" id="big-incident-review" data-lo="LO1 LO4">
@@ -328,14 +328,14 @@ override:  only by the executive named in the policy, logged with the evidence</
   <div class="kicker">Checkpoint</div>
   <h2>A failover spent the budget; may this change go?</h2>
   <div class="quiz" data-type="single" data-lo="LO1">
-    <p class="lead">Another team's database failover spent 70% of Athar's availability budget; that team froze its own releases. Without the failover, 80% would be left. Athar's team asks to release a gateway change charged to availability. What does the policy decide?</p>
+    <p class="lead">Another team's database failover spent 70% of the parcel assistant's availability budget; that team froze its own releases. Without the failover, 80% would be left. The parcel assistant's team asks to release a gateway change charged to availability. What does the policy decide?</p>
     <div class="opts">
       <div class="opt" data-ok>Go: judge the change on the 80% its own releases can affect</div>
       <div class="opt" data-why="Reads only the counted budget and ignores the written exception for dependency burn">Freeze: availability has 10% of its budget left</div>
       <div class="opt" data-why="Invents a middle path the policy does not have for this case">Go behind a canary because the budget is uncertain</div>
       <div class="opt" data-why="Erases burn that users felt from the objective's record">Go, and remove the failover from the objective's history</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> The exception decides releases on the budget Athar's changes can affect. The failover still counts against the objective and gets its own review.</div>
+    <div class="callout tip why"><b>Why.</b> The exception decides releases on the budget the parcel assistant's changes can affect. The failover still counts against the objective and gets its own review.</div>
   </div>
   <aside class="notes"><p>Answer: A.</p></aside>
 </section>
@@ -451,5 +451,5 @@ override:  only by the executive named in the policy, logged with the evidence</
     <li>Where model files come from, how to prove they were not changed, and how to admit only verified models</li>
     <li>The last session starts the capstone: a readiness review of another team's service</li>
   </ul>
-  <aside class="notes"><p>Ask participants to think about which service they will review: a peer's from the cohort, or the supplied Athar release pack.</p></aside>
+  <aside class="notes"><p>Ask participants to think about which service they will review: a peer's from the cohort, or the supplied parcel-assistant release pack.</p></aside>
 </section>

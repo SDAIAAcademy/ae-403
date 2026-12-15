@@ -24,7 +24,7 @@ import pandas as pd
 # %% [markdown]
 # ## 1 · Read the sessions and their steps
 #
-# Athar's redelivery flow books a new delivery slot in four steps: `identify_parcel`,
+# The parcel assistant's redelivery flow books a new delivery slot in four steps: `identify_parcel`,
 # `check_eligibility`, `offer_slots`, `confirm_booking`. Each session lists its model and tool
 # calls (`step`, `ok`, `tokens`) and its `outcome`: `completed`, `escalated` (handed to a
 # person) or `abandoned`. The engine's cost is SAR 0.002 per 1,000 tokens (a synthetic internal

@@ -26,7 +26,7 @@ import matplotlib.pyplot as plt
 # %% [markdown]
 # ## 1 · Quality burn rate per five minutes
 #
-# `replay_day.csv` replays one day of Athar in five-minute slots (slot 0 to 287), per language:
+# `replay_day.csv` replays one day of the parcel assistant in five-minute slots (slot 0 to 287), per language:
 # requests, graded answers and passed answers. The quality objective is 95% per language over
 # 30 days, so the budget is 5% of graded answers. Burn rate 1 spends the budget exactly in 30
 # days; burn rate 14.4 spends 2% of it in an hour.
@@ -150,9 +150,9 @@ print(f"detection after the update: quality tier {(q - 130) * 5} min, slow-page 
 # page over the month of `telemetry_month.csv`.
 
 # %%
-rule = {"groups": [{"name": "athar-quality", "rules": [{
-    "alert": "AtharArabicQualityBurn",
-    "expr": "(athar:quality_bad:ratio_rate1h{lang=\"ar\"} > (6 * 0.05)) and (athar:quality_bad:ratio_rate5m{lang=\"ar\"} > (6 * 0.05))",
+rule = {"groups": [{"name": "assistant-quality", "rules": [{
+    "alert": "AssistantArabicQualityBurn",
+    "expr": "(assistant:quality_bad:ratio_rate1h{lang=\"ar\"} > (6 * 0.05)) and (assistant:quality_bad:ratio_rate5m{lang=\"ar\"} > (6 * 0.05))",
     "labels": {"severity": "page"},
     "annotations": {"summary": "Arabic answer quality is burning its 30-day budget six times too fast"}}]}]}
 text = yaml.safe_dump(rule, sort_keys=False, allow_unicode=True)

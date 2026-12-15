@@ -37,8 +37,8 @@ from cryptography.hazmat.primitives.asymmetric import ec
 
 # %%
 work = U.workdir("lab_4_2")
-model = work / "athar-small-v1"
-shutil.copytree(U.MODELS / "athar-small-v1", model)
+model = work / "assistant-small-v1"
+shutil.copytree(U.MODELS / "assistant-small-v1", model)
 
 
 def make_keys(folder: Path):
@@ -80,7 +80,7 @@ def sign(model: Path, priv: Path, sig: Path):
 try:
     sign(model, priv, sig)
 except (NotImplementedError, TypeError):
-    shutil.copy(U.MODELS / "signatures" / "athar-small-v1.sig", sig)   # the publisher's signature, with release_key.pub
+    shutil.copy(U.MODELS / "signatures" / "assistant-small-v1.sig", sig)   # the publisher's signature, with release_key.pub
 print("signature bundle:", sig.stat().st_size, "bytes")
 
 # %% [markdown]
@@ -147,11 +147,12 @@ U.ok(before[0] and not after[0], "the signature verifies, and fails once one fil
 # %% [markdown]
 # ## 5 · Verify against the wrong key
 #
-# Restore the file, then verify with a key that did not sign: Rasael's release key if you signed
+# Restore the file, then verify with a key that did not sign: the release key of the national postal and parcels
+# operator (the case organisation) if you signed
 # with your own, or a fresh key otherwise.
 
 # %%
-shutil.copy(U.MODELS / "athar-small-v1" / "tokenizer.json", tok)
+shutil.copy(U.MODELS / "assistant-small-v1" / "tokenizer.json", tok)
 other = work / "other"
 other.mkdir()
 k = ec.generate_private_key(ec.SECP256R1())

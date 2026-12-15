@@ -24,15 +24,15 @@ import pandas as pd
 # %% [markdown]
 # ## 1 · Read the checklist and the evidence pack
 #
-# The cross-border parcels team wants to launch Taqdir, an assistant that estimates delivery
-# dates for international parcels, on the same platform as Athar. The head of digital customer services asks you for a
-# readiness review. `taqdir/checklist.csv` is Rasael's readiness checklist: 13 items in six
+# The cross-border parcels team wants to launch a delivery-estimate assistant, which estimates delivery
+# dates for international parcels, on the same platform as the parcel assistant. The head of digital customer services asks you for a
+# readiness review. `estimate/checklist.csv` is the readiness checklist of the national postal and parcels operator (the case organisation): 13 items in six
 # areas, each with the likelihood (1 to 5) that its absence causes an incident and the impact
-# (1 to 5) if it does. `taqdir/evidence.json` is what the team submitted, one entry per item.
+# (1 to 5) if it does. `estimate/evidence.json` is what the team submitted, one entry per item.
 
 # %%
-checklist = U.load("taqdir_checklist")
-evidence = U.load("taqdir_evidence")
+checklist = U.load("estimate_checklist")
+evidence = U.load("estimate_evidence")
 print(evidence["service"])
 print(checklist.to_string(index=False))
 
@@ -49,9 +49,9 @@ def score(checklist: pd.DataFrame, evidence: dict) -> pd.DataFrame:
     out = checklist.copy()
     out["status"] = [evidence[e]["status"] for e in out.evidence]
     out["note"] = [evidence[e]["note"] for e in out.evidence]
-    # the team claims its latency objective is met, but the objective is 2 s against Rasael's 1.5 s standard
+    # the team claims its latency objective is met, but the objective is 2 s against the postal operator's 1.5 s standard
     out.loc[out.id == "O1", "status"] = "partial"
-    out.loc[out.id == "O1", "note"] += " (Rasael's standard is 1.5 s: partial)"
+    out.loc[out.id == "O1", "note"] += " (the postal operator's standard is 1.5 s: partial)"
     return out
     # END SOLUTION
 
@@ -90,7 +90,7 @@ U.ok(list(ranked.id[:3]) == ["C1", "S1", "O2"], "busiest-hour capacity, the unsi
 # %% [markdown]
 # ## 4 · Launch decision and conditions
 #
-# ✏️ **Exercise** · Decide: `launch`, `launch with conditions` or `do not launch`. Rasael's rule:
+# ✏️ **Exercise** · Decide: `launch`, `launch with conditions` or `do not launch`. The postal operator's rule:
 # any missing item with impact 5 blocks the launch until it is fixed; other findings with risk 8
 # or more become dated conditions, each with what proves it is met.
 
@@ -127,16 +127,16 @@ U.ok(all(c["proof"] for c in D["conditions"]), "every condition says what proves
 
 # %% [markdown]
 # **Look at** the order: the team's own summary led with its met items. A readiness review
-# ranks by risk to users and to Rasael, and says exactly what would change the decision.
+# ranks by risk to users and to the postal operator, and says exactly what would change the decision.
 #
-# ✱ **Stretch** · Choose the capstone service (a peer's, or the supplied Athar release pack in
+# ✱ **Stretch** · Choose the capstone service (a peer's, or the supplied parcel-assistant release pack in
 # `capstone/`) and the first three checklist items you will test with measured evidence.
 
 # %% [markdown]
 # ## Check yourself
 #
 # 1. Why is the team's "met" on the latency objective corrected to "partial"?
-#    <details><summary>Answer</summary>Their objective is 2 s to first token; Rasael's standard is 1.5 s. Meeting a weaker objective does not meet the standard.</details>
+#    <details><summary>Answer</summary>Their objective is 2 s to first token; the postal operator's standard is 1.5 s. Meeting a weaker objective does not meet the standard.</details>
 # 2. Why does an unsigned model block the launch even with everything else fixed?
 #    <details><summary>Answer</summary>A missing control with impact 5: nobody can show the weights are the publisher's, and Lab 4.1 found a tampered mirror.</details>
 # 3. What makes a launch condition usable?

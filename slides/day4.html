@@ -1,5 +1,5 @@
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>Today: where model files come from, how to prove they were not changed, how to admit only what you can verify and may use, and finally how to review another team's service. The last session starts the capstone.</p></aside>
+  <aside class="notes"><p>Today, at the national postal and parcels operator (the case organisation): where model files come from, how to prove they were not changed, how to admit only what you can verify and may use, and finally how to review another team's service. The last session starts the capstone.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -67,9 +67,9 @@
   <h2>Three candidate fallback models, three provenance records</h2>
   <table class="t small">
     <tr><th>Artefact</th><th>Publisher</th><th>Obtained from</th><th>Licence</th></tr>
-    <tr><td><code>athar-small-v1</code></td><td>Rasael ML platform team</td><td>the publisher</td><td>Apache-2.0</td></tr>
-    <tr><td><code>athar-small-v1-mirror</code></td><td>Rasael ML platform team</td><td>a third-party mirror</td><td>Apache-2.0</td></tr>
-    <tr><td><code>athar-tiny-q4</code></td><td>an external research group</td><td>the publisher</td><td>research use only</td></tr>
+    <tr><td><code>assistant-small-v1</code></td><td>the operator's ML platform team</td><td>the publisher</td><td>Apache-2.0</td></tr>
+    <tr><td><code>assistant-small-v1-mirror</code></td><td>the operator's ML platform team</td><td>a third-party mirror</td><td>Apache-2.0</td></tr>
+    <tr><td><code>assistant-tiny-q4</code></td><td>an external research group</td><td>the publisher</td><td>research use only</td></tr>
   </table>
   <aside class="notes"><p>Each record also lists the publisher's SHA-256 for every file. The weight files are random bytes for the course, not a model: the integrity questions do not depend on what the bytes mean.</p></aside>
 </section>
@@ -77,7 +77,7 @@
 <section class="slide" id="hash-finding" data-lo="LO5">
   <div class="kicker">Lab 4.1 · the finding</div>
   <h2>One shard of the mirrored copy is not what the publisher released</h2>
-  <pre class="code s" data-file="Lab 4.1 finding"><code>artefact   athar-small-v1-mirror
+  <pre class="code s" data-file="Lab 4.1 finding"><code>artefact   assistant-small-v1-mirror
 file       model-00002-of-00002.safetensors
 expected   be1f25b1cc7b4c31...
 found      eff1f6fb22ae544a...
@@ -205,7 +205,7 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
       <div class="opt" data-why="Assumes the key is genuine although it arrived with the files">The partner released these exact files</div>
       <div class="opt" data-why="Confuses integrity with safety">The model contains no planted behaviour</div>
       <div class="opt" data-ok>Only that the files match whoever holds that key, which could be anyone with access to the share</div>
-      <div class="opt" data-why="Confuses integrity with licence">Rasael may deploy it in production</div>
+      <div class="opt" data-why="Confuses integrity with licence">The postal operator may deploy it in production</div>
     </div>
     <div class="callout tip why"><b>Why.</b> The key travelled with the files; anyone who could replace the files could replace the key. Get the partner's key through a separate, trusted channel.</div>
   </div>
@@ -222,9 +222,9 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
 <section class="slide" id="ml-bom" data-lo="LO5">
   <div class="kicker">Bills of materials</div>
   <h2>A machine learning bill of materials says what the release contains</h2>
-  <pre class="code s" data-file="athar-small-v1.cdx.json (Lab 4.3)"><code>"components": [{
-  "type": "machine-learning-model", "name": "athar-small-v1",
-  "publisher": "Rasael ML platform team",
+  <pre class="code s" data-file="assistant-small-v1.cdx.json (Lab 4.3)"><code>"components": [{
+  "type": "machine-learning-model", "name": "assistant-small-v1",
+  "publisher": "the operator's ML platform team",
   "licenses": [{"license": {"id": "Apache-2.0"}}],
   "modelCard": {"modelParameters": {"task": "text-generation"}},
   "components": [{"type": "file", "name": "model-00001-of-00002.safetensors",
@@ -243,7 +243,7 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
     <li>The licence is on the allow list (Apache-2.0, MIT)</li>
     <li>No file format that runs code when loaded</li>
   </ol>
-  <aside class="notes"><p>The allow list is a decision for Rasael's legal and data governance owners, not for the engineer; the gate enforces what they decided. Ask the room what their allow list would contain.</p></aside>
+  <aside class="notes"><p>The allow list is a decision for the postal operator's legal and data governance owners, not for the engineer; the gate enforces what they decided. Ask the room what their allow list would contain.</p></aside>
 </section>
 
 <section class="slide" id="licence-gate" data-lo="LO5">
@@ -263,9 +263,9 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
   <h2>The gate admits one artefact and rejects two, for different reasons</h2>
   <table class="t small">
     <tr><th>Artefact</th><th>Signature</th><th>Bill of materials</th><th>Licence</th><th>Decision</th></tr>
-    <tr class="hl"><td>athar-small-v1</td><td>verified</td><td>matches</td><td>Apache-2.0</td><td>admit</td></tr>
-    <tr><td>athar-small-v1-mirror</td><td>mismatch</td><td>shard 2 differs</td><td>Apache-2.0</td><td>reject</td></tr>
-    <tr><td>athar-tiny-q4</td><td>verified</td><td>matches</td><td>research only</td><td>reject</td></tr>
+    <tr class="hl"><td>assistant-small-v1</td><td>verified</td><td>matches</td><td>Apache-2.0</td><td>admit</td></tr>
+    <tr><td>assistant-small-v1-mirror</td><td>mismatch</td><td>shard 2 differs</td><td>Apache-2.0</td><td>reject</td></tr>
+    <tr><td>assistant-tiny-q4</td><td>verified</td><td>matches</td><td>research only</td><td>reject</td></tr>
   </table>
   <aside class="notes"><p>The log, one JSON line per artefact, is the evidence LO5 asks for. The research model is intact and signed: integrity is not permission.</p></aside>
 </section>
@@ -278,8 +278,8 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
   pattern:
     metadata:
       annotations:
-        models.rasael.example/signature: "verified"
-        models.rasael.example/licence: "Apache-2.0 | MIT"</code></pre>
+        models.example/signature: "verified"
+        models.example/licence: "Apache-2.0 | MIT"</code></pre>
   <aside class="notes"><p>Kyverno is one example of an admission controller; current Kyverno documents failureAction per validate rule (the older spec.validationFailureAction is deprecated). The cluster trusts the gate's annotations: who may write them is itself a control to review.</p><p>Sources: Kyverno documentation, Validate Rules.</p></aside>
 </section>
 
@@ -298,7 +298,7 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
   <div class="kicker">Checkpoint</div>
   <h2>Which artefact does the gate admit?</h2>
   <div class="quiz" data-type="single" data-lo="LO5">
-    <p class="lead">Four candidate models for the fallback mode. Rasael's allow list is Apache-2.0 and MIT. Which one passes all four rules?</p>
+    <p class="lead">Four candidate models for the fallback mode. The postal operator's allow list is Apache-2.0 and MIT. Which one passes all four rules?</p>
     <div class="opts">
       <div class="opt" data-why="Accepts a signature that does not verify because the licence is fine">Apache-2.0, signature mismatch on one shard</div>
       <div class="opt" data-why="Treats a valid signature as permission to use">Research-only licence, signature verified</div>
@@ -344,13 +344,13 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
 </section>
 
 <section class="slide" id="read-the-claim" data-lo="LO6">
-  <div class="kicker">Lab 4.4 · Taqdir</div>
+  <div class="kicker">Lab 4.4 · Delivery-estimate assistant</div>
   <h2>Read every claim: "met" is the team's word, not the review's</h2>
   <div class="chat">
-    <div class="msg ai"><span class="who">Taqdir team</span>Objectives for availability and first-token time: <b>met</b>. 95% under 2 s to first token.</div>
-    <div class="msg user"><span class="who">Reviewer</span>Rasael's standard is 1.5 s. Partial.</div>
+    <div class="msg ai"><span class="who">Delivery-estimate team</span>Objectives for availability and first-token time: <b>met</b>. 95% under 2 s to first token.</div>
+    <div class="msg user"><span class="who">Reviewer</span>The postal operator's standard is 1.5 s. Partial.</div>
   </div>
-  <aside class="notes"><p>Taqdir is the cross-border team's delivery-estimate assistant. One of thirteen claims fails on reading the note; the lab asks participants to find it before showing them.</p></aside>
+  <aside class="notes"><p>The service under review is the cross-border team's delivery-estimate assistant. One of thirteen claims fails on reading the note; the lab asks participants to find it before showing them.</p></aside>
 </section>
 
 <section class="slide" id="risk-arithmetic" data-lo="LO6">
@@ -376,7 +376,7 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
     <tr><td>Runbook without roles or a decision log</td><td>missing</td><td class="num">9</td></tr>
     <tr><td>Quality alert on a daily average</td><td>partial</td><td class="num">8</td></tr>
   </table>
-  <aside class="notes"><p>The gap is 1 for missing and 0.5 for partial; likelihood and impact come from Rasael's checklist. The ranking is a starting point for judgement, not a replacement for it: participants may argue an order, with reasons.</p></aside>
+  <aside class="notes"><p>The gap is 1 for missing and 0.5 for partial; likelihood and impact come from the postal operator's checklist. The ranking is a starting point for judgement, not a replacement for it: participants may argue an order, with reasons.</p></aside>
 </section>
 
 <section class="slide" id="launch-decision" data-lo="LO6">
@@ -386,14 +386,14 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
     <div class="card c-coral"><h4>Blocking</h4><p class="small mb0">Missing with impact 5: the model signature. Nobody can show the weights are the publisher's, and Lab 4.1 found a tampered mirror.</p></div>
     <div class="card c-teal"><h4>Conditions</h4><p class="small mb0">Busiest-hour load test and per-language quality within 14 days; runbook and quality alerts within 30, each with its proof.</p></div>
   </div>
-  <aside class="notes"><p>Rasael's rule in the lab: a missing item with impact 5 blocks; other findings with risk 8 or more become dated conditions with a named proof. The relaunch review happens when the blocking item is met. Present it to the head of digital customer services as a path to launch, not a refusal.</p></aside>
+  <aside class="notes"><p>The postal operator's rule in the lab: a missing item with impact 5 blocks; other findings with risk 8 or more become dated conditions with a named proof. The relaunch review happens when the blocking item is met. Present it to the head of digital customer services as a path to launch, not a refusal.</p></aside>
 </section>
 
 <section class="slide" id="capstone-kickoff" data-lo="LO6">
   <div class="kicker">The capstone</div>
   <h2>Your capstone is this review, on a real or supplied service, with measured evidence</h2>
   <ul class="bullets">
-    <li>A peer's service, or the supplied Athar v2.7 release pack (<code>labs/capstone/</code>)</li>
+    <li>A peer's service, or the supplied release pack for version 2.7 of the parcel assistant (<code>labs/capstone/</code>)</li>
     <li>Objectives, capacity, degradation, an incident drill, release integrity, a decision</li>
     <li>A public GitHub repository; a 10-minute defence with 5 minutes of panel questions</li>
     <li>During the questions, the panel injects a fault and you diagnose it live</li>
@@ -405,7 +405,7 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
   <div class="kicker">Checkpoint</div>
   <h2>Which launch decision?</h2>
   <div class="quiz" data-type="single" data-lo="LO6">
-    <p class="lead">A service has every item met except two partial ones: its canary gates on latency only, and its fallback was never tested under a provider failure. Both have likelihood 4 and impact 4, so each scores a risk of 8. What do you decide under Rasael's rule?</p>
+    <p class="lead">A service has every item met except two partial ones: its canary gates on latency only, and its fallback was never tested under a provider failure. Both have likelihood 4 and impact 4, so each scores a risk of 8. What do you decide under the postal operator's rule?</p>
     <div class="opts">
       <div class="opt" data-why="Blocks on partial items that the rule turns into conditions, not blockers">Do not launch until both are fixed</div>
       <div class="opt" data-ok>Launch with two dated conditions, each with the evidence that proves it</div>

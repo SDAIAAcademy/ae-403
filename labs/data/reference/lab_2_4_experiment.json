@@ -1,5 +1,5 @@
 {
- "hypothesis": "With retrieval down, the model provider timing out or one zone lost, Athar still answers tracking questions and answers or plainly declines every help question",
+ "hypothesis": "With retrieval down, the model provider timing out or one zone lost, the parcel assistant still answers tracking questions and answers or plainly declines every help question",
  "minimum_service": {
   "tracking_answered": 0.95,
   "p95_latency_ms": 5000,

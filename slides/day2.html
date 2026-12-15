@@ -1,5 +1,5 @@
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>Yesterday set what users need; today makes the service keep it under load and under failure. Every lab starts from supplied files, including the capacity standard and the placement if Lab 2.1 is not finished.</p></aside>
+  <aside class="notes"><p>Yesterday set what users need; today makes the parcel assistant of the national postal and parcels operator (the case organisation) keep it under load and under failure. Every lab starts from supplied files, including the capacity standard and the placement if Lab 2.1 is not finished.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -8,7 +8,7 @@
   <div class="kicker">Review of Day 1</div>
   <h2>Which number goes on the objectives document?</h2>
   <div class="quiz" data-type="single" data-lo="LO1">
-    <p class="lead">Over 30 days Athar's sampled quality was 97.8% in English and 95.9% in Arabic, 96.7% together. The objective is 95%. What do you report?</p>
+    <p class="lead">Over 30 days the parcel assistant's sampled quality was 97.8% in English and 95.9% in Arabic, 96.7% together. The objective is 95%. What do you report?</p>
     <div class="opts">
       <div class="opt" data-why="Averages the slices, which lets English hide how close Arabic is to its objective">96.7%, within objective</div>
       <div class="opt" data-ok>Each language against its own objective, with its remaining budget</div>
@@ -119,7 +119,7 @@
   - maxSkew: 1                              # zones differ by at most one replica
     topologyKey: topology.kubernetes.io/zone
     whenUnsatisfiable: DoNotSchedule        # refuse a placement that breaks the spread
-    labelSelector: {matchLabels: {app: athar-engine}}</code></pre>
+    labelSelector: {matchLabels: {app: assistant-engine}}</code></pre>
   <p class="small mt">Without the rule, a scheduler may place four of six replicas in one zone after a restart, and the sizing is gone.</p>
   <aside class="notes"><p>Kubernetes Pod Topology Spread Constraints; AE-307 owns cluster placement. The reliability standard says the spread must exist, and a check (a daily count of replicas per zone) proves it still holds after restarts and upgrades.</p><p>Sources: Kubernetes documentation, Pod Topology Spread Constraints.</p></aside>
 </section>
@@ -140,7 +140,7 @@
 <section class="slide" id="capacity-standard" data-lo="LO2">
   <div class="kicker">The standard you set</div>
   <h2>A capacity standard names the loss it survives</h2>
-  <pre class="code s" data-file="Athar capacity standard"><code>measure:       load test per replica, real language mix, every engine or model change
+  <pre class="code s" data-file="Capacity standard"><code>measure:       load test per replica, real language mix, every engine or model change
 operate:       16 in flight per replica (the admission cap of Session 2)
 size:          survivors of the largest zone carry the busiest hour; all zones up &lt;= 80% of goodput
 spread:        replicas across three zones, at most one replica of difference
@@ -230,7 +230,7 @@ review:        monthly, and before any planned sale or campaign</code></pre>
     <li>A request shed at the gateway costs microseconds and returns at once</li>
     <li>A request that times out in the engine used capacity and still failed</li>
     <li>A queued P2 request older than 1 s would miss its objective anyway: drop it</li>
-    <li>Tell the user in their language: "Athar is busy; try again in a minute"</li>
+    <li>Tell the user in their language: "The parcel assistant is busy; try again in a minute"</li>
   </ul>
   <aside class="notes"><p>Shedding is the first degraded mode (LO3): service kept for the most important traffic. The message matters: a silent failure invites a retry, a clear one invites patience.</p></aside>
 </section>
@@ -239,7 +239,7 @@ review:        monthly, and before any planned sale or campaign</code></pre>
   <div class="kicker">Checkpoint</div>
   <h2>Which traffic do you shed first?</h2>
   <div class="quiz" data-type="single" data-lo="LO2">
-    <p class="lead">During the sale-day surge Athar's replicas are at their cap. Which traffic should the gateway shed first?</p>
+    <p class="lead">During the sale-day surge the parcel assistant's replicas are at their cap. Which traffic should the gateway shed first?</p>
     <div class="opts">
       <div class="opt" data-why="Ranks by arrival order, which sheds whoever is unlucky rather than whoever can wait">The most recent arrivals, whatever their class</div>
       <div class="opt" data-why="Protects the cheapest requests rather than the most urgent ones">Tracking requests, because they are the most numerous</div>
@@ -248,7 +248,7 @@ review:        monthly, and before any planned sale or campaign</code></pre>
     </div>
     <div class="callout tip why"><b>Why.</b> Summaries are batch work that can wait for the surge to pass, and their long prompts free the most capacity.</div>
   </div>
-  <aside class="notes"><p>Answer: C. Option D is the responsible-use trap: shedding by language would be cheap and would quietly fail 60% of Rasael's users.</p></aside>
+  <aside class="notes"><p>Answer: C. Option D is the responsible-use trap: shedding by language would be cheap and would quietly fail 60% of the postal operator's users.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-2-2" data-auto="lab" data-lab="2.2">
@@ -310,10 +310,10 @@ review:        monthly, and before any planned sale or campaign</code></pre>
   <div class="kicker">Responsible use</div>
   <h2>Every degraded answer says so, in the user's language</h2>
   <div class="chat">
-    <div class="msg user"><span class="who">Customer</span>What is the fee for a registered letter in Abha?</div>
-    <div class="msg ai"><span class="who">Athar, cache mode</span>Athar is answering from saved answers: details may not reflect the latest updates. <i>Then the saved answer.</i></div>
-    <div class="msg ai"><span class="who">Athar, fallback mode</span>Athar is running in reduced mode: this answer may be less complete than usual. <i>Then the smaller model's answer.</i></div>
-    <div class="msg ai" lang="ar" dir="rtl"><span class="who">أثر، الإجابات المحفوظة</span>يجيب أثر حاليًا من إجابات محفوظة، وقد لا تعكس التفاصيل آخر التحديثات.</div>
+    <div class="msg user"><span class="who">Customer</span>What is the fee for a registered letter in City C6?</div>
+    <div class="msg ai"><span class="who">Parcel assistant, cache mode</span>The parcel assistant is answering from saved answers: details may not reflect the latest updates. <i>Then the saved answer.</i></div>
+    <div class="msg ai"><span class="who">Parcel assistant, fallback mode</span>The parcel assistant is running in reduced mode: this answer may be less complete than usual. <i>Then the smaller model's answer.</i></div>
+    <div class="msg ai" lang="ar" dir="rtl"><span class="who">المساعد، الإجابات المحفوظة</span>يجيب المساعد حاليًا من إجابات محفوظة، وقد لا تعكس التفاصيل آخر التحديثات.</div>
   </div>
   <aside class="notes"><p>Each mode has its own disclosure, in English and in Arabic; the Arabic line is the cache-mode text an Arabic question receives. The texts are U.DISCLOSURE in the helper module. The lab checks that 100% of degraded answers start with the disclosure. Users decide what to trust when they are told.</p></aside>
 </section>
@@ -419,7 +419,7 @@ review:        monthly, and before any planned sale or campaign</code></pre>
 <section class="slide" id="minimum-service" data-lo="LO3">
   <div class="kicker">The standard you set</div>
   <h2>Write the minimum service as numbers a test can check</h2>
-  <pre class="code s" data-file="Athar minimum service"><code>tracking answered:          &gt;= 95%, any single dependency down
+  <pre class="code s" data-file="Minimum service"><code>tracking answered:          &gt;= 95%, any single dependency down
 tracking after a lost zone: &gt;= 95% within 1.5 s at the busiest hour; help is shed first
 help questions:             answered, or declined in the user's language; never a raw error
 degraded answer quality:    &gt;= 85% per language, measured per mode

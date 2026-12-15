@@ -27,7 +27,7 @@ with tempfile.TemporaryDirectory() as tmp:
     (MODELS / "release_key.pub").write_bytes(key.public_key().public_bytes(
         serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
     cfg = model_signing.signing.Config().use_elliptic_key_signer(private_key=str(tmp / "key.priv"))
-    for name in ("athar-small-v1", "athar-tiny-q4"):
+    for name in ("assistant-small-v1", "assistant-tiny-q4"):
         cfg.sign(MODELS / name, SIGS / f"{name}.sig")
-    shutil.copy(SIGS / "athar-small-v1.sig", SIGS / "athar-small-v1-mirror.sig")
+    shutil.copy(SIGS / "assistant-small-v1.sig", SIGS / "assistant-small-v1-mirror.sig")
 print("signed:", sorted(p.name for p in SIGS.iterdir()))

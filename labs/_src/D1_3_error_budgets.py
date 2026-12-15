@@ -27,7 +27,7 @@ import pandas as pd
 # `telemetry_month.csv`: 30 days in five-minute slots, per language: `valid` requests, `ok`
 # (served), `ttft_good` (first token within 1,500 ms), `graded` and `passed` answers.
 #
-# ✏️ **Exercise** · Write Athar's objectives as data: name, target, the indicator's good and valid
+# ✏️ **Exercise** · Write the parcel assistant's objectives as data: name, target, the indicator's good and valid
 # columns, and the language slice when there is one. Use a rolling 30-day window for all four:
 # availability 99.5%, first token within 1,500 ms for 95% of served requests, and answer quality
 # 95% for each language separately.

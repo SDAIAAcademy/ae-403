@@ -1,7 +1,7 @@
 # Reliability Engineering for AI Services: labs
 
-Sixteen 25-minute labs on one synthetic case, Rasael Post and Parcels and its bilingual assistant
-Athar. Every lab starts from supplied files and reference results in `data/`, so none depends on
+Sixteen 25-minute labs on one synthetic case, a national postal and parcels operator (the case organisation) and its bilingual
+parcel assistant. Every lab starts from supplied files and reference results in `data/`, so none depends on
 an earlier one, and every lab has a solution in `solutions/`.
 
 ## Quick start
@@ -40,7 +40,7 @@ Nothing downloads a model and no key is needed. A laptop CPU is enough; no GPU a
 | Day 4 | 4.1 · Provenance and the tampered file | [`D4_1_provenance.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_1_provenance.ipynb) |
 | Day 4 | 4.2 · Sign and verify a model folder | [`D4_2_signing.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_2_signing.ipynb) |
 | Day 4 | 4.3 · Bill of materials and admission gate | [`D4_3_bom_admission.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_3_bom_admission.ipynb) |
-| Day 4 | 4.4 · Readiness review of Taqdir | [`D4_4_readiness_review.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_4_readiness_review.ipynb) |
+| Day 4 | 4.4 · Readiness review of the delivery-estimate assistant | [`D4_4_readiness_review.ipynb`](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_4_readiness_review.ipynb) |
 
 ## How a lab works
 
@@ -54,7 +54,7 @@ Nothing downloads a model and no key is needed. A laptop CPU is enough; no GPU a
 
 ## The model, and why there is no GPU
 
-The case runs Athar on a self-hosted open-weight model. The labs do not download one: `relia.py`
+The case runs the parcel assistant on a self-hosted open-weight model. The labs do not download one: `relia.py`
 holds a calibrated simulator of a continuous-batching engine (a key-value cache, preemption, time to
 first token and per-token time), a gateway with a concurrency cap and priority queues, the
 service's dependencies with injectable faults, and a replay of the busiest hour on the replicas
@@ -83,8 +83,8 @@ only; run it again and every file comes out byte for byte the same.
 | `traffic_hourly.csv`, `overload_trace.csv` | A month of hourly traffic and a recorded overload by priority |
 | `replay_day.csv`, `deploy_log.csv` | A day of graded answers per slot and the deployments in it |
 | `incident/` | INC-0731's record and twelve failing cases |
-| `models/` | Three small model artefacts (random weights), their provenance, signatures and Rasael's release key |
-| `taqdir/` | The readiness checklist and Taqdir's evidence pack |
+| `models/` | Three small model artefacts (random weights), their provenance, signatures and the postal operator's release key |
+| `estimate/` | The readiness checklist and the delivery-estimate assistant's evidence pack |
 | `reference/` | The reference result of every exercise |
 
 ## What is planted in the data
@@ -104,7 +104,7 @@ So that trainers know what the labs should find:
   Arabic index refresh spends 30% of the Arabic budget and freezes model releases for 29 days.
 - **Models:** the mirror's second weight shard is tampered; the tiny model is licensed for research
   use only.
-- **Taqdir:** the team's latency claim does not meet Rasael's standard, and its fallback model is
+- **The delivery-estimate assistant:** the team's latency claim does not meet the postal operator's standard, and its fallback model is
   unsigned.
 
 ## Editing the labs

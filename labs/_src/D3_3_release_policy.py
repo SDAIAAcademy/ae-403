@@ -24,7 +24,7 @@ import pandas as pd
 # %% [markdown]
 # ## 1 · Read the policy and the quarter
 #
-# Rasael's error-budget policy decides each release from the **remaining budget**: the share of a
+# The error-budget policy of the national postal and parcels operator (the case organisation) decides each release from the **remaining budget**: the share of a
 # 30-day budget not yet spent. Day 1 computed it for one month; here it rolls day by day.
 #
 # | Remaining budget of every objective the change touches | Decision |
@@ -119,8 +119,8 @@ U.ok(spans.get("availability") == (62, 91), "availability: frozen for the 30 day
 # ## 4 · Burn caused by a dependency
 #
 # INC-0802 was a failover of the tracking database, run by the tracking API team, which froze its
-# own releases. Rasael's policy follows the example policy of the Google SRE Workbook: such burn
-# still counts against the objective (users felt it), but it does not freeze Athar's own changes.
+# own releases. The postal operator's policy follows the example policy of the Google SRE Workbook: such burn
+# still counts against the objective (users felt it), but it does not freeze the parcel assistant's own changes.
 #
 # ✏️ **Exercise** · Return the remaining budget of one objective on one day, leaving out the bad
 # events of incidents whose cause class is `dependency` and whose owner froze its releases.
@@ -143,7 +143,7 @@ except NotImplementedError:
 U.keep("lab_3_3_r03", r03)
 print("availability on day 63:", r03)
 U.ok(r03["counted"] < 0.25 <= POLICY["go"] <= r03["for_releases"],
-     "the failover leaves 20% of the budget, but Athar's own changes are judged on the rest")
+     "the failover leaves 20% of the budget, but the parcel assistant's own changes are judged on the rest")
 
 # %% [markdown]
 # ## 5 · The gate as code: a decision and a reason for every request
@@ -204,8 +204,8 @@ U.ok(set(reviews[reviews.review_with_action].id) == {"INC-0802", "INC-0815"}, "t
 #
 # 1. Why does a freeze end on its own about 30 days after a large incident?
 #    <details><summary>Answer</summary>The remaining budget is computed over the 30 days before each day; once the bad days leave the window, the remaining budget rises above 25%.</details>
-# 2. Why does the failover of day 61 not freeze Athar's own changes?
-#    <details><summary>Answer</summary>Another team's service caused it and that team froze its own releases; the burn still counts against the objective, but Athar's changes are judged on the budget they can affect.</details>
+# 2. Why does the failover of day 61 not freeze the parcel assistant's own changes?
+#    <details><summary>Answer</summary>Another team's service caused it and that team froze its own releases; the burn still counts against the objective, but the parcel assistant's changes are judged on the budget they can affect.</details>
 # 3. Why may R-07 go while R-06 waits, on days when Arabic quality has 15% left?
 #    <details><summary>Answer</summary>R-07 is a reliability fix for the incident that spent the budget; R-06 is a model change that can only add risk to the same objective.</details>
 #

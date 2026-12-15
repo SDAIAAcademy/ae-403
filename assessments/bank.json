@@ -5,7 +5,7 @@
     {
       "id": "q-slo-budget-burn",
       "type": "numeric",
-      "prompt": "Athar's availability objective is 99.5% of valid requests over 30 days. The month will see about 2,000,000 valid requests. After 10 days, 6,000 requests have failed. What percentage of the month's error budget has been spent?",
+      "prompt": "The parcel assistant's availability objective is 99.5% of valid requests over 30 days. The month will see about 2,000,000 valid requests. After 10 days, 6,000 requests have failed. What percentage of the month's error budget has been spent?",
       "explanation": "The budget is 0.5% of 2,000,000 = 10,000 failed requests; 6,000 of 10,000 is 60%.",
       "lo": [
         "LO1"
@@ -53,7 +53,7 @@
     {
       "id": "q-slo-per-language",
       "type": "single",
-      "prompt": "Over a week Athar's graded answers pass 97% overall: 98.4% in English on 1,700 samples and 89% in Arabic on 300 samples. The objective is 95% of graded answers correct. What should the quality objective look like?",
+      "prompt": "Over a week the parcel assistant's graded answers pass 97% overall: 98.4% in English on 1,700 samples and 89% in Arabic on 300 samples. The objective is 95% of graded answers correct. What should the quality objective look like?",
       "options": [
         "One overall objective: 97% already meets 95%, so the service is healthy",
         "No quality objective, since grading is only a sample",
@@ -83,7 +83,7 @@
     {
       "id": "q-slo-task",
       "type": "single",
-      "prompt": "Rebooking a delivery takes Athar five model or tool calls in a row; each succeeds 99% of the time, independently. About how often does the whole rebooking task succeed?",
+      "prompt": "Rebooking a delivery takes the parcel assistant five model or tool calls in a row; each succeeds 99% of the time, independently. About how often does the whole rebooking task succeed?",
       "options": [
         "About 99%: the weakest call sets the rate",
         "About 95%: 0.99 to the power of 5",
@@ -113,7 +113,7 @@
     {
       "id": "q-slo-chain-step",
       "type": "single",
-      "prompt": "Athar's pickup-request flow runs four steps in a row, each needing the one before: check_area passes 99.5% (0.5 s on average), price_quote 99.0% (1.8 s), book_courier 97.5% (1.0 s) and send_receipt 99.7% (0.4 s). The flow's objective is 97% of requests completed; its time objective is already met. Which single change brings the flow to its completion objective?",
+      "prompt": "The parcel assistant's pickup-request flow runs four steps in a row, each needing the one before: check_area passes 99.5% (0.5 s on average), price_quote 99.0% (1.8 s), book_courier 97.5% (1.0 s) and send_receipt 99.7% (0.4 s). The flow's objective is 97% of requests completed; its time objective is already met. Which single change brings the flow to its completion objective?",
       "options": [
         "None is needed: every step passes 97.5% or more, so the flow completes at least 97.5%",
         "Halve the time of price_quote, about half of the flow's 3.7 s",
@@ -143,7 +143,7 @@
     {
       "id": "q-slo-probe",
       "type": "tf",
-      "prompt": "An uptime probe that receives HTTP 200 from Athar every minute shows that users are getting correct answers.",
+      "prompt": "An uptime probe that receives HTTP 200 from the parcel assistant every minute shows that users are getting correct answers.",
       "options": [
         "True",
         "False"
@@ -169,7 +169,7 @@
     {
       "id": "q-cap-replicas",
       "type": "numeric",
-      "prompt": "Each Athar replica serves 2.1 requests per second of goodput at its operating point. The busiest hour of the year averages 7.6 requests per second, and the team keeps 25% headroom above it. How many replicas are needed?",
+      "prompt": "Each parcel-assistant replica serves 2.1 requests per second of goodput at its operating point. The busiest hour of the year averages 7.6 requests per second, and the team keeps 25% headroom above it. How many replicas are needed?",
       "explanation": "7.6 × 1.25 = 9.5 requests per second; 9.5 / 2.1 = 4.5, so 5 replicas.",
       "lo": [
         "LO2"
@@ -217,7 +217,7 @@
     {
       "id": "q-cap-shed",
       "type": "single",
-      "prompt": "Athar is overloaded at 140% of its admission limit. Traffic is P1 parcel tracking for customers, P2 redelivery chat, and P3 bulk summaries of help articles for staff. What does the gateway do?",
+      "prompt": "The parcel assistant is overloaded at 140% of its admission limit. Traffic is P1 parcel tracking for customers, P2 redelivery chat, and P3 bulk summaries of help articles for staff. What does the gateway do?",
       "options": [
         "Queue everything in arrival order until the burst passes, so that no request is refused",
         "Reject a random 30% of all requests",
@@ -270,7 +270,7 @@
     {
       "id": "q-deg-outage",
       "type": "single",
-      "prompt": "Retrieval over the help articles is down. Which degraded mode should Athar use for help questions?",
+      "prompt": "Retrieval over the help articles is down. Which degraded mode should the parcel assistant use for help questions?",
       "options": [
         "Serve vetted cached answers to known questions, disclose the reduced service, and send the rest to a template that points to the help centre",
         "Let the model answer from memory without retrieval, so users notice nothing",
@@ -303,7 +303,7 @@
       "prompt": "Of 137 cached answers, 9 are tracking answers that contain a customer's name and address, and 7 quote a delivery fee that changed last month. What happens to the cache before it serves as a fallback?",
       "options": [
         "Keep all 137: they were correct when written",
-        "Remove only the 7 stale answers, since personal data is fine in a cache that stays on Rasael's servers",
+        "Remove only the 7 stale answers, since personal data is fine in a cache that stays on the postal operator's servers",
         "Remove only the 9 with personal data; prices change rarely",
         "Remove both: answers with personal data must not be served to others, and stale answers are wrong"
       ],
@@ -330,7 +330,7 @@
     {
       "id": "q-deg-quality",
       "type": "tf",
-      "prompt": "A chaos test of the smaller fallback model passes if Athar keeps returning HTTP 200 throughout the fault.",
+      "prompt": "A chaos test of the smaller fallback model passes if the parcel assistant keeps returning HTTP 200 throughout the fault.",
       "options": [
         "True",
         "False"
@@ -473,7 +473,7 @@
         "That the partner released these exact files",
         "That the files match whatever key was in the share, which anyone with access to the share could have replaced",
         "That the model is safe to load",
-        "That Rasael may deploy it"
+        "That the postal operator may deploy it"
       ],
       "correct": [
         1
@@ -498,7 +498,7 @@
     {
       "id": "q-int-licence",
       "type": "single",
-      "prompt": "A small model's signature verifies with Rasael's release key and its bill of materials matches every file. Its licence allows research use only. What does the admission gate decide?",
+      "prompt": "A small model's signature verifies with the postal operator's release key and its bill of materials matches every file. Its licence allows research use only. What does the admission gate decide?",
       "options": [
         "Admit: integrity is proven",
         "Admit with a warning in the log",
@@ -619,7 +619,7 @@
     {
       "id": "q-prr-claim",
       "type": "single",
-      "prompt": "Taqdir's team marks its latency objective as met: 95% of requests under 2 seconds to first token. Rasael's standard is 1.5 seconds. How does the review score it?",
+      "prompt": "The delivery-estimate assistant's team marks its latency objective as met: 95% of requests under 2 seconds to first token. The postal operator's standard is 1.5 seconds. How does the review score it?",
       "options": [
         "Met: the team's own evidence shows that its latency objective was met in every week",
         "Missing: there is no 1.5-second measurement",
@@ -650,7 +650,7 @@
       "id": "q-prr-risk",
       "type": "numeric",
       "prompt": "A finding has likelihood 4, impact 4 and is partial (gap 0.5). What is its risk, as likelihood × impact × gap?",
-      "explanation": "4 × 4 × 0.5 = 8, which makes it a dated condition under Rasael's rule.",
+      "explanation": "4 × 4 × 0.5 = 8, which makes it a dated condition under the postal operator's rule.",
       "lo": [
         "LO6"
       ],
@@ -666,7 +666,7 @@
     {
       "id": "q-prr-decision",
       "type": "single",
-      "prompt": "Every checklist item for a service is met except one: its fallback model is unsigned (missing, impact 5). What is the decision under Rasael's rule?",
+      "prompt": "Every checklist item for a service is met except one: its fallback model is unsigned (missing, impact 5). What is the decision under the postal operator's rule?",
       "options": [
         "Launch: twelve of thirteen items are met",
         "Launch with a dated condition to sign the fallback model within 30 days of the launch",

@@ -196,7 +196,7 @@ review:        monthly, and before any planned sale or campaign</code></pre>
     <div class="step c-coral"><b>Shed</b>a full queue answers at once</div>
   </div>
   <div class="callout tip mt"><b>The cap is the operating point:</b> 16 in flight per replica, from the capacity standard.</div>
-  <aside class="notes"><p>AE-307 covers priority and shedding at the cluster gateway; here the point is the standard: who decides the classes, and what each class is promised.</p></aside>
+  <aside class="notes"><p>AE-307 covers priority and preemption between workloads in the cluster, and AE-401 the admission inside the engine. Here the cap and the queues sit in front of the service, and the point is the standard: who decides the classes, and what each class is promised.</p></aside>
 </section>
 
 <section class="slide" id="priority-classes" data-lo="LO2">
@@ -378,16 +378,16 @@ review:        monthly, and before any planned sale or campaign</code></pre>
     <div class="row"><span>10 s timeout</span><div class="bar c-coral" style="--w:100%"></div><span class="val">10.9 s p95</span></div>
   </div>
   <p class="small mt">Every request waits the full timeout before the fallback starts. Only 3 s keeps the 5 s minimum service.</p>
-  <aside class="notes"><p>Answers all arrive eventually in the three runs; what changes is whether the user is still there. Set timeouts from the objective backwards, not from the library default.</p></aside>
+  <aside class="notes"><p>Answers all arrive eventually in the three runs; what changes is whether the user is still there. Set timeouts from the objective backwards, not from the library default.</p><p>AE-204 taught deadlines and timeouts between services. Here the timeout has one more job: it is the signal that starts the fallback, so its length is part of the degraded-mode design.</p></aside>
 </section>
 
 <section class="slide" id="retry-storm" data-lo="LO3">
-  <div class="kicker">Recall · AE-204</div>
+  <div class="kicker">Recall · AE-203 and AE-204</div>
   <h2>Client retries can outlive the fault; AE-204 owns the cure</h2>
   <ul class="bullets">
-    <li>A request that times out and is sent again adds load at the moment the service has least</li>
-    <li>Timeouts, retry budgets and backoff with jitter are the client standard taught in AE-204</li>
-    <li>For a chaos experiment, the lesson is narrower: inject the fault with the clients as they really behave, or the result is kinder than production</li>
+    <li>A request that times out and is sent again adds load when the service has least</li>
+    <li>AE-203 teaches retries on one model call; AE-204 retry budgets and backoff between services</li>
+    <li>In a chaos experiment, keep clients as they really behave, or the result is kinder than production</li>
   </ul>
   <aside class="notes"><p>One recall slide only: retries and their limits are AE-204's subject. If a participant's capstone service has clients without a retry budget, it is a finding for the readiness review, with AE-204's standard as the reference.</p></aside>
 </section>

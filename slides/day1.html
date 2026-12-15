@@ -135,7 +135,7 @@
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
 <section class="slide" id="good-over-valid" data-lo="LO1">
-  <div class="kicker">An indicator</div>
+  <div class="kicker">Recall · AE-205</div>
   <h2>An indicator is good events divided by valid events</h2>
   <div class="flow">
     <div class="step c-navy"><b>All events</b>every row in the log</div>
@@ -146,8 +146,8 @@
     <div class="arrow">→</div>
     <div class="step c-coral"><b>Indicator</b>good / valid</div>
   </div>
-  <div class="callout tip mt"><b>Write every exclusion down with its reason.</b> The exclusions are where an indicator is made to look better than the service.</div>
-  <aside class="notes"><p>The SRE workbook recommends treating an indicator as the ratio of good events to total events. The definition of "valid" is where teams argue; the lab makes participants write the reasons.</p><p>Sources: Google SRE workbook, Implementing SLOs.</p></aside>
+  <div class="callout tip mt"><b>Write every exclusion down with its reason.</b> The exclusions are where an indicator is made to look better than the service, so a reviewer reads them first.</div>
+  <aside class="notes"><p>Recall only: AE-205 defined the indicator and the objective for one service. This session goes past the definition, to what counts as valid, to two latencies and to a sampled quality indicator with its interval.</p><p>The SRE workbook recommends treating an indicator as the ratio of good events to total events. The definition of "valid" is where teams argue; the lab makes participants write the reasons.</p><p>Sources: Google SRE workbook, Implementing SLOs.</p></aside>
 </section>
 
 <section class="slide" id="exclusions-move-numbers" data-lo="LO1">
@@ -182,7 +182,7 @@
     <tr><td>English</td><td class="num">297</td><td class="num">98.0%</td><td class="num">95.7% to 99.1%</td></tr>
   </table>
   <p class="small mt">Graders follow a written rubric; the sample is random, not the answers someone complained about.</p>
-  <aside class="notes"><p>Lab 1.2 numbers. The Arabic interval's upper end (96.7%) is below the English rate (98.0%): the gap is not noise. The answer-quality lead's team grades about 6% of answers; with a model grader, the grader itself needs calibration against people (AE-305 Day 3).</p></aside>
+  <aside class="notes"><p>Lab 1.2 numbers. The Arabic interval's upper end (96.7%) is below the English rate (98.0%): the gap is not noise. The answer-quality lead's team grades about 6% of answers; with a model grader, the grader itself needs calibration against people (AE-303, model graders and their calibration).</p></aside>
 </section>
 
 <section class="slide" id="slice-by-language" data-lo="LO1">
@@ -370,7 +370,7 @@ quality_en:   good = passed; valid = graded English answers (random 6%)</code></
 </section>
 
 <section class="slide" id="chain-arithmetic" data-lo="LO1">
-  <div class="kicker">Joint reliability</div>
+  <div class="kicker">Joint reliability · from AE-302</div>
   <h2>Success multiplies and time adds: the flow misses both objectives</h2>
   <div class="cols cols-3 gap-s">
     <div class="stat center"><div class="big">94.2%</div><div class="lbl">completed: the product of the five, below the weakest step</div></div>
@@ -378,7 +378,7 @@ quality_en:   good = passed; valid = graded English answers (random 6%)</code></
     <div class="stat center"><div class="big">8.8 s</div><div class="lbl">p95 of the whole flow, measured end to end</div></div>
   </div>
   <p class="small mt">0.996 × 0.998 × 0.960 × 0.992 × 0.995 = 0.942. Adding the five step p95s gives 10.9 s: percentiles do not add.</p>
-  <aside class="notes"><p>Means add exactly for steps in a row; percentiles do not, because the slow tail of one step rarely meets the slow tail of the next. Take the flow's p95 from end-to-end traces, never from the sum of the steps' p95s, which overstates it.</p><p>The product assumes independent failures. When the measured completion is below the product, failures are correlated or a step is missing from the picture; when above, a retry is hiding failures. All figures come from <code>labs/_tools/chain_reliability.py</code> (a simulation of 200,000 flows with a fixed seed).</p></aside>
+  <aside class="notes"><p>Recall: AE-302 showed that an agent's per-step success compounds over a run. Here the same product becomes an objective a flow is held to, beside its time.</p><p>Means add exactly for steps in a row; percentiles do not, because the slow tail of one step rarely meets the slow tail of the next. Take the flow's p95 from end-to-end traces, never from the sum of the steps' p95s, which overstates it.</p><p>The product assumes independent failures. When the measured completion is below the product, failures are correlated or a step is missing from the picture; when above, a retry is hiding failures. All figures come from <code>labs/_tools/chain_reliability.py</code> (a simulation of 200,000 flows with a fixed seed).</p></aside>
 </section>
 
 <section class="slide" id="chain-which-step" data-lo="LO1">

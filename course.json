@@ -132,7 +132,7 @@
           "title": "Indicators for latency and quality",
           "summary": "Indicators as good events over valid events: first-token time, per-token time, availability and a sampled quality grade",
           "outcomes": [
-            "Define an indicator as good events over valid events",
+            "Define availability, first-token and per-token indicators over valid events",
             "Exclude probes and client cancellations with a written reason",
             "Estimate a sampled quality rate with its interval, by language"
           ],

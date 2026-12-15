@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.3.0"
+version: "2027.3.1"
 deck: "day3"
 day: 3
 language: "en"
@@ -141,7 +141,7 @@ Lab 3.1 · 25 min
 
 Build a burn-rate alert on the sampled quality indicator and locate the regression in a replayed day, first on all traffic and then by language.
 
-[D3_1_quality_burn_rate.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_1_quality_burn_rate.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_1_quality_burn_rate.ipynb)
 
 - [ ] Quality burn rate per five minutes (5 min)
 - [ ] Two windows and two burn rates (7 min)
@@ -267,7 +267,7 @@ Lab 3.2 · 25 min
 
 Run a game day on a model-update regression as incident lead, operator and scribe, without AI assistance, keeping a decision log and deciding on breach notification.
 
-[D3_2_game_day.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_2_game_day.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_2_game_day.ipynb)
 
 - [ ] Read the roles and the first page (3 min)
 - [ ] Detect and declare: first decisions (6 min)
@@ -405,7 +405,7 @@ Lab 3.3 · 25 min
 
 Run the postal operator's error-budget policy over a quarter of budgets and eleven release requests: rolling remaining budget, freeze and thaw, a dependency outage and a gate that logs every decision.
 
-[D3_3_release_policy.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_3_release_policy.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_3_release_policy.ipynb)
 
 - [ ] Read the policy and the quarter (3 min)
 - [ ] Decide one request from its class and its budgets (7 min)
@@ -527,7 +527,7 @@ Lab 3.4 · 25 min
 
 Write a blameless review of a supplied incident and turn its failing cases into a regression test that fails on the bad version and passes on the fixed one.
 
-[D3_4_blameless_review.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_4_blameless_review.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_4_blameless_review.ipynb)
 
 - [ ] Read the incident record (4 min)
 - [ ] Timeline and contributing factors (7 min)

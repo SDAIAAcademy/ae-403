@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.3.0"
+version: "2027.3.1"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-403/index.html"
@@ -35,22 +35,22 @@ Slides: https://sdaiaacademy.github.io/ae-403/slides/day1.md
   - Name four ways an AI service fails while an uptime check stays green
   - Read per-minute telemetry by language and by mode
   - Separate what users felt from what the probe measured
-  - [Lab 1.1: What the uptime check missed (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_1_uptime_blind_spots.ipynb)
+  - [Lab 1.1: What the uptime check missed](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_1_uptime_blind_spots.ipynb)
 - **Session 2: Indicators for latency and quality**
   - Define availability, first-token and per-token indicators over valid events
   - Exclude probes and client cancellations with a written reason
   - Estimate a sampled quality rate with its interval, by language
-  - [Lab 1.2: Four indicators from one day (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_2_indicators.ipynb)
+  - [Lab 1.2: Four indicators from one day](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_2_indicators.ipynb)
 - **Session 3: Objectives and error budgets**
   - Set an objective from a user task, not from last month
   - Compute budget burn over a month and per week
   - Find the objective whose budget a normal month already spends
-  - [Lab 1.3: Objectives and their budgets (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_3_error_budgets.ipynb)
+  - [Lab 1.3: Objectives and their budgets](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_3_error_budgets.ipynb)
 - **Session 4: Objectives for multi-step tasks**
   - Explain why per-call success hides failed tasks
   - Define completion, cost and escalation indicators for a flow
   - Set objectives a flow can be held to
-  - [Lab 1.4: Indicators for the redelivery flow (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_4_task_objectives.ipynb)
+  - [Lab 1.4: Indicators for the redelivery flow](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_4_task_objectives.ipynb)
 
 ### Day 2: Capacity and failure
 
@@ -60,22 +60,22 @@ Slides: https://sdaiaacademy.github.io/ae-403/slides/day2.md
   - Size replicas so the survivors of a lost zone carry the busiest hour
   - Spread replicas across failure domains and price the extra capacity
   - Find a shared dependency that forms a hidden failure domain
-  - [Lab 2.1: Capacity after losing a zone (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_1_failure_domains.ipynb)
+  - [Lab 2.1: Capacity after losing a zone](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_1_failure_domains.ipynb)
 - **Session 2: Admission control and shedding**
   - Set a concurrency cap from the operating point
   - Rank traffic into priority classes with a reason
   - Show by replay that priority traffic keeps its objective
-  - [Lab 2.2: A cap and priority shedding (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_2_admission_shedding.ipynb)
+  - [Lab 2.2: A cap and priority shedding](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_2_admission_shedding.ipynb)
 - **Session 3: Degraded modes**
   - Design degraded modes with entry and exit conditions
   - Measure answer quality in each mode by language
   - Keep personal answers out of any cache and tell users plainly
-  - [Lab 2.3: Fallback model and cached answers (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_3_degraded_modes.ipynb)
+  - [Lab 2.3: Fallback model and cached answers](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_3_degraded_modes.ipynb)
 - **Session 4: Chaos experiments**
   - Write a chaos experiment as a falsifiable hypothesis
   - Inject dependency failures and measure the minimum service
   - Test a capacity design by losing a zone at the busiest hour
-  - [Lab 2.4: Outage, timeout and a lost zone (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_4_chaos.ipynb)
+  - [Lab 2.4: Outage, timeout and a lost zone](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_4_chaos.ipynb)
 
 ### Day 3: Incidents and release policy
 
@@ -85,22 +85,22 @@ Slides: https://sdaiaacademy.github.io/ae-403/slides/day3.md
   - Compute burn rate on a quality indicator
   - Build a multi-window, multi-burn-rate alert
   - Locate a regression in time and in a slice
-  - [Lab 3.1: A burn-rate alert on quality (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_1_quality_burn_rate.ipynb)
+  - [Lab 3.1: A burn-rate alert on quality](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_1_quality_burn_rate.ipynb)
 - **Session 2: Running an incident**
   - Run an incident in three roles with a decision log
   - Mitigate before diagnosing
   - Decide on breach notification from the facts
-  - [Lab 3.2: Game day: a model-update regression (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_2_game_day.ipynb)
+  - [Lab 3.2: Game day: a model-update regression](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_2_game_day.ipynb)
 - **Session 3: Error-budget policy for releases**
   - Decide a release from its change class and the remaining budget of each objective it touches
   - Run freezes and thaws over a quarter, with exceptions and burn caused by dependencies
   - Automate the policy as a release gate that logs a reason for every decision
-  - [Lab 3.3: The release policy over a quarter (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_3_release_policy.ipynb)
+  - [Lab 3.3: The release policy over a quarter](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_3_release_policy.ipynb)
 - **Session 4: Learning from incidents**
   - Write a blameless timeline and contributing factors
   - Write corrective actions with an owner and a test
   - Turn an incident's failing cases into a regression test
-  - [Lab 3.4: Blameless review and regression test (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_4_blameless_review.ipynb)
+  - [Lab 3.4: Blameless review and regression test](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_4_blameless_review.ipynb)
 
 ### Day 4: Integrity and readiness
 
@@ -110,22 +110,22 @@ Slides: https://sdaiaacademy.github.io/ae-403/slides/day4.md
   - Trace a model artefact to its source and revision
   - Hash every file and compare with the publisher's list
   - Name where tampering hides in a model folder
-  - [Lab 4.1: Provenance and the tampered file (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_1_provenance.ipynb)
+  - [Lab 4.1: Provenance and the tampered file](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_1_provenance.ipynb)
 - **Session 2: Signing and verification**
   - Sign a model folder as a manifest of hashed files
   - Verify the signature at admission
   - Explain what a signature proves and what it does not
-  - [Lab 4.2: Sign and verify a model folder (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_2_signing.ipynb)
+  - [Lab 4.2: Sign and verify a model folder](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_2_signing.ipynb)
 - **Session 3: Bills of materials and admission**
   - Write a CycloneDX ML-BOM for a model
   - Write an admission policy with logged reasons
   - Run the gate on valid, tampered and unlicensed artefacts
-  - [Lab 4.3: Bill of materials and admission gate (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_3_bom_admission.ipynb)
+  - [Lab 4.3: Bill of materials and admission gate](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_3_bom_admission.ipynb)
 - **Session 4: Production readiness reviews**
   - Apply a readiness checklist to another team's evidence
   - Rank findings by likelihood and impact
   - Set a launch decision with dated conditions
-  - [Lab 4.4: Readiness review of the delivery-estimate assistant (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_4_readiness_review.ipynb)
+  - [Lab 4.4: Readiness review of the delivery-estimate assistant](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_4_readiness_review.ipynb)
 
 ### Capstone: Readiness review defences
 
@@ -218,4 +218,4 @@ A production readiness review of a peer's or a supplied AI service, covering obj
 
 SDAIA Academy · AI Engineering Track · Reliability Engineering for AI Services
 
-Course version 2027.3.0 · engine 1.0.4 · built 2026-12-15 · commit 6b3d9c5
+Course version 2027.3.1 · engine 1.0.5 · built 2026-12-15 · commit b033f9d

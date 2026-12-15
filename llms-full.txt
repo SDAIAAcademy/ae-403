@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.3.0"
+version: "2027.3.1"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -157,7 +157,7 @@ Lab 1.1 · 25 min
 
 Read a week of parcel-assistant telemetry and list the incidents an uptime check would miss, with their duration and the indicator that shows each one.
 
-[D1_1_uptime_blind_spots.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_1_uptime_blind_spots.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_1_uptime_blind_spots.ipynb)
 
 - [ ] Load the week and plot requests, probe and errors (4 min)
 - [ ] Find the minutes where the probe was green and users were not (7 min)
@@ -258,7 +258,7 @@ Lab 1.2 · 25 min
 
 Define first-token time, per-token time, availability and a sampled quality grade on a day of request logs, with the exclusions written down and quality sliced by language with an interval.
 
-[D1_2_indicators.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_2_indicators.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_2_indicators.ipynb)
 
 - [ ] Read the request log and its fields (3 min)
 - [ ] Write the valid-event filter and its exclusions (6 min)
@@ -369,7 +369,7 @@ Lab 1.3 · 25 min
 
 Set objectives for the parcel assistant, compute the budget burned over a supplied month, find the worst week and measure how much of each budget an ordinary day spends.
 
-[D1_3_error_budgets.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_3_error_budgets.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_3_error_budgets.ipynb)
 
 - [ ] Write the four objectives with their windows (5 min)
 - [ ] Compute the budget and what the month burned (7 min)
@@ -486,7 +486,7 @@ Lab 1.4 · 25 min
 
 Define completion, cost and escalation indicators for the redelivery booking flow from 2,000 recorded sessions, and show what per-call success hides.
 
-[D1_4_task_objectives.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_4_task_objectives.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D1_4_task_objectives.ipynb)
 
 - [ ] Read the sessions and their steps (3 min)
 - [ ] Per-call success against per-task completion (7 min)
@@ -685,7 +685,7 @@ Lab 2.1 · 25 min
 
 Replay the busiest hour on the replicas that survive the loss of a zone, size and price a placement that survives any one zone, and find the single-zone parts every replica shares.
 
-[D2_1_failure_domains.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_1_failure_domains.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_1_failure_domains.ipynb)
 
 - [ ] Read the capacity standard and the busiest hour (4 min)
 - [ ] Lose a zone and replay the busiest hour on the survivors (6 min)
@@ -789,7 +789,7 @@ Lab 2.2 · 25 min
 
 Add a concurrency cap and three priority classes in front of the engine, then replay the overload trace and check that priority traffic still meets its objective.
 
-[D2_2_admission_shedding.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_2_admission_shedding.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_2_admission_shedding.ipynb)
 
 - [ ] Replay the overload trace with no admission control (4 min)
 - [ ] Add the concurrency cap and a bounded queue (7 min)
@@ -900,7 +900,7 @@ Lab 2.3 · 25 min
 
 Configure a smaller fallback model and a cached-answer mode, route by health signals, measure quality in each mode by language and keep personal tracking answers out of the cache.
 
-[D2_3_degraded_modes.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_3_degraded_modes.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_3_degraded_modes.ipynb)
 
 - [ ] Grade the full mode on the question set (4 min)
 - [ ] Grade the fallback model by language (6 min)
@@ -1011,7 +1011,7 @@ Lab 2.4 · 25 min
 
 Inject a retrieval outage and a provider timeout into the simulated service, then lose a zone at the busiest hour, and check that the minimum service holds in each.
 
-[D2_4_chaos.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_4_chaos.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D2_4_chaos.ipynb)
 
 - [ ] Write the hypothesis and the minimum service (4 min)
 - [ ] Retrieval outage: does the cached mode hold? (6 min)
@@ -1164,7 +1164,7 @@ Lab 3.1 · 25 min
 
 Build a burn-rate alert on the sampled quality indicator and locate the regression in a replayed day, first on all traffic and then by language.
 
-[D3_1_quality_burn_rate.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_1_quality_burn_rate.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_1_quality_burn_rate.ipynb)
 
 - [ ] Quality burn rate per five minutes (5 min)
 - [ ] Two windows and two burn rates (7 min)
@@ -1290,7 +1290,7 @@ Lab 3.2 · 25 min
 
 Run a game day on a model-update regression as incident lead, operator and scribe, without AI assistance, keeping a decision log and deciding on breach notification.
 
-[D3_2_game_day.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_2_game_day.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_2_game_day.ipynb)
 
 - [ ] Read the roles and the first page (3 min)
 - [ ] Detect and declare: first decisions (6 min)
@@ -1428,7 +1428,7 @@ Lab 3.3 · 25 min
 
 Run the postal operator's error-budget policy over a quarter of budgets and eleven release requests: rolling remaining budget, freeze and thaw, a dependency outage and a gate that logs every decision.
 
-[D3_3_release_policy.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_3_release_policy.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_3_release_policy.ipynb)
 
 - [ ] Read the policy and the quarter (3 min)
 - [ ] Decide one request from its class and its budgets (7 min)
@@ -1550,7 +1550,7 @@ Lab 3.4 · 25 min
 
 Write a blameless review of a supplied incident and turn its failing cases into a regression test that fails on the bad version and passes on the fixed one.
 
-[D3_4_blameless_review.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_4_blameless_review.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D3_4_blameless_review.ipynb)
 
 - [ ] Read the incident record (4 min)
 - [ ] Timeline and contributing factors (7 min)
@@ -1711,7 +1711,7 @@ Lab 4.1 · 25 min
 
 Trace the provenance of three model artefacts and find the tampered file by its hash.
 
-[D4_1_provenance.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_1_provenance.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_1_provenance.ipynb)
 
 - [ ] Read the three provenance records (5 min)
 - [ ] Hash every file of each artefact (6 min)
@@ -1825,7 +1825,7 @@ Lab 4.2 · 25 min
 
 Sign a manifest of model files with a key, verify it, and show that a changed file fails verification.
 
-[D4_2_signing.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_2_signing.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_2_signing.ipynb)
 
 - [ ] Generate a key pair (3 min)
 - [ ] Sign the model folder (6 min)
@@ -1947,7 +1947,7 @@ Lab 4.3 · 25 min
 
 Write a bill of materials for the valid artefact and a policy that rejects unsigned, tampered or unlicensed models, then run the gate on all three with logs.
 
-[D4_3_bom_admission.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_3_bom_admission.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_3_bom_admission.ipynb)
 
 - [ ] Write the ML-BOM and validate it (8 min)
 - [ ] Write the admission rules (7 min)
@@ -2050,7 +2050,7 @@ Lab 4.4 · 25 min
 
 Apply the readiness checklist to the cross-border team's delivery-estimate assistant and rank the findings by risk.
 
-[D4_4_readiness_review.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_4_readiness_review.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-403/blob/main/labs/D4_4_readiness_review.ipynb)
 
 - [ ] Read the checklist and the evidence pack (5 min)
 - [ ] Score each item from the evidence (7 min)

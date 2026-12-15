@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "engine": "1.0.4",
+  "engine": "1.0.5",
   "build": {
-    "at": "2026-12-15T11:01:12Z",
-    "version": "2027.3.0",
-    "commit": "6b3d9c5"
+    "at": "2026-12-15T13:37:29Z",
+    "version": "2027.3.1",
+    "commit": "b033f9d"
   },
   "lang": "en",
   "dir": "ltr",
@@ -114,7 +114,7 @@
       "n": 12,
       "session": 1,
       "title": "What the uptime check missed",
-      "text": "Lab 1.1 · 25 min What the uptime check missed Read a week of parcel-assistant telemetry and list the incidents an uptime check would miss, with their duration and the indicator that shows each one. D1_1_uptime_blind_spots.ipynb Load the week and plot requests, probe and errors 4 min Find the minutes where the probe was green and users were not 7 min Group them into incidents with a start, a duration and a signal 7 min Name the indicator that would have caught each one 7 min ✱ Stretch: Repeat the search for Arabic and English separately and compare",
+      "text": "Lab 1.1 · 25 min What the uptime check missed Read a week of parcel-assistant telemetry and list the incidents an uptime check would miss, with their duration and the indicator that shows each one. Open in Colab Load the week and plot requests, probe and errors 4 min Find the minutes where the probe was green and users were not 7 min Group them into incidents with a start, a duration and a signal 7 min Name the indicator that would have caught each one 7 min ✱ Stretch: Repeat the search for Arabic and English separately and compare",
       "href": "../slides/day1.html#lab-1-1"
     },
     {
@@ -195,7 +195,7 @@
       "n": 21,
       "session": 2,
       "title": "Four indicators from one day",
-      "text": "Lab 1.2 · 25 min Four indicators from one day Define first-token time, per-token time, availability and a sampled quality grade on a day of request logs, with the exclusions written down and quality sliced by language with an interval. D1_2_indicators.ipynb Read the request log and its fields 3 min Write the valid-event filter and its exclusions 6 min Latency indicators: first token and per token 6 min Availability as good over valid requests 4 min Quality grade by language, with a 95% interval 6 min ✱ Stretch: How many graded samples per day would narrow the Arabic interval to two points?",
+      "text": "Lab 1.2 · 25 min Four indicators from one day Define first-token time, per-token time, availability and a sampled quality grade on a day of request logs, with the exclusions written down and quality sliced by language with an interval. Open in Colab Read the request log and its fields 3 min Write the valid-event filter and its exclusions 6 min Latency indicators: first token and per token 6 min Availability as good over valid requests 4 min Quality grade by language, with a 95% interval 6 min ✱ Stretch: How many graded samples per day would narrow the Arabic interval to two points?",
       "href": "../slides/day1.html#lab-1-2"
     },
     {
@@ -285,7 +285,7 @@
       "n": 31,
       "session": 3,
       "title": "Objectives and their budgets",
-      "text": "Lab 1.3 · 25 min Objectives and their budgets Set objectives for the parcel assistant, compute the budget burned over a supplied month, find the worst week and measure how much of each budget an ordinary day spends. D1_3_error_budgets.ipynb Write the four objectives with their windows 5 min Compute the budget and what the month burned 7 min Find the week that burned most and why 5 min Measure the normal burn of each budget 8 min ✱ Stretch: Convert the availability budget into minutes of full outage and say why the minutes are only a guide",
+      "text": "Lab 1.3 · 25 min Objectives and their budgets Set objectives for the parcel assistant, compute the budget burned over a supplied month, find the worst week and measure how much of each budget an ordinary day spends. Open in Colab Write the four objectives with their windows 5 min Compute the budget and what the month burned 7 min Find the week that burned most and why 5 min Measure the normal burn of each budget 8 min ✱ Stretch: Convert the availability budget into minutes of full outage and say why the minutes are only a guide",
       "href": "../slides/day1.html#lab-1-3"
     },
     {
@@ -384,7 +384,7 @@
       "n": 42,
       "session": 4,
       "title": "Indicators for the redelivery flow",
-      "text": "Lab 1.4 · 25 min Indicators for the redelivery flow Define completion, cost and escalation indicators for the redelivery booking flow from 2,000 recorded sessions, and show what per-call success hides. D1_4_task_objectives.ipynb Read the sessions and their steps 3 min Per-call success against per-task completion 7 min Cost per completed booking, with the loops 7 min Escalation rate and objectives for the flow 8 min ✱ Stretch: Find the step where most abandoned sessions stop, then compute the flow's completion and time as a chain of steps and name the step to improve",
+      "text": "Lab 1.4 · 25 min Indicators for the redelivery flow Define completion, cost and escalation indicators for the redelivery booking flow from 2,000 recorded sessions, and show what per-call success hides. Open in Colab Read the sessions and their steps 3 min Per-call success against per-task completion 7 min Cost per completed booking, with the loops 7 min Escalation rate and objectives for the flow 8 min ✱ Stretch: Find the step where most abandoned sessions stop, then compute the flow's completion and time as a chain of steps and name the step to improve",
       "href": "../slides/day1.html#lab-1-4"
     },
     {
@@ -546,7 +546,7 @@
       "n": 16,
       "session": 1,
       "title": "Capacity after losing a zone",
-      "text": "Lab 2.1 · 25 min Capacity after losing a zone Replay the busiest hour on the replicas that survive the loss of a zone, size and price a placement that survives any one zone, and find the single-zone parts every replica shares. D2_1_failure_domains.ipynb Read the capacity standard and the busiest hour 4 min Lose a zone and replay the busiest hour on the survivors 6 min Size the fleet for the loss of one zone 7 min Find the failure domain that every replica shares 8 min ✱ Stretch: Price three replicas per zone against two and write the decision for the service owner",
+      "text": "Lab 2.1 · 25 min Capacity after losing a zone Replay the busiest hour on the replicas that survive the loss of a zone, size and price a placement that survives any one zone, and find the single-zone parts every replica shares. Open in Colab Read the capacity standard and the busiest hour 4 min Lose a zone and replay the busiest hour on the survivors 6 min Size the fleet for the loss of one zone 7 min Find the failure domain that every replica shares 8 min ✱ Stretch: Price three replicas per zone against two and write the decision for the service owner",
       "href": "../slides/day2.html#lab-2-1"
     },
     {
@@ -636,7 +636,7 @@
       "n": 26,
       "session": 2,
       "title": "A cap and priority shedding",
-      "text": "Lab 2.2 · 25 min A cap and priority shedding Add a concurrency cap and three priority classes in front of the engine, then replay the overload trace and check that priority traffic still meets its objective. D2_2_admission_shedding.ipynb Replay the overload trace with no admission control 4 min Add the concurrency cap and a bounded queue 7 min Add priority classes and shed from the lowest 7 min Check each class against its objective 7 min ✱ Stretch: Shed by deadline: drop a queued request that can no longer meet its objective",
+      "text": "Lab 2.2 · 25 min A cap and priority shedding Add a concurrency cap and three priority classes in front of the engine, then replay the overload trace and check that priority traffic still meets its objective. Open in Colab Replay the overload trace with no admission control 4 min Add the concurrency cap and a bounded queue 7 min Add priority classes and shed from the lowest 7 min Check each class against its objective 7 min ✱ Stretch: Shed by deadline: drop a queued request that can no longer meet its objective",
       "href": "../slides/day2.html#lab-2-2"
     },
     {
@@ -726,7 +726,7 @@
       "n": 36,
       "session": 3,
       "title": "Fallback model and cached answers",
-      "text": "Lab 2.3 · 25 min Fallback model and cached answers Configure a smaller fallback model and a cached-answer mode, route by health signals, measure quality in each mode by language and keep personal tracking answers out of the cache. D2_3_degraded_modes.ipynb Grade the full mode on the question set 4 min Grade the fallback model by language 6 min Build the cached-answer mode and its refusal rule 7 min Route by health signals and disclose the mode 8 min ✱ Stretch: Set the cache freshness limit from how often help articles change",
+      "text": "Lab 2.3 · 25 min Fallback model and cached answers Configure a smaller fallback model and a cached-answer mode, route by health signals, measure quality in each mode by language and keep personal tracking answers out of the cache. Open in Colab Grade the full mode on the question set 4 min Grade the fallback model by language 6 min Build the cached-answer mode and its refusal rule 7 min Route by health signals and disclose the mode 8 min ✱ Stretch: Set the cache freshness limit from how often help articles change",
       "href": "../slides/day2.html#lab-2-3"
     },
     {
@@ -816,7 +816,7 @@
       "n": 46,
       "session": 4,
       "title": "Outage, timeout and a lost zone",
-      "text": "Lab 2.4 · 25 min Outage, timeout and a lost zone Inject a retrieval outage and a provider timeout into the simulated service, then lose a zone at the busiest hour, and check that the minimum service holds in each. D2_4_chaos.ipynb Write the hypothesis and the minimum service 4 min Retrieval outage: does the cached mode hold? 6 min Provider timeout: does the fallback take over? 6 min Zone loss: does the minimum service hold on the survivors? 9 min ✱ Stretch: Write the hypothesis, minimum service and abort condition for losing the zone that holds the tracking database",
+      "text": "Lab 2.4 · 25 min Outage, timeout and a lost zone Inject a retrieval outage and a provider timeout into the simulated service, then lose a zone at the busiest hour, and check that the minimum service holds in each. Open in Colab Write the hypothesis and the minimum service 4 min Retrieval outage: does the cached mode hold? 6 min Provider timeout: does the fallback take over? 6 min Zone loss: does the minimum service hold on the survivors? 9 min ✱ Stretch: Write the hypothesis, minimum service and abort condition for losing the zone that holds the tracking database",
       "href": "../slides/day2.html#lab-2-4"
     },
     {
@@ -942,7 +942,7 @@
       "n": 12,
       "session": 1,
       "title": "A burn-rate alert on quality",
-      "text": "Lab 3.1 · 25 min A burn-rate alert on quality Build a burn-rate alert on the sampled quality indicator and locate the regression in a replayed day, first on all traffic and then by language. D3_1_quality_burn_rate.ipynb Quality burn rate per five minutes 5 min Two windows and two burn rates 7 min Replay the day: when does it fire? 5 min Slice by language and locate the regression 8 min ✱ Stretch: Write the alert as a Prometheus rule and count its pages over the month",
+      "text": "Lab 3.1 · 25 min A burn-rate alert on quality Build a burn-rate alert on the sampled quality indicator and locate the regression in a replayed day, first on all traffic and then by language. Open in Colab Quality burn rate per five minutes 5 min Two windows and two burn rates 7 min Replay the day: when does it fire? 5 min Slice by language and locate the regression 8 min ✱ Stretch: Write the alert as a Prometheus rule and count its pages over the month",
       "href": "../slides/day3.html#lab-3-1"
     },
     {
@@ -1059,7 +1059,7 @@
       "n": 25,
       "session": 2,
       "title": "Game day: a model-update regression",
-      "text": "Lab 3.2 · 25 min Game day: a model-update regression Run a game day on a model-update regression as incident lead, operator and scribe, without AI assistance, keeping a decision log and deciding on breach notification. D3_2_game_day.ipynb Read the roles and the first page 3 min Detect and declare: first decisions 6 min Mitigate: choose and apply the action 7 min Personal data in answers: the breach decision 5 min Close and hand over the log 4 min ✱ Stretch: Rerun the drill with a different first action and compare time to mitigate",
+      "text": "Lab 3.2 · 25 min Game day: a model-update regression Run a game day on a model-update regression as incident lead, operator and scribe, without AI assistance, keeping a decision log and deciding on breach notification. Open in Colab Read the roles and the first page 3 min Detect and declare: first decisions 6 min Mitigate: choose and apply the action 7 min Personal data in answers: the breach decision 5 min Close and hand over the log 4 min ✱ Stretch: Rerun the drill with a different first action and compare time to mitigate",
       "href": "../slides/day3.html#lab-3-2"
     },
     {
@@ -1167,7 +1167,7 @@
       "n": 37,
       "session": 3,
       "title": "The release policy over a quarter",
-      "text": "Lab 3.3 · 25 min The release policy over a quarter Run the postal operator's error-budget policy over a quarter of budgets and eleven release requests: rolling remaining budget, freeze and thaw, a dependency outage and a gate that logs every decision. D3_3_release_policy.ipynb Read the policy and the quarter 3 min Decide one request from its class and its budgets 7 min Roll the budget day by day: when does the freeze start and end? 7 min Burn caused by a dependency 4 min The gate as code: a decision and a reason for every request 4 min ✱ Stretch: Write the escalation line of the policy for a disputed freeze",
+      "text": "Lab 3.3 · 25 min The release policy over a quarter Run the postal operator's error-budget policy over a quarter of budgets and eleven release requests: rolling remaining budget, freeze and thaw, a dependency outage and a gate that logs every decision. Open in Colab Read the policy and the quarter 3 min Decide one request from its class and its budgets 7 min Roll the budget day by day: when does the freeze start and end? 7 min Burn caused by a dependency 4 min The gate as code: a decision and a reason for every request 4 min ✱ Stretch: Write the escalation line of the policy for a disputed freeze",
       "href": "../slides/day3.html#lab-3-3"
     },
     {
@@ -1266,7 +1266,7 @@
       "n": 48,
       "session": 4,
       "title": "Blameless review and regression test",
-      "text": "Lab 3.4 · 25 min Blameless review and regression test Write a blameless review of a supplied incident and turn its failing cases into a regression test that fails on the bad version and passes on the fixed one. D3_4_blameless_review.ipynb Read the incident record 4 min Timeline and contributing factors 7 min Owned corrective actions 5 min The regression test: fails before, passes after 9 min ✱ Stretch: Add the test to the release gate as a step that runs before any canary",
+      "text": "Lab 3.4 · 25 min Blameless review and regression test Write a blameless review of a supplied incident and turn its failing cases into a regression test that fails on the bad version and passes on the fixed one. Open in Colab Read the incident record 4 min Timeline and contributing factors 7 min Owned corrective actions 5 min The regression test: fails before, passes after 9 min ✱ Stretch: Add the test to the release gate as a step that runs before any canary",
       "href": "../slides/day3.html#lab-3-4"
     },
     {
@@ -1410,7 +1410,7 @@
       "n": 14,
       "session": 1,
       "title": "Provenance and the tampered file",
-      "text": "Lab 4.1 · 25 min Provenance and the tampered file Trace the provenance of three model artefacts and find the tampered file by its hash. D4_1_provenance.ipynb Read the three provenance records 5 min Hash every file of each artefact 6 min Compare with the publisher's list 7 min Write the finding for the release engineer 7 min ✱ Stretch: Find which file types can run code when loaded",
+      "text": "Lab 4.1 · 25 min Provenance and the tampered file Trace the provenance of three model artefacts and find the tampered file by its hash. Open in Colab Read the three provenance records 5 min Hash every file of each artefact 6 min Compare with the publisher's list 7 min Write the finding for the release engineer 7 min ✱ Stretch: Find which file types can run code when loaded",
       "href": "../slides/day4.html#lab-4-1"
     },
     {
@@ -1509,7 +1509,7 @@
       "n": 25,
       "session": 2,
       "title": "Sign and verify a model folder",
-      "text": "Lab 4.2 · 25 min Sign and verify a model folder Sign a manifest of model files with a key, verify it, and show that a changed file fails verification. D4_2_signing.ipynb Generate a key pair 3 min Sign the model folder 6 min Read the signed statement 5 min Verify, change one file, verify again 7 min Verify against the wrong key 4 min ✱ Stretch: Sign only the files the engine loads and say what that leaves out",
+      "text": "Lab 4.2 · 25 min Sign and verify a model folder Sign a manifest of model files with a key, verify it, and show that a changed file fails verification. Open in Colab Generate a key pair 3 min Sign the model folder 6 min Read the signed statement 5 min Verify, change one file, verify again 7 min Verify against the wrong key 4 min ✱ Stretch: Sign only the files the engine loads and say what that leaves out",
       "href": "../slides/day4.html#lab-4-2"
     },
     {
@@ -1608,7 +1608,7 @@
       "n": 36,
       "session": 3,
       "title": "Bill of materials and admission gate",
-      "text": "Lab 4.3 · 25 min Bill of materials and admission gate Write a bill of materials for the valid artefact and a policy that rejects unsigned, tampered or unlicensed models, then run the gate on all three with logs. D4_3_bom_admission.ipynb Write the ML-BOM and validate it 8 min Write the admission rules 7 min Run the gate on the three artefacts 6 min Read the logs as the auditor would 4 min ✱ Stretch: Map each rule to the supplied Kyverno policy",
+      "text": "Lab 4.3 · 25 min Bill of materials and admission gate Write a bill of materials for the valid artefact and a policy that rejects unsigned, tampered or unlicensed models, then run the gate on all three with logs. Open in Colab Write the ML-BOM and validate it 8 min Write the admission rules 7 min Run the gate on the three artefacts 6 min Read the logs as the auditor would 4 min ✱ Stretch: Map each rule to the supplied Kyverno policy",
       "href": "../slides/day4.html#lab-4-3"
     },
     {
@@ -1698,7 +1698,7 @@
       "n": 46,
       "session": 4,
       "title": "Readiness review of the delivery-estimate assistant",
-      "text": "Lab 4.4 · 25 min Readiness review of the delivery-estimate assistant Apply the readiness checklist to the cross-border team's delivery-estimate assistant and rank the findings by risk. D4_4_readiness_review.ipynb Read the checklist and the evidence pack 5 min Score each item from the evidence 7 min Rank the findings by risk 6 min Launch decision and conditions 7 min ✱ Stretch: Choose the capstone service and the first three items you will test",
+      "text": "Lab 4.4 · 25 min Readiness review of the delivery-estimate assistant Apply the readiness checklist to the cross-border team's delivery-estimate assistant and rank the findings by risk. Open in Colab Read the checklist and the evidence pack 5 min Score each item from the evidence 7 min Rank the findings by risk 6 min Launch decision and conditions 7 min ✱ Stretch: Choose the capstone service and the first three items you will test",
       "href": "../slides/day4.html#lab-4-4"
     },
     {

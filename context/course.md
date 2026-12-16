@@ -69,6 +69,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Read per-minute telemetry by language and by mode
 - Separate what users felt from what the probe measured
 
+Course map: Day 1 of 4, session 1 of 4
+
 #### [day1#meet-assistant] A national postal and parcels operator answers parcel questions with an assistant, in Arabic and English
 
 *The case*
@@ -175,6 +177,8 @@ Read a week of parcel-assistant telemetry and list the incidents an uptime check
 - Exclude probes and client cancellations with a written reason
 - Estimate a sampled quality rate with its interval, by language
 
+Course map: Day 1 of 4, session 2 of 4
+
 #### [day1#good-over-valid] An indicator is good events divided by valid events
 
 *Recall · AE-205*
@@ -276,6 +280,8 @@ Define first-token time, per-token time, availability and a sampled quality grad
 - Set an objective from a user task, not from last month
 - Compute budget burn over a month and per week
 - Find the objective whose budget a normal month already spends
+
+Course map: Day 1 of 4, session 3 of 4
 
 #### [day1#objective-from-task] Set the objective from the user's task, then check it against history
 
@@ -386,6 +392,8 @@ Set objectives for the parcel assistant, compute the budget burned over a suppli
 - Explain why per-call success hides failed tasks
 - Define completion, cost and escalation indicators for a flow
 - Set objectives a flow can be held to
+
+Course map: Day 1 of 4, session 4 of 4
 
 #### [day1#per-call-hides] Per-call success says 98.9%; one booking in five never happened
 
@@ -551,6 +559,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Spread replicas across failure domains and price the extra capacity
 - Find a shared dependency that forms a hidden failure domain
 
+Course map: Day 2 of 4, session 1 of 4
+
 #### [day2#busiest-hour] The fleet was sized for the busiest hour: five replicas
 
 *Recall · AE-205*
@@ -703,6 +713,8 @@ Replay the busiest hour on the replicas that survive the loss of a zone, size an
 - Rank traffic into priority classes with a reason
 - Show by replay that priority traffic keeps its objective
 
+Course map: Day 2 of 4, session 2 of 4
+
 #### [day2#no-admission] Without admission, overload fails every class at once
 
 *Lab 2.2 · no admission control*
@@ -806,6 +818,8 @@ Add a concurrency cap and three priority classes in front of the engine, then re
 - Design degraded modes with entry and exit conditions
 - Measure answer quality in each mode by language
 - Keep personal answers out of any cache and tell users plainly
+
+Course map: Day 2 of 4, session 3 of 4
 
 #### [day2#degraded-ladder] A ladder of modes keeps a minimum service when parts fail
 
@@ -917,6 +931,8 @@ Configure a smaller fallback model and a cached-answer mode, route by health sig
 - Write a chaos experiment as a falsifiable hypothesis
 - Inject dependency failures and measure the minimum service
 - Test a capacity design by losing a zone at the busiest hour
+
+Course map: Day 2 of 4, session 4 of 4
 
 #### [day2#chaos-method] A chaos experiment is a hypothesis that could be false
 
@@ -1076,6 +1092,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Build a multi-window, multi-burn-rate alert
 - Locate a regression in time and in a slice
 
+Course map: Day 3 of 4, session 1 of 4
+
 #### [day3#silent-regression] A model update can fail one language without a single error
 
 *Silent regressions*
@@ -1181,6 +1199,8 @@ Build a burn-rate alert on the sampled quality indicator and locate the regressi
 - Run an incident in three roles with a decision log
 - Mitigate before diagnosing
 - Decide on breach notification from the facts
+
+Course map: Day 3 of 4, session 2 of 4
 
 #### [day3#declare-early] Declare early: closing a small incident costs less than starting late
 
@@ -1308,6 +1328,8 @@ Run a game day on a model-update regression as incident lead, operator and scrib
 - Decide a release from its change class and the remaining budget of each objective it touches
 - Run freezes and thaws over a quarter, with exceptions and burn caused by dependencies
 - Automate the policy as a release gate that logs a reason for every decision
+
+Course map: Day 3 of 4, session 3 of 4
 
 #### [day3#release-policy] The policy decides from the remaining budget of what the change touches
 
@@ -1446,6 +1468,8 @@ Run the postal operator's error-budget policy over a quarter of budgets and elev
 - Write a blameless timeline and contributing factors
 - Write corrective actions with an owner and a test
 - Turn an incident's failing cases into a regression test
+
+Course map: Day 3 of 4, session 4 of 4
 
 #### [day3#review-triggers] Set the review triggers before the incident, so nobody argues after it
 
@@ -1615,6 +1639,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Hash every file and compare with the publisher's list
 - Name where tampering hides in a model folder
 
+Course map: Day 4 of 4, session 1 of 4
+
 #### [day4#model-is-files] A model is a folder of files from somewhere
 
 *The model supply chain*
@@ -1728,6 +1754,8 @@ Trace the provenance of three model artefacts and find the tampered file by its 
 - Sign a model folder as a manifest of hashed files
 - Verify the signature at admission
 - Explain what a signature proves and what it does not
+
+Course map: Day 4 of 4, session 2 of 4
 
 #### [day4#signed-manifest] Sign a manifest of every file's hash, not one archive
 
@@ -1843,6 +1871,8 @@ Sign a manifest of model files with a key, verify it, and show that a changed fi
 - Write a CycloneDX ML-BOM for a model
 - Write an admission policy with logged reasons
 - Run the gate on valid, tampered and unlicensed artefacts
+
+Course map: Day 4 of 4, session 3 of 4
 
 #### [day4#ml-bom] A machine learning bill of materials says what the release contains
 
@@ -1964,6 +1994,8 @@ Write a bill of materials for the valid artefact and a policy that rejects unsig
 - Apply a readiness checklist to another team's evidence
 - Rank findings by likelihood and impact
 - Set a launch decision with dated conditions
+
+Course map: Day 4 of 4, session 4 of 4
 
 #### [day4#readiness-review] A readiness review decides whether another team's service may launch
 

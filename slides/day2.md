@@ -53,6 +53,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Spread replicas across failure domains and price the extra capacity
 - Find a shared dependency that forms a hidden failure domain
 
+Course map: Day 2 of 4, session 1 of 4
+
 #### [day2#busiest-hour] The fleet was sized for the busiest hour: five replicas
 
 *Recall · AE-205*
@@ -205,6 +207,8 @@ Replay the busiest hour on the replicas that survive the loss of a zone, size an
 - Rank traffic into priority classes with a reason
 - Show by replay that priority traffic keeps its objective
 
+Course map: Day 2 of 4, session 2 of 4
+
 #### [day2#no-admission] Without admission, overload fails every class at once
 
 *Lab 2.2 · no admission control*
@@ -308,6 +312,8 @@ Add a concurrency cap and three priority classes in front of the engine, then re
 - Design degraded modes with entry and exit conditions
 - Measure answer quality in each mode by language
 - Keep personal answers out of any cache and tell users plainly
+
+Course map: Day 2 of 4, session 3 of 4
 
 #### [day2#degraded-ladder] A ladder of modes keeps a minimum service when parts fail
 
@@ -419,6 +425,8 @@ Configure a smaller fallback model and a cached-answer mode, route by health sig
 - Write a chaos experiment as a falsifiable hypothesis
 - Inject dependency failures and measure the minimum service
 - Test a capacity design by losing a zone at the busiest hour
+
+Course map: Day 2 of 4, session 4 of 4
 
 #### [day2#chaos-method] A chaos experiment is a hypothesis that could be false
 

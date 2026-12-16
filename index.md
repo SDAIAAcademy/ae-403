@@ -218,4 +218,4 @@ A production readiness review of a peer's or a supplied AI service, covering obj
 
 SDAIA Academy · AI Engineering Track · Reliability Engineering for AI Services
 
-Course version 2027.3.1 · engine 1.0.6 · built 2026-12-15 · commit b033f9d
+Course version 2027.3.1 · engine 1.1.1 · built 2026-12-15 · commit b033f9d

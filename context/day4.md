@@ -53,6 +53,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Hash every file and compare with the publisher's list
 - Name where tampering hides in a model folder
 
+Course map: Day 4 of 4, session 1 of 4
+
 #### [day4#model-is-files] A model is a folder of files from somewhere
 
 *The model supply chain*
@@ -166,6 +168,8 @@ Trace the provenance of three model artefacts and find the tampered file by its 
 - Sign a model folder as a manifest of hashed files
 - Verify the signature at admission
 - Explain what a signature proves and what it does not
+
+Course map: Day 4 of 4, session 2 of 4
 
 #### [day4#signed-manifest] Sign a manifest of every file's hash, not one archive
 
@@ -281,6 +285,8 @@ Sign a manifest of model files with a key, verify it, and show that a changed fi
 - Write a CycloneDX ML-BOM for a model
 - Write an admission policy with logged reasons
 - Run the gate on valid, tampered and unlicensed artefacts
+
+Course map: Day 4 of 4, session 3 of 4
 
 #### [day4#ml-bom] A machine learning bill of materials says what the release contains
 
@@ -402,6 +408,8 @@ Write a bill of materials for the valid artefact and a policy that rejects unsig
 - Apply a readiness checklist to another team's evidence
 - Rank findings by likelihood and impact
 - Set a launch decision with dated conditions
+
+Course map: Day 4 of 4, session 4 of 4
 
 #### [day4#readiness-review] A readiness review decides whether another team's service may launch
 

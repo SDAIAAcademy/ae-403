@@ -53,6 +53,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Read per-minute telemetry by language and by mode
 - Separate what users felt from what the probe measured
 
+Course map: Day 1 of 4, session 1 of 4
+
 #### [day1#meet-assistant] A national postal and parcels operator answers parcel questions with an assistant, in Arabic and English
 
 *The case*
@@ -159,6 +161,8 @@ Read a week of parcel-assistant telemetry and list the incidents an uptime check
 - Exclude probes and client cancellations with a written reason
 - Estimate a sampled quality rate with its interval, by language
 
+Course map: Day 1 of 4, session 2 of 4
+
 #### [day1#good-over-valid] An indicator is good events divided by valid events
 
 *Recall · AE-205*
@@ -260,6 +264,8 @@ Define first-token time, per-token time, availability and a sampled quality grad
 - Set an objective from a user task, not from last month
 - Compute budget burn over a month and per week
 - Find the objective whose budget a normal month already spends
+
+Course map: Day 1 of 4, session 3 of 4
 
 #### [day1#objective-from-task] Set the objective from the user's task, then check it against history
 
@@ -370,6 +376,8 @@ Set objectives for the parcel assistant, compute the budget burned over a suppli
 - Explain why per-call success hides failed tasks
 - Define completion, cost and escalation indicators for a flow
 - Set objectives a flow can be held to
+
+Course map: Day 1 of 4, session 4 of 4
 
 #### [day1#per-call-hides] Per-call success says 98.9%; one booking in five never happened
 

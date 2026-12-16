@@ -53,6 +53,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Build a multi-window, multi-burn-rate alert
 - Locate a regression in time and in a slice
 
+Course map: Day 3 of 4, session 1 of 4
+
 #### [day3#silent-regression] A model update can fail one language without a single error
 
 *Silent regressions*
@@ -158,6 +160,8 @@ Build a burn-rate alert on the sampled quality indicator and locate the regressi
 - Run an incident in three roles with a decision log
 - Mitigate before diagnosing
 - Decide on breach notification from the facts
+
+Course map: Day 3 of 4, session 2 of 4
 
 #### [day3#declare-early] Declare early: closing a small incident costs less than starting late
 
@@ -285,6 +289,8 @@ Run a game day on a model-update regression as incident lead, operator and scrib
 - Decide a release from its change class and the remaining budget of each objective it touches
 - Run freezes and thaws over a quarter, with exceptions and burn caused by dependencies
 - Automate the policy as a release gate that logs a reason for every decision
+
+Course map: Day 3 of 4, session 3 of 4
 
 #### [day3#release-policy] The policy decides from the remaining budget of what the change touches
 
@@ -423,6 +429,8 @@ Run the postal operator's error-budget policy over a quarter of budgets and elev
 - Write a blameless timeline and contributing factors
 - Write corrective actions with an owner and a test
 - Turn an incident's failing cases into a regression test
+
+Course map: Day 3 of 4, session 4 of 4
 
 #### [day3#review-triggers] Set the review triggers before the incident, so nobody argues after it
 

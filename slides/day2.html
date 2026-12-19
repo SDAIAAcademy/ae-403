@@ -24,129 +24,130 @@
 <section class="slide section" id="s1" data-auto="section" data-session="1"></section>
 
 <section class="slide" id="busiest-hour" data-lo="LO2">
-  <div class="kicker">Recall · AE-205</div>
-  <h2>The fleet was sized for the busiest hour: five replicas</h2>
-  <div class="cols cols-3 gap-s">
-    <div class="stat center"><div class="big">2.13</div><div class="lbl">good requests a second per replica, at 16 in flight</div></div>
-    <div class="stat center"><div class="big">7.64</div><div class="lbl">requests a second at the busiest hour</div></div>
-    <div class="stat center"><div class="big">5</div><div class="lbl">replicas: 7.64 x 1.25 / 2.13, rounded up</div></div>
+  <div class="kicker">Today's fleet</div>
+  <h2>How many replicas does the busiest hour need?</h2>
+  <div class="callout recap"><b>Recap.</b> A <dfn>replica</dfn> is one running copy of the engine. Its <dfn>goodput</dfn> counts only requests that met both latency thresholds, measured at its <dfn>operating point</dfn>: here 16 requests in flight, that is, being served at once.</div>
+  <div class="cols cols-3 gap-s mt">
+    <div class="stat center"><div class="big">2.13</div><div class="lbl">good requests a second per replica</div></div>
+    <div class="stat center"><div class="big">7.64</div><div class="lbl">requests a second at the busiest hour; the team adds 25% headroom</div></div>
+    <div class="stat center frag"><div class="big">5</div><div class="lbl">replicas: 7.64 x 1.25 / 2.13, rounded up</div></div>
   </div>
-  <p class="small mt">Goodput counts only requests that met both latency thresholds. With every replica up, the busiest hour leaves a 39% margin.</p>
-  <aside class="notes"><p>Recall only: AE-205 teaches the load test of one replica and sizing for the busiest hour; AE-401 teaches how the goodput curve is measured. The numbers are the model platform team's capacity standard (labs/data/capacity_standard.json). Today's question is different: what happens to this margin when a part of the fleet is lost at once?</p></aside>
+  <p class="small mt frag">With every replica up, the busiest hour leaves a 39% margin.</p>
+  <aside class="notes"><p>Read the recap line. Ask the heading: two numbers and the headroom are enough. Press 1: five. Press 2: the margin, 5 x 2.13 = 10.65 against 7.64.</p><p>The recap is all the room needs. Depth on the load test of one replica and on sizing is in AE-205, and on measuring the goodput curve in AE-401. The numbers are the model platform team's capacity standard (labs/data/capacity_standard.json). Today's question is different: what is left of this margin when a part of the fleet is lost at once.</p></aside>
 </section>
 
 <section class="slide" id="failure-domain" data-lo="LO2">
-  <div class="kicker">Failure domains</div>
-  <h2>A failure domain is everything that fails together</h2>
+  <div class="kicker">What fails together</div>
+  <h2>A <dfn>failure domain</dfn> is everything that one fault takes down</h2>
   <div class="cols cols-2 gap-s">
-    <div class="card c-teal"><h4>A node</h4><p class="small mb0">One machine and its accelerators: a disk, driver or power supply fails.</p></div>
-    <div class="card c-cyan"><h4>A zone</h4><p class="small mb0">A part of a data centre with its own power, cooling and network.</p></div>
-    <div class="card c-purple"><h4>A pool</h4><p class="small mb0">Nodes sharing one accelerator model or driver version: one bad update hits all.</p></div>
-    <div class="card c-coral"><h4>A shared part</h4><p class="small mb0">An index, a database or a provider that every replica needs.</p></div>
+    <div class="card c-teal frag"><h4>A node</h4><p class="small mb0">One machine and its accelerators: a disk, driver or power supply fails.</p></div>
+    <div class="card c-cyan frag"><h4>A <dfn>zone</dfn></h4><p class="small mb0">A part of a data centre with its own power, cooling and network.</p></div>
+    <div class="card c-purple frag"><h4>A pool</h4><p class="small mb0">Nodes sharing one accelerator model or driver version: one bad update hits all.</p></div>
+    <div class="card c-coral frag"><h4>A shared part</h4><p class="small mb0">An index, a database or a provider that every replica needs.</p></div>
   </div>
-  <p class="small mt">Headroom is real only if it survives the largest domain you can lose.</p>
-  <aside class="notes"><p>Ask the room for one failure domain from their own work that took more than one replica down at once. The answer is usually a shared part, not hardware. AE-307 runs the cluster; this course sets the standard the cluster must meet.</p></aside>
+  <p class="small mt frag">Headroom is real only if it survives the largest domain you can lose.</p>
+  <aside class="notes"><p>Ask: "What has taken down more than one replica at once in your own work?" Collect three answers. Presses 1 to 4: node, zone, pool, shared part; place each answer in one of them. Most land in the shared part, not in hardware. Press 5: what this does to headroom.</p><p>Depth on running the cluster is in AE-307; this course sets the standard the cluster must meet.</p></aside>
 </section>
 
 <section class="slide" id="zone-loss-arithmetic" data-lo="LO2">
-  <div class="kicker">Losing a zone</div>
-  <h2>Today's fleet loses 60% of its capacity with one zone</h2>
+  <div class="kicker">Five replicas in two zones</div>
+  <h2>Can the busiest hour lose a zone?</h2>
   <table class="t small">
     <tr><th>Zone lost</th><th class="num">Replicas left</th><th class="num">Capacity left</th><th class="num">Share of the busiest hour</th></tr>
     <tr><td>none</td><td class="num">5</td><td class="num">5 x 2.13 = 10.65</td><td class="num">139%</td></tr>
-    <tr><td>zone-b (2 replicas)</td><td class="num">3</td><td class="num">3 x 2.13 = 6.39</td><td class="num">84%</td></tr>
-    <tr class="hl"><td>zone-a (3 replicas)</td><td class="num">2</td><td class="num">2 x 2.13 = 4.26</td><td class="num">56%</td></tr>
+    <tr><td>zone-b (2 replicas)</td><td class="num">3</td><td class="num"><span class="frag" data-frag="a">3 x 2.13 = 6.39</span></td><td class="num"><span class="frag" data-frag="a">84%</span></td></tr>
+    <tr><td>zone-a (3 replicas)</td><td class="num">2</td><td class="num"><span class="frag" data-frag="b">2 x 2.13 = 4.26</span></td><td class="num"><span class="frag" data-frag="b">56%</span></td></tr>
   </table>
-  <p class="small mt">Capacity left = replicas left x goodput per replica. Below 100%, the busiest hour does not fit.</p>
-  <aside class="notes"><p>Work the last row aloud: 4.26 divided by 7.64 is 56%. A margin of 39% with every zone up does not cover the loss of 60% of the replicas. The margin was measured on the whole fleet; the risk is the largest piece.</p></aside>
+  <p class="small mt frag" data-frag="c">Below 100%, the busiest hour does not fit: neither zone can be lost.</p>
+  <aside class="notes"><p>The first row is the margin we just saw. Ask the heading, once for each zone; half the room computes zone-b, half zone-a. Press 1: 84%. Press 2: 4.26 divided by 7.64 is 56%. Press 3: the answer.</p><p>A margin of 39% with every zone up does not cover the loss of 60% of the replicas. The margin was measured on the whole fleet; the risk is the largest piece.</p></aside>
 </section>
 
 <section class="slide" id="zone-loss-replay" data-lo="LO2">
-  <div class="kicker">Lab 2.1 · replay on the survivors</div>
-  <h2>After losing zone-a, 2% of tracking requests get a first token in time</h2>
+  <div class="kicker">The busiest hour, replayed on the survivors</div>
+  <h2>With 84% of the capacity needed, how many requests are in time?</h2>
   <table class="t small">
     <tr><th>Zone lost</th><th class="num">Requests a second per replica</th><th class="num">Tracking within 1.5 s</th></tr>
     <tr><td>none</td><td class="num">1.53</td><td class="num">99.6%</td></tr>
-    <tr><td>zone-b</td><td class="num">2.55</td><td class="num">7.6%</td></tr>
-    <tr class="hl"><td>zone-a</td><td class="num">3.82</td><td class="num">2.0%</td></tr>
+    <tr><td>zone-b</td><td class="num">2.55</td><td class="num"><span class="frag" data-frag="a">7.6%</span></td></tr>
+    <tr><td>zone-a</td><td class="num">3.82</td><td class="num"><span class="frag" data-frag="b">2.0%</span></td></tr>
   </table>
-  <p class="small mt">Past its goodput a replica's queue grows without end, so nearly every request misses, not only the extra ones.</p>
-  <aside class="notes"><p>Lab 2.1 solution run: 15 minutes of the busiest hour, replayed on one simulated replica carrying an equal share. The objective is 95% within 1,500 ms. Losing zone-b looks milder in the arithmetic (84%) and is still a total failure for users: overload is not proportional.</p></aside>
+  <p class="small mt frag" data-frag="c">Past its goodput a replica's queue grows without end, so nearly every request misses, not only the extra ones.</p>
+  <aside class="notes"><p>Ask for a number for zone-b; most rooms say about 84%. Press 1: 7.6%. Press 2: zone-a, 2.0%. Press 3: why overload is not proportional.</p><p>Lab 2.1 solution run: 15 minutes of the busiest hour, replayed on one simulated replica carrying an equal share. The objective is 95% within 1,500 ms.</p></aside>
 </section>
 
 <section class="slide" id="n-minus-one" data-lo="LO2">
   <div class="kicker">Sizing for a loss</div>
   <h2>Size so the survivors of the largest loss carry the busiest hour</h2>
   <ul class="bullets">
-    <li>Survivors needed: 7.64 / 2.13 = 3.6, so 4 replicas must remain after any zone is lost</li>
-    <li>With every zone up, the busiest hour uses at most 80% of goodput: 5 or more</li>
-    <li>Two zones: each must hold 4, so 8 replicas. Three zones: each holds 2, so 6</li>
-    <li>Four equal zones: 2 each (6 left after a loss), so 8: more zones do not always cost less</li>
+    <li class="frag">7.64 / 2.13 = 3.6, so 4 replicas must remain after any zone is lost</li>
+    <li class="frag">Two zones: each must hold 4, so 8 replicas. Three zones: each holds 2, so 6</li>
+    <li class="frag">Four equal zones: 2 each, so 8: more zones do not always cost less</li>
+    <li class="frag">A second rule for normal days: with every zone up, use at most 80% of goodput. All three pass</li>
   </ul>
-  <aside class="notes"><p>The rule has two lines because they protect different things: the first protects the objective during a loss, the second keeps normal days below the knee. In the lab, size_for_zone_loss applies both to zones of equal size and returns the cheapest placement. N+1 thinking (one spare replica) is the special case where the failure domain is a single node.</p><p>Unequal zones change the four-zone line: 2 + 2 + 1 + 1 also leaves 4 after any single loss, with 6 replicas, and a spread rule that allows one replica of difference permits it. The general test is the same for any placement: total minus the largest zone must be at least the survivors needed.</p></aside>
+  <aside class="notes"><p>Ask: "How many replicas must be left?" Press 1: four. Ask: "So how many in each zone, with two zones, and with three?" Press 2: 8 and 6. Ask: "Would a fourth zone be cheaper still?" Press 3: no, 8 again. Press 4: the second rule; it needs 5 or more in all.</p><p>The two rules protect different things: the first the objective during a loss, the second normal days. In the lab, size_for_zone_loss applies both to zones of equal size and returns the cheapest placement. N+1 thinking (one spare replica) is the special case where the failure domain is a single node.</p><p>Unequal zones change the four-zone line: 2 + 2 + 1 + 1 also leaves 4 after any single loss, with 6 replicas, and a spread rule that allows one replica of difference permits it. The general test is the same for any placement: total minus the largest zone must be at least the survivors needed.</p></aside>
 </section>
 
 <section class="slide" id="zones-cost" data-lo="LO2">
-  <div class="kicker">Lab 2.1 · the price of surviving a zone</div>
-  <h2>Three zones of two cost one replica more than today</h2>
+  <div class="kicker">The price</div>
+  <h2>What does surviving a zone cost?</h2>
   <table class="t small">
     <tr><th>Placement</th><th class="num">Replicas</th><th class="num">Load after a loss</th><th class="num">SAR a month</th></tr>
     <tr><td>today: 3 + 2</td><td class="num">5</td><td class="num">179%</td><td class="num">162,000</td></tr>
-    <tr class="hl"><td>2 + 2 + 2</td><td class="num">6</td><td class="num">90%</td><td class="num">194,400</td></tr>
-    <tr><td>4 + 4</td><td class="num">8</td><td class="num">90%</td><td class="num">259,200</td></tr>
-    <tr><td>3 + 3 + 3</td><td class="num">9</td><td class="num">60%</td><td class="num">291,600</td></tr>
+    <tr><td>2 + 2 + 2</td><td class="num">6</td><td class="num"><span class="frag" data-frag="a">90%</span></td><td class="num"><span class="frag" data-frag="a">194,400</span></td></tr>
+    <tr><td>4 + 4</td><td class="num">8</td><td class="num"><span class="frag" data-frag="b">90%</span></td><td class="num"><span class="frag" data-frag="b">259,200</span></td></tr>
+    <tr><td>3 + 3 + 3</td><td class="num">9</td><td class="num"><span class="frag" data-frag="b">60%</span></td><td class="num"><span class="frag" data-frag="b">291,600</span></td></tr>
   </table>
   <p class="small mt">A replica-hour costs SAR 45 (course figure); a month is 720 hours. Load after a loss = busiest hour / survivors' goodput.</p>
-  <aside class="notes"><p>Why three zones win: the piece you can lose is a third of the fleet, not a half, so fewer spare replicas cover it. The choice between 6 and 9 is the owner's: 6 relies on shedding during a loss (next slides and Lab 2.4); 9 keeps every class whole for SAR 97,200 more a month.</p></aside>
+  <aside class="notes"><p>Ask the heading for three zones of two: one replica more, for 720 hours at SAR 45. Press 1: SAR 32,400 a month more than today, and 90% load after a loss. Press 2: the two dearer placements.</p><p>Why three zones win: the piece you can lose is a third of the fleet, not a half, so fewer spare replicas cover it. The choice between 6 and 9 is the owner's: 6 relies on refusing some requests during a loss (next slides and Lab 2.4); 9 keeps every request for SAR 97,200 more a month.</p></aside>
 </section>
 
 <section class="slide" id="queue-tail" data-lo="LO2">
-  <div class="kicker">Why a margin after a loss</div>
-  <h2>At 90% of goodput the survivors already sit at the knee</h2>
+  <div class="kicker">Three zones of two, one lost</div>
+  <h2>The survivors run at 90% of goodput. Is the objective safe?</h2>
   <ul class="bullets">
-    <li>With 2 + 2 + 2, losing a zone leaves 4 replicas at 1.91 requests a second each</li>
-    <li>The replay without admission: 94.4% of tracking within 1.5 s, just under the 95% objective</li>
-    <li>Goodput was measured at a steady 16 in flight; real arrivals come in bursts</li>
-    <li>So the design holds only with the shedding of Session 2 in front, or with more replicas</li>
+    <li class="frag">Not quite: 94.4% of tracking within 1.5 s, against an objective of 95%</li>
+    <li class="frag">Goodput was measured at a steady 16 in flight; real arrivals come in bursts</li>
+    <li class="frag">Near 100% lies the <dfn>knee</dfn>: the load beyond which waiting grows much faster than traffic</li>
+    <li class="frag">So the design holds only if the gateway refuses some requests (Session 2), or with more replicas</li>
   </ul>
-  <aside class="notes"><p>This is the knee from AE-205 seen from the other side: near capacity, the tail grows much faster than the load. A design that runs at 90% of measured goodput during a loss has spent its headroom; say so in the standard instead of hoping.</p></aside>
+  <aside class="notes"><p>Four replicas are left, at 1.91 requests a second each. Ask the heading and take a vote. Press 1: the replay says just under. Press 2: why a measured 100% is not a real 100%. Press 3: the name. Then ask: "What are the two ways out?" Press 4.</p><p>A design that runs at 90% of measured goodput during a loss has spent its headroom; say so in the standard instead of hoping.</p></aside>
 </section>
 
 <section class="slide" id="spread-replicas" data-lo="LO2">
   <div class="kicker">Spreading replicas</div>
   <h2>Spread is a scheduling rule, checked, not a hope</h2>
-  <pre class="code s" data-file="part of the engine's deployment"><code>topologySpreadConstraints:
+  <p class="frag">With no rule, a scheduler may place four of six replicas in one zone after a restart, and the sizing is gone.</p>
+  <pre class="code s frag" data-file="part of the engine's deployment"><code>topologySpreadConstraints:
   - maxSkew: 1                              # zones differ by at most one replica
     topologyKey: topology.kubernetes.io/zone
     whenUnsatisfiable: DoNotSchedule        # refuse a placement that breaks the spread
     labelSelector: {matchLabels: {app: assistant-engine}}</code></pre>
-  <p class="small mt">Without the rule, a scheduler may place four of six replicas in one zone after a restart, and the sizing is gone.</p>
-  <aside class="notes"><p>Kubernetes Pod Topology Spread Constraints; AE-307 owns cluster placement. The reliability standard says the spread must exist, and a check (a daily count of replicas per zone) proves it still holds after restarts and upgrades. The check is needed because the scheduler applies the rule only when it places a pod: the documentation's known limitations say removing pods, for example scaling down, can leave the spread unbalanced.</p><p>Sources: Kubernetes documentation, Pod Topology Spread Constraints.</p></aside>
+  <aside class="notes"><p>Ask: "We start with two replicas in each zone. What could undo that without anybody deciding it?" Press 1: a restart. Press 2: the rule that prevents it; read the two comments.</p><p>Depth on cluster placement is in AE-307. The reliability standard says the spread must exist, and a check (a daily count of replicas per zone) proves it still holds. The check is needed because the scheduler applies the rule only when it places a pod: the documentation's known limitations say removing pods, for example scaling down, can leave the spread unbalanced.</p><p>Sources: Kubernetes documentation, Pod Topology Spread Constraints.</p></aside>
 </section>
 
 <section class="slide" id="hidden-domain" data-lo="LO2">
-  <div class="kicker">Lab 2.1 · shared parts</div>
+  <div class="kicker">Shared parts</div>
   <h2>A part in one zone is a failure domain that every replica shares</h2>
   <table class="t small">
     <tr><th>Part</th><th>Zone</th><th>Needed for</th><th>If its zone is lost</th></tr>
-    <tr class="hl"><td>retrieval index</td><td>zone-a</td><td>help</td><td>cached answers for part of the help questions</td></tr>
-    <tr><td>tracking database primary</td><td>zone-b</td><td>tracking</td><td>tracking stops until a failover</td></tr>
-    <tr><td>quality grading queue</td><td>zone-c</td><td>monitoring</td><td>users unaffected; the quality indicator goes blind</td></tr>
+    <tr><td>retrieval index</td><td>zone-a</td><td>help</td><td><span class="frag" data-frag="a">saved answers only, for part of the help questions</span></td></tr>
+    <tr><td>tracking database primary</td><td>zone-b</td><td>tracking</td><td><span class="frag" data-frag="b">tracking stops until a copy takes over (a failover)</span></td></tr>
+    <tr><td>quality grading queue</td><td>zone-c</td><td>monitoring</td><td><span class="frag" data-frag="c">users unaffected; the quality indicator goes blind</span></td></tr>
   </table>
-  <p class="small mt">Spreading replicas does not spread the index: losing zone-a breaks help answers on every replica.</p>
-  <aside class="notes"><p>From labs/data/dependencies.csv. The quality queue is the subtle one: losing it does not hurt users, but it blinds the burn-rate alert of Day 3, so a quality regression during the loss would go unseen. Ask: which of the three would you fix first, and who owns it?</p></aside>
+  <p class="small mt frag" data-frag="d">Spreading replicas does not spread the index: losing zone-a breaks help answers on every replica.</p>
+  <aside class="notes"><p>Ask, row by row: "This zone is lost. Who notices, and what do they see?" Press 1: the index. Press 2: the database. Press 3: the queue, the subtle one: nobody is hurt, but Day 3's quality alert goes blind, so a regression during the loss would go unseen. Press 4: the lesson.</p><p>From labs/data/dependencies.csv. To close: "Which of the three would you fix first, and who owns it?"</p></aside>
 </section>
 
 <section class="slide" id="capacity-standard" data-lo="LO2">
   <div class="kicker">The standard you set</div>
   <h2>A capacity standard names the loss it survives</h2>
   <pre class="code s" data-file="Capacity standard"><code>measure:       load test per replica, real language mix, every engine or model change
-operate:       16 in flight per replica (the admission cap of Session 2)
+operate:       16 in flight per replica, never more
 size:          survivors of the largest zone carry the busiest hour; all zones up &lt;= 80% of goodput
 spread:        replicas across three zones, at most one replica of difference
-dependencies:  every part on the request path in two zones, or a tested degraded mode
+dependencies:  every part on the request path in two zones, or a tested way to do without it
 review:        monthly, and before any planned sale or campaign</code></pre>
-  <aside class="notes"><p>This is what an expert brings to another team: not the load test, the rule that says which loss the service survives and what it costs. In the capstone, the capacity evidence is a replay of the busiest hour on the survivors of the largest domain.</p></aside>
+  <aside class="notes"><p>A reference: no presses. Ask: "Which of these six lines would a service in your team fail today?"</p><p>This is what an expert brings to another team: not the load test, the rule that says which loss the service survives and what it costs. In the capstone, the capacity evidence is a replay of the busiest hour on the survivors of the largest domain.</p></aside>
 </section>
 
 <section class="slide" id="check-zone" data-lo="LO2">
@@ -166,97 +167,99 @@ review:        monthly, and before any planned sale or campaign</code></pre>
 </section>
 
 <section class="slide lab" id="lab-2-1" data-auto="lab" data-lab="2.1">
-  <aside class="notes"><p>Each replay takes a few seconds. Watch for: sizing the survivors with the all-up headroom as well (it gives 9, not 6); losing the smaller zone and calling the design safe; reading "two zones" as spread. The stretch is the owner's decision: 6 replicas with shedding during a loss, or 9 without.</p></aside>
+  <aside class="notes"><p>Each replay takes a few seconds. Watch for: sizing the survivors with the all-up headroom as well (it gives 9, not 6); losing the smaller zone and calling the design safe; reading "two zones" as spread. The stretch is the owner's decision: 6 replicas that refuse some requests during a loss, or 9 that refuse none.</p></aside>
 </section>
 
 <!-- ======================= SESSION 2 ======================= -->
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
 <section class="slide" id="no-admission" data-lo="LO2">
-  <div class="kicker">Lab 2.2 · no admission control</div>
-  <h2>Without admission, overload fails every class at once</h2>
+  <div class="kicker">Nobody is refused</div>
+  <h2>A ten-minute surge, and every request is let in</h2>
+  <p class="small">One replica; the spike reaches about 1.7 times its goodput.</p>
   <div class="cols cols-2">
-    <div class="stat center"><div class="big">3.4%</div><div class="lbl">of P1 tracking requests within 1.5 s</div></div>
-    <div class="stat center"><div class="big">7 min</div><div class="lbl">first-token p95, for every class</div></div>
+    <div class="stat center frag"><div class="big">3.4%</div><div class="lbl">of tracking requests within 1.5 s</div></div>
+    <div class="stat center frag"><div class="big">7 min</div><div class="lbl">first-token p95, for every kind of traffic</div></div>
   </div>
-  <p class="small mt">One replica, a 10-minute spike to about 1.7 times its goodput. The engine admits everything, its cache overflows, and requests are computed twice.</p>
-  <aside class="notes"><p>Lab 2.2 solution run: p95 first token about 436 seconds. Nobody waits seven minutes, of course: they leave and ask again, which adds still more load (client retries are AE-204's subject).</p></aside>
+  <p class="small mt frag">The engine admits everything, its memory overflows, and requests are computed twice.</p>
+  <aside class="notes"><p>Ask: "How many tracking requests are in time, and how long does a slow one wait?" Press 1: 3.4%. Press 2: seven minutes. Press 3: what happens inside.</p><p>Lab 2.2 solution run: p95 first token about 436 seconds. Nobody waits seven minutes, of course: they leave and ask again, which adds still more load (Session 4).</p></aside>
 </section>
 
-<section class="slide" id="admission-first" data-lo="LO2">
-  <div class="kicker">Admission control</div>
-  <h2>Admit only what the engine can serve; decide what waits</h2>
+<section class="slide" id="admission-first" data-lo="LO2" data-label="At the gateway">
+  <div class="kicker">In front of the engine</div>
+  <h2><dfn>Admission control</dfn> lets in only what the engine can serve</h2>
   <div class="flow">
-    <div class="step c-navy"><b>Arrive</b>with a class</div>
+    <div class="step c-navy"><b>Arrive</b>with a priority</div>
     <div class="arrow">→</div>
-    <div class="step c-teal"><b>Queue</b>bounded, per class</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>Release</b>highest class first, up to the cap</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>Shed</b>a full queue answers at once</div>
+    <div class="step c-teal"><b>Queue</b>short, one per priority</div>
+    <div class="arrow frag" data-frag="a">→</div>
+    <div class="step c-cyan frag" data-frag="a"><b>Release</b>highest priority first, as a place frees</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-coral frag" data-frag="b"><b><dfn data-term="shed|shedding|load shedding">Shed</dfn></b>a full queue refuses at once</div>
   </div>
-  <div class="callout tip mt"><b>The cap is the operating point:</b> 16 in flight per replica, from the capacity standard.</div>
-  <aside class="notes"><p>AE-307 covers priority and preemption between workloads in the cluster, and AE-401 the admission inside the engine. Here the cap and the queues sit in front of the service, and the point is the standard: who decides the classes, and what each class is promised.</p></aside>
+  <div class="callout tip mt frag"><b>The <dfn data-term="cap|concurrency cap">cap</dfn></b> is how many requests may be in flight: the operating point, 16 per replica.</div>
+  <aside class="notes"><p>Start with the first two steps. Ask: "Who leaves the queue first?" Press 1: release by priority. Ask: "The queue is full and one more request arrives. Let it wait, or turn it away?" Press 2: shedding. Press 3: where the number comes from, the capacity standard of Session 1.</p><p>Depth on priority between workloads in the cluster is in AE-307, and on admission inside the engine in AE-401. Here the cap and the queues sit in front of the service, and the point is the standard: who decides the classes, and what each class is promised.</p></aside>
 </section>
 
 <section class="slide" id="priority-classes" data-lo="LO2">
-  <div class="kicker">Priority classes</div>
-  <h2>Classes come from what the user is doing, not from who shouts</h2>
+  <div class="kicker">Who goes first</div>
+  <h2><dfn data-term="priority class">Priority classes</dfn> come from what the user is doing, not from who shouts</h2>
   <table class="t small">
     <tr><th>Class</th><th>Traffic</th><th>Promise</th></tr>
-    <tr><td>P1</td><td>tracking a parcel out for delivery</td><td>first token within 1.5 s for 95%</td></tr>
-    <tr><td>P2</td><td>general help questions</td><td>1.5 s for 95%, or a clear "try shortly"</td></tr>
-    <tr><td>P3</td><td>staff summaries of complaint threads</td><td>within 30 s, deferrable in a surge</td></tr>
+    <tr><td>P1</td><td>tracking a parcel out for delivery</td><td><span class="frag" data-frag="a">first token within 1.5 s for 95%</span></td></tr>
+    <tr><td>P2</td><td>general help questions</td><td><span class="frag" data-frag="b">1.5 s for 95%, or a clear "try shortly"</span></td></tr>
+    <tr><td>P3</td><td>staff summaries of complaint threads</td><td><span class="frag" data-frag="c">within 30 s, deferrable in a surge</span></td></tr>
   </table>
-  <aside class="notes"><p>The SRE book describes request criticality as a first-class notion used by throttling and shedding: the same idea. Ask the room: would you put a staff request above a customer one? Usually not, unless the staff member is on the phone with the customer.</p><p>Sources: Google SRE book, Handling Overload.</p></aside>
+  <aside class="notes"><p>Ask: "It is a sale day. What would you promise each class, in seconds?" Press 1: tracking; the customer is at the door. Press 2: help gets the same time or an honest refusal. Press 3: staff summaries can wait.</p><p>A question for later: would a staff request ever go above a customer's? Perhaps when the staff member is on the phone with the customer.</p><p>The SRE book describes request criticality as a first-class notion used by throttling and shedding: the same idea. Sources: Google SRE book, Handling Overload.</p></aside>
 </section>
 
 <section class="slide" id="cap-not-enough" data-lo="LO2">
-  <div class="kicker">Lab 2.2 · three configurations</div>
-  <h2>A cap protects the engine; priorities protect the customers</h2>
+  <div class="kicker">Three configurations, one surge</div>
+  <h2>Is a cap enough to keep tracking at 95%?</h2>
   <table class="t small">
     <tr><th>Configuration</th><th class="num">P1 met</th><th class="num">P2 met</th><th class="num">P2 shed</th><th class="num">P3 shed</th></tr>
     <tr><td>none</td><td class="num">3.4%</td><td class="num">4.5%</td><td class="num">0%</td><td class="num">0%</td></tr>
-    <tr><td>cap of 16, equal queues</td><td class="num">80.4%</td><td class="num">8.3%</td><td class="num">18%</td><td class="num">65%</td></tr>
-    <tr class="hl"><td>cap, P3 limited to 2, short P2 queue, 1 s P2 deadline</td><td class="num">96.3%</td><td class="num">70.7%</td><td class="num">29%</td><td class="num">67%</td></tr>
+    <tr><td>cap of 16, equal queues</td><td class="num"><span class="frag" data-frag="a">80.4%</span></td><td class="num"><span class="frag" data-frag="a">8.3%</span></td><td class="num"><span class="frag" data-frag="a">18%</span></td><td class="num"><span class="frag" data-frag="a">65%</span></td></tr>
+    <tr><td>cap, P3 limited to 2, short P2 queue, 1 s P2 deadline</td><td class="num"><span class="frag" data-frag="b">96.3%</span></td><td class="num"><span class="frag" data-frag="b">70.7%</span></td><td class="num"><span class="frag" data-frag="b">29%</span></td><td class="num"><span class="frag" data-frag="b">67%</span></td></tr>
   </table>
-  <aside class="notes"><p>"Met" is the share of offered requests answered within the class's first-token limit. P3's prompts are three times longer: two of them in flight are enough to slow every first token, which is why it gets its own in-flight limit.</p></aside>
+  <p class="small mt frag" data-frag="c">A cap protects the engine; priorities protect the customers.</p>
+  <aside class="notes"><p>The first row is the surge we just saw. Ask the heading about the second row. Press 1: 80.4%, so no. Press 2: the third row keeps tracking, and help improves too. Press 3: the lesson.</p><p>"Met" is the share of offered requests answered within the class's first-token limit. P3's prompts are three times longer: two of them in flight are enough to slow every first token, which is why it gets its own in-flight limit. Figures from Lab 2.2.</p></aside>
 </section>
 
 <section class="slide" id="shed-early" data-lo="LO3">
-  <div class="kicker">Shedding</div>
+  <div class="kicker">How to refuse</div>
   <h2>Shed early and cheaply, with a message the user understands</h2>
   <ul class="bullets">
-    <li>A request shed at the gateway costs microseconds and returns at once</li>
-    <li>A request that times out in the engine used capacity and still failed</li>
-    <li>Tell the user in their language: "The parcel assistant is busy; try again in a minute"</li>
+    <li class="frag">A request shed at the gateway costs microseconds and returns at once</li>
+    <li class="frag">A request that times out in the engine used capacity and still failed</li>
+    <li class="frag">Tell the user in their language: "The parcel assistant is busy; try again in a minute"</li>
   </ul>
-  <aside class="notes"><p>Shedding is the first degraded mode (LO3): service kept for the most important traffic. The message matters: a silent failure invites a retry, a clear one invites patience.</p></aside>
+  <aside class="notes"><p>Press 1: the cost of refusing at the door. Press 2: the cost of refusing late. Then ask: "What exactly does the customer read? Say the sentence." Press 3: one that tells them what to do next.</p><p>The message matters: a silent failure invites a retry, a clear one invites patience.</p></aside>
 </section>
 
 <section class="slide" id="queue-bound" data-lo="LO2">
-  <div class="kicker">How long a queue</div>
-  <h2>A queue longer than the objective allows only stores failures</h2>
+  <div class="kicker">Waiting in line</div>
+  <h2>The promise is 1.5 s. How many may wait?</h2>
   <ul class="bullets">
     <li>At its cap, a replica starts one request as another ends: about 2.13 a second</li>
-    <li>The third in line waits about 3 / 2.13 = 1.4 s, plus 0.21 s to its first token: 1.6 s</li>
-    <li>So a P1 or P2 request third in line or later fails anyway</li>
+    <li class="frag">The third in line waits about 3 / 2.13 = 1.4 s, plus 0.21 s to its first token: 1.6 s</li>
+    <li class="frag">So the third in line fails anyway: a longer queue only stores failures</li>
   </ul>
-  <div class="callout tip mt"><b>Size each queue from its class's promise.</b> Lab 2.2 drops P2 after 1 s, with margin; P3 may wait 30 s.</div>
-  <aside class="notes"><p>The arithmetic uses the capacity standard: goodput 2.13 a second per replica at 16 in flight, and a first-token p95 of 211 ms at that point. These are averages, so treat the depth as a starting value and confirm it by replay. Lab 2.2 drops a queued P2 request after 1 s: 1 s plus 0.21 s still fits inside 1.5 s, the objective of both P1 and P2.</p><p>A long queue looks kind, because nobody is refused. In fact it turns a refusal the user could act on into a wait that ends in the same failure.</p></aside>
+  <div class="callout tip mt frag"><b>Size each queue from its class's promise.</b> Lab 2.2 drops P2 after 1 s, with margin; P3 may wait 30 s.</div>
+  <aside class="notes"><p>Read the first line and ask the heading; let the room compute. Press 1: the third in line. Press 2: so two. Press 3: the rule.</p><p>The arithmetic uses the capacity standard: goodput 2.13 a second per replica at 16 in flight, and a first-token p95 of 211 ms at that point. These are averages, so treat the depth as a starting value and confirm it by replay. Lab 2.2 drops a queued P2 request after 1 s: 1 s plus 0.21 s still fits inside 1.5 s, the objective of both P1 and P2.</p><p>A long queue looks kind, because nobody is refused. In fact it turns a refusal the user could act on into a wait that ends in the same failure.</p></aside>
 </section>
 
 <section class="slide" id="shed-counts" data-lo="LO2">
-  <div class="kicker">Shedding and the budget</div>
-  <h2>A shed request is a bad event: shedding spends budget too</h2>
+  <div class="kicker">The bill</div>
+  <h2>A shed request is a bad event. What did one surge cost?</h2>
   <ul class="bullets">
-    <li>Day 1's indicator counts a 429 as a failure: a shed P2 request is a bad event</li>
+    <li>Day 1's indicator counts a 429 as a failure. The month's availability budget is 17,211 requests</li>
     <li>Lab 2.2's 20-minute surge shed 480 P2 requests on one replica</li>
-    <li>On all five replicas: 5 x 480 = 2,400, or 14% of a month's availability budget (17,211)</li>
-    <li>Deferred P3 work is not bad while it meets its 30 s promise</li>
+    <li class="frag">On all five replicas: 5 x 480 = 2,400, or 14% of the month's budget</li>
+    <li class="frag">Deferred P3 work is not bad while it meets its 30 s promise</li>
   </ul>
-  <div class="callout warn mt"><b>Shedding chooses whose budget to spend.</b> It does not make overload free.</div>
-  <aside class="notes"><p>Work it aloud: 2,400 / 17,211 = 0.139. One 20-minute surge on the whole fleet spends about a seventh of the month's availability budget, before any incident. That is why the capacity standard asks for a review before every planned sale or campaign (Day 3 shows two campaign evenings that did exactly this to the first-token budget).</p><p>Decide in the indicator specification how shed and deferred requests count, and write it down with the reason, like every other exclusion.</p></aside>
+  <div class="callout warn mt frag"><b>Shedding chooses whose budget to spend.</b> It does not make overload free.</div>
+  <aside class="notes"><p>Ask: "The same surge hits all five replicas. What share of the month's budget is gone?" Press 1: 2,400 / 17,211 = 0.139, about a seventh in 20 minutes. Press 2: what does not count. Press 3: the point.</p><p>That is why the capacity standard asks for a review before every planned sale or campaign (Day 3 shows two campaign evenings that did this to the first-token budget). Decide in the indicator specification how shed and deferred requests count, and write it down with the reason, like every other exclusion.</p></aside>
 </section>
 
 <section class="slide" id="check-shed" data-lo="LO2">
@@ -283,39 +286,40 @@ review:        monthly, and before any planned sale or campaign</code></pre>
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
 <section class="slide" id="degraded-ladder" data-lo="LO3">
-  <div class="kicker">Degraded modes</div>
-  <h2>A ladder of modes keeps a minimum service when parts fail</h2>
+  <div class="kicker">When a part fails</div>
+  <h2>A <dfn>degraded mode</dfn> keeps a smaller service alive when a part fails</h2>
   <div class="ladder" style="--n:4">
     <div class="rung c-teal on"><b>Full</b>model and retrieval<small>normal</small></div>
-    <div class="rung c-cyan off"><b>Fallback</b>a smaller model<small>engine overloaded or down</small></div>
-    <div class="rung c-purple off"><b>Cache</b>saved answers<small>retrieval or model down</small></div>
-    <div class="rung c-coral off"><b>Template</b>tracking API only<small>no model at all</small></div>
+    <div class="rung c-cyan off frag"><b><dfn data-term="fallback|fallback model">Fallback</dfn></b>a smaller model<small>engine overloaded or down</small></div>
+    <div class="rung c-purple off frag"><b><dfn data-term="cache|cached-answer mode">Cache</dfn></b>answers saved earlier<small>retrieval or model down</small></div>
+    <div class="rung c-coral off frag"><b>Template</b>tracking API only<small>no model at all</small></div>
   </div>
-  <aside class="notes"><p>Each rung has an entry condition, an exit condition, a measured quality and a message to the user. A mode nobody has measured is a hope, not a design.</p></aside>
+  <aside class="notes"><p>Ask: "The main engine is down. What could the parcel assistant still do for a customer?" Press 1: a smaller model. Press 2: answers saved earlier. Press 3: a fixed sentence with the parcel's status, no model at all.</p><p>Each rung has an entry condition, an exit condition, a measured quality and a message to the user. A mode nobody has measured is a hope, not a design.</p></aside>
 </section>
 
 <section class="slide" id="fallback-fails-arabic" data-lo="LO3">
-  <div class="kicker">Lab 2.3 · quality per mode</div>
-  <h2>The smaller model keeps English and fails Arabic</h2>
+  <div class="kicker">Quality per mode</div>
+  <h2>Can the smaller model stand in for the full one?</h2>
+  <p class="small">The <dfn>minimum service</dfn> here: at least 85% of answers pass, in each language.</p>
   <div class="bars">
     <div class="row"><span>Full, English</span><div class="bar c-teal" style="--w:98%"></div><span class="val">98.3%</span></div>
     <div class="row"><span>Full, Arabic</span><div class="bar c-teal" style="--w:89%"></div><span class="val">89.5%</span></div>
-    <div class="row"><span>Fallback, English</span><div class="bar c-cyan" style="--w:87%"></div><span class="val">87.1%</span></div>
-    <div class="row"><span>Fallback, Arabic</span><div class="bar c-coral" style="--w:73%"></div><span class="val">72.6%</span></div>
+    <div class="row"><span>Fallback, English</span><div class="bar c-cyan frag" data-frag="a" style="--w:87%"></div><span class="val frag" data-frag="a">87.1%</span></div>
+    <div class="row"><span>Fallback, Arabic</span><div class="bar c-coral frag" data-frag="b" style="--w:73%"></div><span class="val frag" data-frag="b">72.6%</span></div>
   </div>
-  <p class="small mt">Averaged, the fallback passes 79.6%: the number that would have been reported.</p>
-  <aside class="notes"><p>Recorded answers on 240 test questions, graded by code against the facts each answer must state. The minimum service is 85% per language. The full model's Arabic is lower on this hard test set than in daily telemetry: the set over-samples tracking questions.</p></aside>
+  <p class="small mt frag" data-frag="c">In English only. Averaged, it passes 79.6%: the number that would have been reported.</p>
+  <aside class="notes"><p>Ask for two numbers: the fallback's pass rate in English and in Arabic. Press 1: English, above the line. Press 2: Arabic, far below it. Press 3: what an average would have hidden.</p><p>Recorded answers on 240 test questions, graded by code against the facts each answer must state (Lab 2.3). The full model's Arabic is lower on this hard test set than in daily telemetry: the set over-samples tracking questions.</p></aside>
 </section>
 
 <section class="slide" id="cache-rules" data-lo="LO3">
-  <div class="kicker">The cached-answer mode</div>
-  <h2>A cache serves what is general, fresh and nobody's personal data</h2>
+  <div class="kicker">137 saved answers</div>
+  <h2>Which saved answers may the cache serve?</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-coral"><h4>Never personal</h4><p class="small mb0">9 of 137 saved answers named a customer, a parcel and a street. Refused.</p></div>
-    <div class="card c-amber"><h4>Never stale</h4><p class="small mb0">7 were older than their help article. Refused.</p></div>
-    <div class="card c-teal"><h4>The rest is right</h4><p class="small mb0">Every answer served from the cache passed: 63% of Arabic and 58% of English help questions hit.</p></div>
+    <div class="card c-coral frag"><h4>Never personal</h4><p class="small mb0">9 of 137 named a customer, a parcel and a street. Refused.</p></div>
+    <div class="card c-amber frag"><h4>Never stale</h4><p class="small mb0">7 were older than their help article. Refused.</p></div>
+    <div class="card c-teal frag"><h4>The rest is right</h4><p class="small mb0">Every answer served passed. 63% of Arabic and 58% of English help questions found one.</p></div>
   </div>
-  <aside class="notes"><p>Serving one customer's saved tracking answer to another is a personal data breach under the PDPL, not a quality bug. The refusal rule is code with a test, not a convention. Ask the data protection officer's question: who decided what may be cached, and where is it written?</p></aside>
+  <aside class="notes"><p>Press 1: personal answers are out, as the session's outcomes said. Ask: "What else must never come out of this cache?" Press 2: answers older than their article. Ask: "How many questions can what is left still answer?" Press 3: about six in ten.</p><p>Serving one customer's saved tracking answer to another is a personal data breach under the Personal Data Protection Law, not a quality bug. The refusal rule is code with a test, not a convention. The data protection officer will want to know who decided what may be cached, and where it is written.</p></aside>
 </section>
 
 <section class="slide" id="route-by-language" data-lo="LO3">
@@ -323,11 +327,11 @@ review:        monthly, and before any planned sale or campaign</code></pre>
   <h2>Route degraded traffic by language when the modes differ by language</h2>
   <table class="t small">
     <tr><th>Engine down</th><th>Route</th><th class="num">Pass rate</th></tr>
-    <tr><td>English help</td><td>fallback, then cache</td><td class="num">87.1%</td></tr>
-    <tr class="hl"><td>Arabic help</td><td>cache first, then fallback</td><td class="num">91.1%</td></tr>
-    <tr><td>Tracking</td><td>template from the tracking API, no model</td><td class="num">all answered</td></tr>
+    <tr><td>English help</td><td><span class="frag" data-frag="a">fallback, then cache</span></td><td class="num"><span class="frag" data-frag="a">87.1%</span></td></tr>
+    <tr><td>Arabic help</td><td><span class="frag" data-frag="b">cache first, then fallback</span></td><td class="num"><span class="frag" data-frag="b">91.1%</span></td></tr>
+    <tr><td>Tracking</td><td><span class="frag" data-frag="c">template from the tracking API, no model</span></td><td class="num"><span class="frag" data-frag="c">all answered</span></td></tr>
   </table>
-  <aside class="notes"><p>Lab 2.3 routes. Arabic users get the cache first because it is right when it answers; the fallback covers the misses. This is the responsible-use line of the entry made concrete: a degraded mode cannot fail one language unnoticed.</p></aside>
+  <aside class="notes"><p>Ask, row by row: "Which mode first, which second?" The last two slides hold the facts; let the room combine them. Press 1: English. Press 2: Arabic, the other way round, because a saved answer is right when there is one, and 91.1% is above the minimum. Press 3: tracking needs no model.</p><p>The routes are those of Lab 2.3. This is how a degraded mode avoids failing one language unnoticed.</p></aside>
 </section>
 
 <section class="slide" id="disclose-mode" data-lo="LO3">
@@ -335,11 +339,11 @@ review:        monthly, and before any planned sale or campaign</code></pre>
   <h2>Every degraded answer says so, in the user's language</h2>
   <div class="chat">
     <div class="msg user"><span class="who">Customer</span>What is the fee for a registered letter in City C6?</div>
-    <div class="msg ai"><span class="who">Parcel assistant, cache mode</span>The parcel assistant is answering from saved answers: details may not reflect the latest updates. <i>Then the saved answer.</i></div>
-    <div class="msg ai"><span class="who">Parcel assistant, fallback mode</span>The parcel assistant is running in reduced mode: this answer may be less complete than usual. <i>Then the smaller model's answer.</i></div>
-    <div class="msg ai" lang="ar" dir="rtl"><span class="who">المساعد، الإجابات المحفوظة</span>يجيب المساعد حاليًا من إجابات محفوظة، وقد لا تعكس التفاصيل آخر التحديثات.</div>
+    <div class="msg ai frag"><span class="who">Parcel assistant, cache mode</span>The parcel assistant is answering from saved answers: details may not reflect the latest updates. <i>Then the saved answer.</i></div>
+    <div class="msg ai frag"><span class="who">Parcel assistant, fallback mode</span>The parcel assistant is running in reduced mode: this answer may be less complete than usual. <i>Then the smaller model's answer.</i></div>
+    <div class="msg ai frag" lang="ar" dir="rtl"><span class="who">المساعد، الإجابات المحفوظة</span>يجيب المساعد حاليًا من إجابات محفوظة، وقد لا تعكس التفاصيل آخر التحديثات.</div>
   </div>
-  <aside class="notes"><p>Each mode has its own disclosure, in English and in Arabic; the Arabic line is the cache-mode text an Arabic question receives. The texts are U.DISCLOSURE in the helper module. The lab checks that 100% of degraded answers start with the disclosure. Users decide what to trust when they are told.</p></aside>
+  <aside class="notes"><p>Ask: "The answer about the fee comes from the cache. What sentence goes in front of it?" Press 1: the cache's sentence. Press 2: the fallback's, which warns of something else. Press 3: the cache's sentence for an Arabic question.</p><p>The texts are U.DISCLOSURE in the helper module. The lab checks that 100% of degraded answers start with the disclosure. Users decide what to trust when they are told.</p></aside>
 </section>
 
 <section class="slide" id="mode-entry-exit" data-lo="LO3">
@@ -349,20 +353,20 @@ review:        monthly, and before any planned sale or campaign</code></pre>
           leave: healthy for 10 min; 10% of help traffic back first, then all
 cache     enter: retrieval errors &gt; 20% for 1 min;  leave: &lt; 1% for 5 min
 template  enter: engine and fallback both down;   leave: either healthy for 10 min</code></pre>
-  <p class="small mt">Modes that switch every minute confuse users and hide the cause.</p>
-  <aside class="notes"><p>The numbers are a course example, agreed with the service owner and then tested by the chaos experiments of Session 4. Two rules matter more than the values: the exit waits longer than the entry, and the return is gradual, so a recovered engine meets a share of real traffic before all of it.</p><p>Every switch is logged with its signal: the incident review of Day 3 reads these lines to see when users were in which mode.</p></aside>
+  <p class="small mt frag">Modes that switch every minute confuse users and hide the cause.</p>
+  <aside class="notes"><p>Read the fallback's two lines. Ask: "The engine looks healthy again after one minute. What goes wrong if we switch back at once?" Press 1: the modes flap.</p><p>The numbers are a course example, agreed with the service owner and then tested by the chaos experiments of Session 4. Two rules matter more than the values: the exit waits longer than the entry, and the return is gradual, so a recovered engine meets a share of real traffic before all of it.</p><p>Every switch is logged with its signal: the incident review of Day 3 reads these lines to see when users were in which mode.</p></aside>
 </section>
 
 <section class="slide" id="degraded-budget" data-lo="LO3">
   <div class="kicker">Modes and the budget</div>
-  <h2>A degraded mode spends the quality budget slowly; an outage spends availability fast</h2>
+  <h2>The engine is down: how long does the budget last?</h2>
   <div class="cols cols-3 gap-s">
-    <div class="stat center"><div class="big">200×</div><div class="lbl">availability burn with the engine down and no mode: 100% fail ÷ 0.5%</div></div>
-    <div class="stat center"><div class="big">3×</div><div class="lbl">the most quality burn of a mode that keeps the 85% minimum: 15% ÷ 5%</div></div>
-    <div class="stat center"><div class="big">3.6 h · 10 d</div><div class="lbl">how long a 30-day budget lasts at 200× and at 3×</div></div>
+    <div class="stat center frag"><div class="big">200×</div><div class="lbl">availability burn with no mode: 100% fail ÷ 0.5%</div></div>
+    <div class="stat center frag"><div class="big">3×</div><div class="lbl">the most quality burn of a mode that keeps the 85% minimum: 15% ÷ 5%</div></div>
+    <div class="stat center frag"><div class="big">3.6 h · 10 d</div><div class="lbl">how long a 30-day budget lasts at 200× and at 3×</div></div>
   </div>
-  <p class="small mt">720 hours / 200 = 3.6 hours; 30 days / 3 = 10 days.</p>
-  <aside class="notes"><p>Burn rate, which Day 3 uses for alerts, is the failure share divided by the share the objective allows. The 85% floor is the minimum service per language; the 95% quality objective allows 5% failures. Lab 2.3's pass rates come from a hard test set, so they test the floor; the burn in production comes from Day 1's sampled indicator.</p><p>A degraded mode is a trade the owner signs: spend a little quality budget each hour instead of the whole availability budget in an afternoon. The objectives document should say how long a mode may run before the owner is asked again, for example when its quality budget falls below the 25% of the release policy.</p></aside>
+  <p class="small mt frag">A degraded mode spends the quality budget slowly; an outage spends availability fast.</p>
+  <aside class="notes"><p>Recall burn rate from Day 1: the failure share divided by the share the objective allows. Ask: "With no degraded mode every request fails. What is the burn rate, and how long does a 30-day budget last?" Press 1: 200 times. Press 2: a mode at its 85% minimum. Press 3: 720 hours / 200 = 3.6 hours; 30 days / 3 = 10 days. Press 4: the trade.</p><p>Lab 2.3's pass rates come from a hard test set, so they test the floor; the burn in production comes from Day 1's sampled indicator.</p><p>The owner signs this trade: a little quality budget each hour instead of the whole availability budget in an afternoon. The objectives document should say how long a mode may run before the owner is asked again, for example when its quality budget falls below the 25% of the release policy.</p></aside>
 </section>
 
 <section class="slide" id="check-mode" data-lo="LO3">
@@ -389,78 +393,78 @@ template  enter: engine and fallback both down;   leave: either healthy for 10 m
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
 <section class="slide" id="chaos-method" data-lo="LO3">
-  <div class="kicker">Chaos experiments</div>
-  <h2>A chaos experiment is a hypothesis that could be false</h2>
+  <div class="kicker">Breaking things on purpose</div>
+  <h2>A <dfn>chaos experiment</dfn> tests a hypothesis that could be false</h2>
   <div class="flow">
-    <div class="step c-navy"><b>Steady state</b>measured</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>Hypothesis</b>the minimum service holds</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>Inject</b>one fault, small radius</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>Compare</b>or abort</div>
+    <div class="step c-navy frag" data-frag="a"><b>Steady state</b>normal service, measured</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-teal frag" data-frag="b"><b>Hypothesis</b>the minimum service holds</div>
+    <div class="arrow frag" data-frag="c">→</div>
+    <div class="step c-cyan frag" data-frag="c"><b>Inject</b>one fault, on a small share of traffic: the <dfn>blast radius</dfn></div>
+    <div class="arrow frag" data-frag="d">→</div>
+    <div class="step c-coral frag" data-frag="d"><b>Compare</b>or stop, on an abort condition</div>
   </div>
-  <p class="small mt">Chaos Mesh (in a cluster) or Toxiproxy (on a connection) inject faults; the lab's simulator follows the same method.</p>
-  <aside class="notes"><p>Write the abort condition first. In production the blast radius is one replica's share of traffic behind a flag, never the whole service. The lab's minimum service: tracking answered for 95%, p95 within 5 s, no silent failures.</p></aside>
+  <p class="small mt frag" data-frag="e">Chaos Mesh (in a cluster) or Toxiproxy (on a connection) inject faults; the lab's simulator follows the same method.</p>
+  <aside class="notes"><p>Ask: "You want to switch retrieval off for ten minutes in the real service. Besides the hypothesis, what must be written down before you touch it?" Press 1: what normal is. Press 2: the claim. Press 3: one fault, few users. Press 4: the comparison, and when to stop. Press 5: the tools.</p><p>Write the abort condition first. In production the blast radius is one replica's share of traffic behind a flag, never the whole service. The lab's minimum service: tracking answered for 95%, p95 within 5 s, no silent failures.</p></aside>
 </section>
 
 <section class="slide" id="retrieval-outage" data-lo="LO3">
-  <div class="kicker">Lab 2.4 · retrieval outage</div>
-  <h2>With the cache, a retrieval outage costs answers, not errors</h2>
+  <div class="kicker">First fault: no retrieval</div>
+  <h2>Retrieval is down. What do customers still get?</h2>
   <table class="t small">
     <tr><th></th><th class="num">Tracking answered</th><th class="num">Help answered</th><th class="num">Silent failures</th></tr>
-    <tr class="hl"><td>cache on</td><td class="num">100%</td><td class="num">64.8%</td><td class="num">0</td></tr>
-    <tr><td>cache off</td><td class="num">100%</td><td class="num">0%</td><td class="num">2,377</td></tr>
+    <tr><td>cache on</td><td class="num"><span class="frag" data-frag="a">100%</span></td><td class="num"><span class="frag" data-frag="b">64.8%</span></td><td class="num"><span class="frag" data-frag="c">0</span></td></tr>
+    <tr><td>cache off</td><td class="num"><span class="frag" data-frag="a">100%</span></td><td class="num"><span class="frag" data-frag="b">0%</span></td><td class="num"><span class="frag" data-frag="c">2,377</span></td></tr>
   </table>
-  <p class="small mt">4,000 simulated requests. Unanswered help questions get a plain "not available now" message.</p>
-  <aside class="notes"><p>Tracking does not need retrieval: it reads the tracking API. That separation is an architecture decision worth defending in a review: a dependency that only some features need must not take all features down.</p></aside>
+  <p class="small mt frag" data-frag="d">With the cache, the outage costs answers, not errors: the other help questions get a plain "not available now".</p>
+  <aside class="notes"><p>4,000 simulated requests. Ask column by column. "Does tracking suffer?" Press 1: no, it reads the tracking API. "And help, with and without the cache?" Press 2. "In how many cases was nobody told that it failed?" Press 3: none with the cache, 2,377 without it. Press 4: the point.</p><p>That separation is an architecture decision worth defending in a review: a dependency that only some features need must not take all features down. Figures from Lab 2.4.</p></aside>
 </section>
 
 <section class="slide" id="timeout-length" data-lo="LO3">
-  <div class="kicker">Lab 2.4 · provider timeout</div>
-  <h2>The client timeout decides whether the fallback is in time</h2>
+  <div class="kicker">Second fault: a silent provider</div>
+  <h2>How long should a client wait before the fallback?</h2>
+  <p class="small">Minimum service: p95 within 5 s.</p>
   <div class="bars">
-    <div class="row"><span>3 s timeout</span><div class="bar c-teal" style="--w:36%"></div><span class="val">3.9 s p95</span></div>
-    <div class="row"><span>6 s timeout</span><div class="bar c-amber" style="--w:63%"></div><span class="val">6.9 s p95</span></div>
-    <div class="row"><span>10 s timeout</span><div class="bar c-coral" style="--w:100%"></div><span class="val">10.9 s p95</span></div>
+    <div class="row"><span>3 s timeout</span><div class="bar c-teal frag" data-frag="a" style="--w:36%"></div><span class="val frag" data-frag="a">3.9 s p95</span></div>
+    <div class="row"><span>6 s timeout</span><div class="bar c-amber frag" data-frag="b" style="--w:63%"></div><span class="val frag" data-frag="b">6.9 s p95</span></div>
+    <div class="row"><span>10 s timeout</span><div class="bar c-coral frag" data-frag="b" style="--w:100%"></div><span class="val frag" data-frag="b">10.9 s p95</span></div>
   </div>
-  <p class="small mt">Every request waits the full timeout before the fallback starts. Only 3 s keeps the 5 s minimum service.</p>
-  <aside class="notes"><p>Answers all arrive eventually in the three runs; what changes is whether the user is still there. Set timeouts from the objective backwards, not from the library default.</p><p>AE-204 taught deadlines and timeouts between services. Here the timeout has one more job: it is the signal that starts the fallback, so its length is part of the degraded-mode design.</p></aside>
+  <p class="small mt frag" data-frag="c">Every request waits the full timeout before the fallback starts. Only 3 s keeps the minimum service.</p>
+  <aside class="notes"><p>Ask: "The provider does not answer, and the fallback needs about a second. Which of the three timeouts keeps us within 5 s?" Press 1: 3 s. Press 2: the other two. Press 3: why.</p><p>Answers all arrive eventually in the three runs; what changes is whether the user is still there. Set timeouts from the objective backwards, not from the library default. Here the timeout is also the signal that starts the fallback, so its length is part of the degraded-mode design. Depth on deadlines between services is in AE-204. Figures from Lab 2.4.</p></aside>
 </section>
 
 <section class="slide" id="retry-storm" data-lo="LO3">
-  <div class="kicker">Recall · AE-203 and AE-204</div>
-  <h2>Client retries can outlive the fault; AE-204 owns the cure</h2>
+  <div class="kicker">Clients ask again</div>
+  <h2>A slow service, and clients that try again: what happens?</h2>
   <ul class="bullets">
-    <li>A request that times out and is sent again adds load when the service has least</li>
-    <li>AE-203 teaches retries on one model call; AE-204 retry budgets and backoff between services</li>
-    <li>In a chaos experiment, keep clients as they really behave, or the result is kinder than production</li>
+    <li class="frag">Each retry adds load when the service has least to give: a <dfn>retry storm</dfn> can outlive the fault</li>
+    <li class="frag">In a chaos experiment, keep clients as they really behave, or the result is kinder than production</li>
   </ul>
-  <aside class="notes"><p>One recall slide only: retries and their limits are AE-204's subject. If a participant's capstone service has clients without a retry budget, it is a finding for the readiness review, with AE-204's standard as the reference.</p></aside>
+  <aside class="notes"><p>Ask the heading. Press 1: the load grows just when it hurts. Press 2: what it means for an experiment.</p><p>These two lines are all this course needs. Depth on retries of one model call is in AE-203, and on retry budgets and backoff between services in AE-204. If a participant's capstone service has clients without a limit on retries, it is a finding for the readiness review.</p></aside>
 </section>
 
 <section class="slide" id="zone-loss-hypothesis" data-lo="LO3">
-  <div class="kicker">Testing your own design</div>
+  <div class="kicker">Third fault: a lost zone</div>
   <h2>The best chaos experiment tests the design you just made</h2>
   <div class="cols cols-2">
-    <div class="card c-teal"><h4>Hypothesis</h4><p class="small mb0">With three zones of two, losing any one zone at the busiest hour keeps 95% of tracking within 1.5 s.</p></div>
-    <div class="card c-coral"><h4>Abort if</h4><p class="small mb0">Tracking within 1.5 s falls below 90% for one minute, in the real service behind a flag.</p></div>
+    <div class="card c-teal frag"><h4>Hypothesis</h4><p class="small mb0">With three zones of two, losing any one zone at the busiest hour keeps 95% of tracking within 1.5 s.</p></div>
+    <div class="card c-coral frag"><h4>Abort if</h4><p class="small mb0">Tracking within 1.5 s falls below 90% for one minute, in the real service behind a flag.</p></div>
   </div>
-  <p class="small mt">Blast radius: the part of the service exposed to the fault. Start with one replica's share, not a whole zone.</p>
-  <aside class="notes"><p>Session 1 sized the fleet on paper and with one replay without admission. This experiment asks whether the whole design, capacity plus the gateway of Session 2, keeps the promise. In production a zone loss is rehearsed by draining a zone's replicas behind a flag, never by cutting power.</p></aside>
+  <p class="small mt frag">Blast radius: start with one replica's share, not a whole zone.</p>
+  <aside class="notes"><p>Ask each table to write the hypothesis for this morning's placement: which users, which number, under which fault. Press 1: ours. Ask: "When do you stop?" Press 2: the abort condition. Press 3: how small to start.</p><p>Session 1 sized the fleet on paper and with one replay without the gateway. This experiment asks whether the whole design, capacity plus the gateway of Session 2, keeps the promise. In production a zone loss is rehearsed by draining a zone's replicas behind a flag, never by cutting power.</p></aside>
 </section>
 
 <section class="slide" id="zone-loss-results" data-lo="LO3">
-  <div class="kicker">Lab 2.4 · a lost zone</div>
-  <h2>Three zones keep tracking only with shedding in front</h2>
+  <div class="kicker">After losing zone-a</div>
+  <h2>Does the hypothesis hold?</h2>
   <table class="t small">
-    <tr><th>After losing zone-a</th><th class="num">Tracking within 1.5 s</th><th class="num">Help within 1.5 s</th><th class="num">Help shed</th></tr>
-    <tr><td>today, 3 + 2, gateway</td><td class="num">81.1%</td><td class="num">33.5%</td><td class="num">66.5%</td></tr>
-    <tr><td>2 + 2 + 2, no gateway</td><td class="num">94.4%</td><td class="num">95.0%</td><td class="num">0%</td></tr>
-    <tr class="hl"><td>2 + 2 + 2, gateway</td><td class="num">98.2%</td><td class="num">93.3%</td><td class="num">6.7%</td></tr>
+    <tr><th>Placement</th><th class="num">Tracking within 1.5 s</th><th class="num">Help within 1.5 s</th><th class="num">Help shed</th></tr>
+    <tr><td>today, 3 + 2, gateway</td><td class="num"><span class="frag" data-frag="a">81.1%</span></td><td class="num"><span class="frag" data-frag="a">33.5%</span></td><td class="num"><span class="frag" data-frag="a">66.5%</span></td></tr>
+    <tr><td>2 + 2 + 2, no gateway</td><td class="num"><span class="frag" data-frag="b">94.4%</span></td><td class="num"><span class="frag" data-frag="b">95.0%</span></td><td class="num"><span class="frag" data-frag="b">0%</span></td></tr>
+    <tr><td>2 + 2 + 2, gateway</td><td class="num"><span class="frag" data-frag="c">98.2%</span></td><td class="num"><span class="frag" data-frag="c">93.3%</span></td><td class="num"><span class="frag" data-frag="c">6.7%</span></td></tr>
   </table>
-  <p class="small mt">The hypothesis holds for the last row: the gateway is part of the capacity design, and help questions pay for it.</p>
-  <aside class="notes"><p>Lab 2.4 solution run, 15 minutes of the busiest hour on the survivors. Read the first row carefully: shedding cannot rescue a fleet that lost 60% of its replicas. The last row is what the owner signs: during a zone loss about 7% of help questions get a "try again shortly" message.</p></aside>
+  <p class="small mt frag" data-frag="d">Yes, with the gateway: it is part of the capacity design, and help questions pay for it.</p>
+  <aside class="notes"><p>Ask: "Can the gateway rescue today's fleet?" Press 1: no, shedding cannot replace 60% of the replicas. Press 2: the row we met in Session 1, just under. Ask: "Now add the gateway. Does tracking pass 95%, and who pays?" Press 3: 98.2%, and 6.7% of help questions shed. Press 4: the verdict.</p><p>Lab 2.4 solution run, 15 minutes of the busiest hour on the survivors. The last row is what the owner signs: during a zone loss about 7% of help questions get a "try again shortly" message.</p></aside>
 </section>
 
 <section class="slide" id="minimum-service" data-lo="LO3">
@@ -471,7 +475,7 @@ tracking after a lost zone: &gt;= 95% within 1.5 s at the busiest hour; help is 
 help questions:             answered, or declined in the user's language; never a raw error
 degraded answer quality:    &gt;= 85% per language, measured per mode
 p95 latency in any mode:    &lt;= 5 s (so the provider timeout is 3 s)</code></pre>
-  <aside class="notes"><p>This is the evidence LO3 asks for: chaos results showing each path keeps the minimum service, with quality measured in each mode. The capstone repeats it on the reviewed service, including one lost failure domain.</p></aside>
+  <aside class="notes"><p>A reference: no presses. Ask: "Which of today's experiments proves each line?" The retrieval outage proves the first and the third, the lost zone the second, the timeout the last; the fourth comes from Lab 2.3.</p><p>The capstone repeats this on the reviewed service: each path keeps the minimum service, with quality measured in each mode and one lost failure domain.</p></aside>
 </section>
 
 <section class="slide" id="check-zone-chaos" data-lo="LO3">

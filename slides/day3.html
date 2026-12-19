@@ -54,7 +54,7 @@
   <div class="kicker">When to wake somebody</div>
   <h2>A <dfn>multi-window alert</dfn> fires only when a long and a short window both burn</h2>
   <div class="callout recap"><b>Recap.</b> A <dfn>paging alert</dfn> wakes the engineer on call; a ticket waits for working hours.</div>
-  <pre class="code s" data-file="Lab 3.1"><code>def fires(g, long, short, rate):
+  <pre class="code s" style="margin:22px 0" data-file="Lab 3.1"><code>def fires(g, long, short, rate):
     lw = U.burn_rate(g.bad, g.graded, 0.95, long)
     sw = U.burn_rate(g.bad, g.graded, 0.95, short)
     return (lw &gt; rate) &amp; (sw &gt; rate)</code></pre>

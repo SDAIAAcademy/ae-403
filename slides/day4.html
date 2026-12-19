@@ -179,7 +179,7 @@ decision   do not admit; obtain from the publisher and verify its signature</cod
     <div class="card c-teal frag"><h4>A key</h4><p class="small mb0">A private and a public key. Verification needs the public key from a trusted channel. The lab uses this: no account, no network.</p></div>
     <div class="card c-purple frag"><h4>Keyless (Sigstore)</h4><p class="small mb0">A short-lived certificate for a sign-in identity, recorded in a public log. Verification names the identity and its provider.</p></div>
   </div>
-  <aside class="notes"><p>Press 1: the key. Ask: "What is the weak point of this way of signing?" Guarding the key for years. Press 2: the other way, with nothing to guard. Then ask: "Which would your organisation choose, and who would object?"</p><p>The model_signing tool also supports certificates and hardware keys through PKCS #11. For a government service, where the key lives (a hardware module, the cloud provider's key service) is a control the NCA Cloud Cybersecurity Controls care about: name it in the review.</p></aside>
+  <aside class="notes"><p>Press 1: the key. Ask: "This key is stolen tonight. What can you still trust tomorrow?" Nothing signed with it, until it is checked again; the key rotation slide plans for that. Press 2: the other way, with nothing to guard. Then ask: "Which would your organisation choose, and who would object?"</p><p>The model_signing tool also supports certificates and hardware keys through PKCS #11. For a government service, where the key lives (a hardware module, the cloud provider's key service) is a control the NCA Cloud Cybersecurity Controls care about: name it in the review.</p></aside>
 </section>
 
 <section class="slide" id="sign-code" data-lo="LO5">

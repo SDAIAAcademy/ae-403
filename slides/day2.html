@@ -210,7 +210,7 @@ review:        monthly, and before any planned sale or campaign</code></pre>
     <tr><td>P2</td><td>general help questions</td><td><span class="frag" data-frag="b">1.5 s for 95%, or a clear "try shortly"</span></td></tr>
     <tr><td>P3</td><td>staff summaries of complaint threads</td><td><span class="frag" data-frag="c">within 30 s, deferrable in a surge</span></td></tr>
   </table>
-  <aside class="notes"><p>Ask: "It is a sale day. What would you promise each class, in seconds?" Press 1: tracking; the customer is at the door. Press 2: help gets the same time or an honest refusal. Press 3: staff summaries can wait.</p><p>A question for later: would a staff request ever go above a customer's? Perhaps when the staff member is on the phone with the customer.</p><p>The SRE book describes request criticality as a first-class notion used by throttling and shedding: the same idea. Sources: Google SRE book, Handling Overload.</p></aside>
+  <aside class="notes"><p>Press 1: tracking keeps the promise of Day 1; the customer is at the door. Ask: "It is a sale day. What would you promise the other two, in seconds?" Press 2: help gets the same time or an honest refusal. Press 3: staff summaries can wait.</p><p>A question for later: would a staff request ever go above a customer's? Perhaps when the staff member is on the phone with the customer.</p><p>The SRE book describes request criticality as a first-class notion used by throttling and shedding: the same idea. Sources: Google SRE book, Handling Overload.</p></aside>
 </section>
 
 <section class="slide" id="cap-not-enough" data-lo="LO2">
@@ -289,10 +289,10 @@ review:        monthly, and before any planned sale or campaign</code></pre>
   <div class="kicker">When a part fails</div>
   <h2>A <dfn>degraded mode</dfn> keeps a smaller service alive when a part fails</h2>
   <div class="ladder" style="--n:4">
-    <div class="rung c-teal on"><b>Full</b>model and retrieval<small>normal</small></div>
-    <div class="rung c-cyan off frag"><b><dfn data-term="fallback|fallback model">Fallback</dfn></b>a smaller model<small>engine overloaded or down</small></div>
-    <div class="rung c-purple off frag"><b><dfn data-term="cache|cached-answer mode">Cache</dfn></b>answers saved earlier<small>retrieval or model down</small></div>
-    <div class="rung c-coral off frag"><b>Template</b>tracking API only<small>no model at all</small></div>
+    <div class="rung c-teal"><b>Full</b>model and retrieval<small>normal</small></div>
+    <div class="rung c-cyan frag"><b><dfn data-term="fallback|fallback model">Fallback</dfn></b>a smaller model<small>engine overloaded or down</small></div>
+    <div class="rung c-purple frag"><b><dfn data-term="cache|cached-answer mode">Cache</dfn></b>answers saved earlier<small>retrieval or model down</small></div>
+    <div class="rung c-coral frag"><b>Template</b>tracking API only<small>no model at all</small></div>
   </div>
   <aside class="notes"><p>Ask: "What does your own service do today when its main model is down?" Take two answers; often it is an error page. Press 1: a smaller model. Press 2: answers saved earlier. Press 3: a fixed sentence with the parcel's status, no model at all.</p><p>Each rung has an entry condition, an exit condition, a measured quality and a message to the user. A mode nobody has measured is a hope, not a design.</p></aside>
 </section>

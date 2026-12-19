@@ -24,71 +24,76 @@
 <section class="slide section" id="s1" data-auto="section" data-session="1"></section>
 
 <section class="slide" id="silent-regression" data-lo="LO4">
-  <div class="kicker">Silent regressions</div>
+  <div class="kicker">The day after an update</div>
   <h2>A model update can fail one language without a single error</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
       <li>Every request returns 200, latency is normal, the probe is green</li>
-      <li>Arabic answers fail 38% of the time; English is unchanged</li>
-      <li>Only the sampled quality indicator moves, and only in its Arabic slice</li>
+      <li class="frag">Arabic answers fail 38% of the time; English is unchanged: a <dfn>silent regression</dfn></li>
+      <li class="frag">Only the sampled quality indicator moves, and only in its Arabic slice</li>
     </ul>
     <div class="card c-coral flat"><h4>The replayed day</h4><p class="small mb0"><code>replay_day.csv</code>: 288 five-minute slots. Version 2.4 of the parcel assistant goes out at slot 130.</p></div>
   </div>
-  <aside class="notes"><p>This is the same kind of failure as Day 1's first incident, now caused by a release. The question of the session: how fast does your alerting find it?</p></aside>
+  <aside class="notes"><p>Read the first line. Press 1: what customers meet, and the name for it. Then ask: "Which of Day 1's indicators would show this?" Press 2: one only, and in one slice.</p><p>This is the same kind of failure as Day 1's first incident, now caused by a release. The question of the session: how fast does your alerting find it?</p></aside>
 </section>
 
 <section class="slide" id="burn-rate" data-lo="LO1 LO4">
   <div class="kicker">Burn rate</div>
-  <h2>Burn rate is how fast the budget is being spent</h2>
+  <h2>How much of a month's budget goes in one hour?</h2>
+  <p class="small">Burn rate = error rate in the window ÷ (1 − objective).</p>
   <div class="cols cols-3 gap-s">
     <div class="stat center"><div class="big">1×</div><div class="lbl">spends the 30-day budget in 30 days</div></div>
-    <div class="stat center"><div class="big">6×</div><div class="lbl">spends 5% of it in 6 hours</div></div>
-    <div class="stat center"><div class="big">14.4×</div><div class="lbl">spends 2% of it in one hour</div></div>
+    <div class="stat center"><div class="big">6×</div><div class="lbl frag" data-frag="a">spends 5% of it in 6 hours</div></div>
+    <div class="stat center"><div class="big">14.4×</div><div class="lbl frag" data-frag="b">spends 2% of it in one hour</div></div>
   </div>
-  <p class="small mt">Burn rate = error rate in the window ÷ (1 − objective). With a 95% quality objective, 14.4× means 72% of answers failing.</p>
-  <aside class="notes"><p>The SRE workbook's recommended starting points: page at 14.4× over one hour and five minutes, and at 6× over six hours and thirty minutes; ticket at 1× over three days. They were designed for availability budgets of 0.1%, where 14.4× is an error rate of 1.4%.</p><p>Sources: Google SRE workbook, Alerting on SLOs.</p></aside>
+  <p class="small mt frag" data-frag="c">With a 95% quality objective, 14.4× means 72% of answers failing.</p>
+  <aside class="notes"><p>Burn rate is from Day 1. Ask: "At 6 times, how much goes in 6 hours?" Press 1: 36 hours' worth out of 720, 5%. Ask the heading for 14.4. Press 2: 14.4 / 720 = 2%. Ask: "The budget is 5% of answers. What error rate is 14.4 times that?" Press 3: 72%, and what that means for a quality alert.</p><p>The SRE workbook's recommended starting points: page at 14.4× over one hour and five minutes, and at 6× over six hours and thirty minutes; ticket at 1× over three days. They were designed for availability budgets of 0.1%, where 14.4× is an error rate of 1.4%.</p><p>Sources: Google SRE workbook, Alerting on SLOs.</p></aside>
 </section>
 
 <section class="slide" id="two-windows" data-lo="LO4">
-  <div class="kicker">Multi-window alerts</div>
-  <h2>Two windows: one proves it matters, one proves it is still happening</h2>
+  <div class="kicker">When to wake somebody</div>
+  <h2>A <dfn>multi-window alert</dfn> fires only when a long and a short window both burn</h2>
+  <div class="callout recap"><b>Recap.</b> A <dfn>paging alert</dfn> wakes the engineer on call; a ticket waits for working hours.</div>
   <pre class="code s" data-file="Lab 3.1"><code>def fires(g, long, short, rate):
     lw = U.burn_rate(g.bad, g.graded, 0.95, long)
     sw = U.burn_rate(g.bad, g.graded, 0.95, short)
     return (lw &gt; rate) &amp; (sw &gt; rate)</code></pre>
-  <p class="small mt">Without the short window, the alert keeps firing for hours after the fix; without the long one, a single bad five minutes pages someone.</p>
-  <aside class="notes"><p>Windows are counted in five-minute slots: one hour is 12 slots. Ask: what happens to a regression that affects ten minutes in every hour? The workbook discusses this weakness of short windows.</p></aside>
+  <ul class="bullets small mt">
+    <li class="frag">Without the short window, the alert keeps firing for hours after the fix</li>
+    <li class="frag">Without the long one, a single bad five minutes pages someone</li>
+  </ul>
+  <aside class="notes"><p>Read the recap and the last line of the code. Ask: "Delete the short window. What goes wrong?" Press 1. Ask: "Now delete the long one instead." Press 2.</p><p>Windows are counted in five-minute slots: one hour is 12 slots. For a fast group: what happens to a regression that affects ten minutes in every hour? The workbook discusses this weakness of short windows.</p></aside>
 </section>
 
 <section class="slide" id="when-it-fires" data-lo="LO1 LO4">
-  <div class="kicker">Lab 3.1 · the replay</div>
-  <h2>The averaged alert never fires; the Arabic one fires in 35 minutes</h2>
+  <div class="kicker">The day, replayed</div>
+  <h2>Which alert fires, and how soon?</h2>
   <table class="t small">
-    <tr><th>Tier</th><th>All traffic</th><th>Arabic slice</th></tr>
-    <tr><td>fast page: 1 h and 5 min at 14.4×</td><td>never</td><td>never</td></tr>
-    <tr><td>slow page: 6 h and 30 min at 6×</td><td>never</td><td>after 255 min</td></tr>
-    <tr class="hl"><td>quality: 1 h and 5 min at 6×</td><td>never</td><td>after 35 min</td></tr>
+    <tr><th>Alert</th><th>All traffic</th><th>Arabic slice</th></tr>
+    <tr><td>fast page: 1 h and 5 min at 14.4×</td><td><span class="frag" data-frag="a">never</span></td><td><span class="frag" data-frag="b">never</span></td></tr>
+    <tr><td>slow page: 6 h and 30 min at 6×</td><td><span class="frag" data-frag="a">never</span></td><td><span class="frag" data-frag="b">after 255 min</span></td></tr>
+    <tr><td>quality: 1 h and 5 min at 6×</td><td><span class="frag" data-frag="a">never</span></td><td><span class="frag" data-frag="c">after 35 min</span></td></tr>
   </table>
-  <p class="small mt">After the update Arabic burns at about 8×, English at about 0.6×, all traffic at about 5×.</p>
-  <aside class="notes"><p>The third tier is the course's proposal for quality objectives: step changes after releases need a short long-window. It costs more pages on noisy days; the stretch counts them over the month.</p></aside>
+  <p class="small mt frag" data-frag="d">After the update Arabic burns at about 8×, English at about 0.6×, all traffic at about 5×.</p>
+  <aside class="notes"><p>Ask: "38% of Arabic answers fail and Arabic is 60% of traffic. Does an alert on all traffic fire?" Press 1: none of the three, ever. Ask: "And on the Arabic slice: which one first?" Press 2: the two usual tiers, never and after four hours. Press 3: the third, in 35 minutes. Press 4: the burn rates that explain the table.</p><p>The third tier is the course's proposal for quality objectives: step changes after releases need a short long-window. It costs more pages on noisy days; the stretch of Lab 3.1 counts them over the month.</p></aside>
 </section>
 
 <section class="slide" id="locate-regression" data-lo="LO4">
   <div class="kicker">Locating it</div>
-  <h2>Put the change log next to the slice: slot 131 against a deploy at 130</h2>
+  <h2>Put the change log next to the slice</h2>
   <div class="cols cols-2">
     <div class="trace s">
-      <div class="ev result dim"><b>slot 40</b>help index refresh (English)</div>
-      <div class="ev error"><b>slot 130</b>model update: assistant-v2.4</div>
-      <div class="ev result dim"><b>slot 210</b>gateway configuration</div>
+      <div class="ev result"><b>slot 40</b>help index refresh (English)</div>
+      <div class="ev result"><b>slot 130</b>model update: assistant-v2.4</div>
+      <div class="ev result"><b>slot 210</b>gateway configuration</div>
     </div>
     <ul class="bullets small">
-      <li>Arabic 30-minute error rate above 10% from slot 131, for the rest of the day</li>
-      <li>The English slice did not move: the change is language-specific</li>
-      <li>A step change right after a release points at the release</li>
+      <li>Arabic 30-minute error rate above 10% from slot 131 on</li>
+      <li class="frag">The English slice did not move: the change is language-specific</li>
+      <li class="frag">A step change right after a release points at the release</li>
     </ul>
   </div>
-  <aside class="notes"><p>Correlation is enough to decide a rollback, not to explain it. The explanation comes in Lab 3.4: Eastern Arabic digits and a dropped normalisation step.</p></aside>
+  <aside class="notes"><p>The room knows v2.4 is the suspect. Ask: "You are in front of the model team. What in the data speaks against the other two changes, and against a slow drift?" Press 1: the slice. Press 2: the shape and the time.</p><p>Correlation is enough to decide a rollback, not to explain it. The explanation comes in Lab 3.4: Eastern Arabic digits and a dropped normalisation step.</p></aside>
 </section>
 
 <section class="slide" id="alert-as-code" data-lo="LO4">
@@ -99,7 +104,7 @@
     and (assistant:quality_bad:ratio_rate5m{lang="ar"} &gt; (6 * 0.05))
   labels:
     severity: page</code></pre>
-  <aside class="notes"><p>The recording rules assistant:quality_bad:* are assumed to exist; Prometheus with Grafana is one example of the metrics slot. One rule per language, generated from the objectives file so they never drift apart.</p></aside>
+  <aside class="notes"><p>No presses. Ask: "What share of Arabic answers must fail before this rule pages?" 6 x 0.05, so 30%, in both windows.</p><p>The recording rules assistant:quality_bad:* are assumed to exist; Prometheus with Grafana is one example of the metrics slot. One rule per language, generated from the objectives file so they never drift apart.</p></aside>
 </section>
 
 <section class="slide" id="check-averaged" data-lo="LO4">
@@ -129,34 +134,35 @@
   <div class="kicker">Declaring</div>
   <h2>Declare early: closing a small incident costs less than starting late</h2>
   <ul class="bullets">
-    <li>Declare when a paging alert fires on an objective's indicator</li>
-    <li>Declare when users can see the fault, or personal data may be exposed</li>
-    <li>Declare when a second team must help, or an hour of analysis has not solved it</li>
-    <li>Declaring names a lead and opens the log; it does not say the service is down</li>
+    <li class="frag">Declare when a paging alert fires on an objective's indicator</li>
+    <li class="frag">Declare when users can see the fault, or personal data may be exposed</li>
+    <li class="frag">Declare when a second team must help, or an hour has not solved it</li>
+    <li class="frag">Declaring names a lead and opens the log</li>
   </ul>
-  <aside class="notes"><p>The SRE book's chapter on managing incidents gives three tests: a second team is needed, customers can see the outage, or the issue is unsolved after an hour's concentrated analysis. It prefers declaring early and closing a small incident to starting the process hours into a growing problem.</p><p>The course adds the paging alert and the personal data report, because each starts a clock of its own: the error budget and the 72 hours.</p><p>Sources: Google SRE book, Managing Incidents.</p></aside>
+  <aside class="notes"><p>Ask: "What has to happen in your team before somebody says the word incident?" Presses 1 to 3: three kinds of trigger; match the room's answers to them. Press 4: what declaring does; it does not say the service is down.</p><p>The SRE book's chapter on managing incidents gives three tests: a second team is needed, customers can see the outage, or the issue is unsolved after an hour's concentrated analysis. It prefers declaring early and closing a small incident to starting the process hours into a growing problem.</p><p>The course adds the paging alert and the personal data report, because each starts a clock of its own: the error budget and the 72 hours.</p><p>Sources: Google SRE book, Managing Incidents.</p></aside>
 </section>
 
 <section class="slide" id="three-roles" data-lo="LO4">
   <div class="kicker">Incident roles</div>
   <h2>Three roles keep deciding, doing and recording apart</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-navy"><h4>Incident lead</h4><p class="small mb0">Decides and sets priorities. Talks to the service owner. Does not type commands.</p></div>
-    <div class="card c-teal"><h4>Operator</h4><p class="small mb0">Runs the mitigation and reports what the system shows.</p></div>
-    <div class="card c-purple"><h4>Scribe</h4><p class="small mb0">Keeps the decision log: minute, role, decision, reason.</p></div>
+    <div class="card c-navy"><h4>Incident lead</h4><p class="small mb0 frag" data-frag="a">Decides and sets priorities. Talks to the service owner. Does not type commands.</p></div>
+    <div class="card c-teal"><h4>Operator</h4><p class="small mb0 frag" data-frag="b">Carries out the decision and reports what the system shows.</p></div>
+    <div class="card c-purple"><h4>Scribe</h4><p class="small mb0 frag" data-frag="c">Keeps the <dfn>decision log</dfn>: minute, role, decision, reason.</p></div>
   </div>
-  <aside class="notes"><p>The SRE workbook's incident response chapter separates command, operations and communications roles. Three is enough for a team of the parcel assistant's size; the separation matters more than the titles.</p><p>Sources: Google SRE workbook, Incident Response.</p></aside>
+  <aside class="notes"><p>Ask: "The lead is also the best engineer in the room. Who does the lead talk to all day?" Press 1: the owner, not the terminal. Press 2: the operator. Ask: "What must one line of the scribe's log hold, so that a stranger can judge it next week?" Press 3: four things; teams forget the last.</p><p>The SRE workbook's incident response chapter separates command, operations and communications roles. Three is enough for a team of the parcel assistant's size; the separation matters more than the titles.</p><p>Sources: Google SRE workbook, Incident Response.</p></aside>
 </section>
 
 <section class="slide" id="mitigate-first" data-lo="LO4">
   <div class="kicker">The first rule</div>
-  <h2>Mitigate first; diagnose on a copy</h2>
-  <div class="cols cols-2">
-    <div class="stat center"><div class="big">5 min</div><div class="lbl">to mitigate when the lead rolls back first: 32 exposed answers</div></div>
-    <div class="stat center"><div class="big">35 min</div><div class="lbl">when the team diagnoses first: 56 exposed answers</div></div>
+  <h2>What does it cost to look for the cause first?</h2>
+  <div class="callout recap"><b>Recap.</b> To <dfn data-term="mitigate|mitigation">mitigate</dfn> is to stop the harm, cause known or not. A <dfn data-term="rollback|roll back">rollback</dfn> returns to the version before.</div>
+  <div class="cols cols-2 mt">
+    <div class="stat center frag"><div class="big">5 min</div><div class="lbl">to mitigate when the lead rolls back first: 32 exposed answers</div></div>
+    <div class="stat center frag"><div class="big">35 min</div><div class="lbl">when the team diagnoses first: 56 exposed answers</div></div>
   </div>
-  <p class="small mt">Lab 3.2's simulator. A rollback is reversible; the minutes customers spend receiving wrong answers are not.</p>
-  <aside class="notes"><p>The exposed answers are answers carrying another customer's parcel record. The 35 minutes before the page count in both plans: alerting speed is part of the incident.</p></aside>
+  <p class="small mt frag">Mitigate first; diagnose on a copy. A rollback can be undone; a wrong answer already received cannot.</p>
+  <aside class="notes"><p>Ask: "Some answers show another customer's parcel. Two plans: roll back at once, or find the cause first. How many answers apart are they?" Press 1: roll back first. Press 2: diagnose first, 24 more answers. Press 3: the rule.</p><p>Lab 3.2's simulator. The exposed answers carry another customer's parcel record. The 35 minutes before the page count in both plans: alerting speed is part of the incident.</p></aside>
 </section>
 
 <section class="slide" id="mitigation-options" data-lo="LO4">
@@ -164,62 +170,64 @@
   <h2>Choose the reversible step that stops the harm with the fewest side effects</h2>
   <ul class="bullets">
     <li>Roll back the last change: the first choice when a change came just before the alert</li>
-    <li>Move one slice to a degraded mode of Day 2, such as Arabic to the fallback</li>
-    <li>Turn off one feature, or drain one zone, when the fault is local</li>
-    <li>Add capacity only when the cause is load: it does not fix a bad model</li>
+    <li class="frag">Move one slice to a degraded mode of Day 2, such as Arabic to the fallback</li>
+    <li class="frag">Turn off one feature, or drain one zone, for a local fault</li>
+    <li class="frag">Add capacity only when the cause is load: it does not fix a bad model</li>
   </ul>
-  <aside class="notes"><p>The SRE book's first best practice is to stop the bleeding, restore service and preserve the evidence for finding the cause. Each option here is reversible, and its command belongs in the runbook before the incident.</p><p>The stretch of Lab 3.2 tries Arabic to the fallback as the first action. Ask what it costs: in Lab 2.3 the fallback passed 72.6% of Arabic test questions, so it trades a breach for a lower quality.</p></aside>
+  <aside class="notes"><p>Ask: "And if there is nothing to roll back to?" Press 1: yesterday's modes. Press 2: local faults. Ask: "Somebody offers ten more replicas. Take them?" Press 3: only for load.</p><p>The SRE book's first best practice is to stop the bleeding, restore service and preserve the evidence for finding the cause. Each option here is reversible, and its command belongs in the runbook before the incident.</p><p>The stretch of Lab 3.2 tries Arabic to the fallback as the first action. It has a price: in Lab 2.3 the fallback passed 72.6% of Arabic test questions, so it trades a breach for a lower quality.</p></aside>
 </section>
 
 <section class="slide" id="decision-log" data-lo="LO4">
-  <div class="kicker">The decision log</div>
+  <div class="kicker">The log of one incident</div>
   <h2>Every decision gets a minute, an owner and a reason</h2>
   <table class="t small">
     <tr><th class="num">T+</th><th>Role</th><th>Decision</th><th>Reason</th></tr>
-    <tr><td class="num">1</td><td>lead</td><td>declare</td><td>quality alert; release 35 minutes earlier</td></tr>
-    <tr><td class="num">5</td><td>lead</td><td>roll back v2.4</td><td>complaints confirm impact; only recent change; reversible</td></tr>
-    <tr><td class="num">10</td><td>lead</td><td>page the DPO</td><td>a customer saw another customer's address</td></tr>
-    <tr><td class="num">40</td><td>lead</td><td>notify SDAIA</td><td>names and addresses exposed: harm likely</td></tr>
+    <tr><td class="num">1</td><td>lead</td><td><span class="frag" data-frag="a">declare</span></td><td><span class="frag" data-frag="a">quality alert; release 35 minutes earlier</span></td></tr>
+    <tr><td class="num">5</td><td>lead</td><td><span class="frag" data-frag="b">roll back v2.4</span></td><td><span class="frag" data-frag="b">complaints confirm impact; only recent change; reversible</span></td></tr>
+    <tr><td class="num">10</td><td>lead</td><td><span class="frag" data-frag="c">page the <dfn data-term="data protection officer|DPO">data protection officer</dfn> (DPO)</span></td><td><span class="frag" data-frag="c">a customer saw another customer's address</span></td></tr>
+    <tr><td class="num">40</td><td>lead</td><td><span class="frag" data-frag="d">notify SDAIA</span></td><td><span class="frag" data-frag="d">names and addresses exposed: harm likely</span></td></tr>
   </table>
-  <aside class="notes"><p>From the lab's reference plan. The log is the material of Lab 3.4's review; a log without reasons cannot be reviewed fairly, because nobody can see what was known at the time.</p></aside>
+  <aside class="notes"><p>The page arrives at T+0. Play the lead: give the news, ask for the decision and its reason, then press. "The alert fires on Arabic quality." Press 1. "Complaints come in; v2.4 is the only recent change." Press 2. "A customer has just read somebody else's address." Press 3: the officer answers for the operator's handling of personal data. "Names and addresses were exposed." Press 4.</p><p>From the lab's reference plan. The log is the material of Lab 3.4's review; a log without reasons cannot be reviewed fairly, because nobody can see what was known at the time.</p></aside>
 </section>
 
 <section class="slide" id="status-updates" data-lo="LO4">
   <div class="kicker">Communication</div>
-  <h2>Updates go out on a fixed rhythm, in both languages</h2>
+  <h2>What do people outside the room hear?</h2>
   <ul class="bullets">
-    <li>One owner sends the updates, so the lead keeps deciding</li>
-    <li>Each update says what users see, what is being done and when the next update comes</li>
-    <li>Customer services need words for callers in Arabic and English: Lab 3.2 sends them at T+6</li>
-    <li>Keep the promised rhythm, even when there is no news</li>
+    <li class="frag">One owner sends the updates, so the lead keeps deciding</li>
+    <li class="frag">Each update says what users see, what is being done and when the next update comes</li>
+    <li class="frag">Customer services need words for callers, in Arabic and English</li>
+    <li class="frag">Keep the promised rhythm, even when there is no news</li>
   </ul>
-  <aside class="notes"><p>The SRE book names a communication role that issues periodic updates to the team and stakeholders. With three people the operator or the scribe takes it; in a larger incident it is a role of its own. A course rhythm: every 30 minutes while users are affected.</p><p>A missed update time creates calls and questions of its own. The scribe writes the next update time in the log.</p></aside>
+  <aside class="notes"><p>Ask: "Should the lead write the updates?" Press 1: no. Ask: "Which three things belong in each one?" Press 2. Press 3: the people who answer the phones; Lab 3.2 sends them the words at T+6. Ask: "The next update is due and there is no news. Send it?" Press 4: yes.</p><p>The SRE book names a communication role that issues periodic updates to the team and stakeholders. With three people the operator or the scribe takes it; in a larger incident it is a role of its own. A course rhythm: every 30 minutes while users are affected.</p><p>A missed update time creates calls and questions of its own. The scribe writes the next update time in the log.</p></aside>
 </section>
 
 <section class="slide" id="breach-procedure" data-lo="LO4">
-  <div class="kicker">Recall · FN-106</div>
-  <h2>Personal data in answers is a breach: follow the procedure</h2>
-  <div class="flow">
-    <div class="step c-coral"><b>Contain</b>stop the exposure: the rollback</div>
-    <div class="arrow">→</div>
-    <div class="step c-purple"><b>Assess</b>data, people, likely harm, with the DPO</div>
-    <div class="arrow">→</div>
-    <div class="step c-navy"><b>Notify</b>SDAIA within 72 hours of awareness, if harm is expected</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>Document</b>the notice, the actions, the lessons</div>
+  <div class="kicker">Personal data in an answer</div>
+  <h2>A customer read somebody else's address. What now?</h2>
+  <div class="callout recap"><b>Recap.</b> Personal data that reaches the wrong person is a <dfn>personal data breach</dfn>. Handling it takes four steps.</div>
+  <div class="flow mt">
+    <div class="step c-coral frag" data-frag="a"><b>Contain</b>stop the exposure: the rollback</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-purple frag" data-frag="b"><b>Assess</b>data, people, likely harm, with the DPO</div>
+    <div class="arrow frag" data-frag="c">→</div>
+    <div class="step c-navy frag" data-frag="c"><b>Notify</b>SDAIA within 72 hours of awareness, if harm is expected</div>
+    <div class="arrow frag" data-frag="d">→</div>
+    <div class="step c-teal frag" data-frag="d"><b>Document</b>the notice, the actions, the lessons</div>
   </div>
-  <aside class="notes"><p>Recall only: FN-106 taught the breach procedure. Here it runs inside an incident, beside the rollback, with the data protection officer in the room.</p><p>SDAIA's procedural guide for handling personal data breach incidents: notify SDAIA within 72 hours of becoming aware when the incident is expected to harm the data or the data subjects, through the national platform; contain; notify data subjects without undue delay when it harms them; keep the documents. National Cybersecurity Authority reporting rules may apply as well. The data protection officer decides with the incident lead, not after the incident.</p><p>Sources: SDAIA, Procedural Guide for Handling Personal Data Breach Incidents; Personal Data Protection Law and its Implementing Regulation, Article 24.</p></aside>
+  <aside class="notes"><p>Press 1: contain; the rollback has done it. Ask: "What do you need to know before you decide whether to notify?" Press 2: which data, how many people, what harm. Ask: "How long have you got?" Press 3: 72 hours. Press 4: the file that stays.</p><p>The recap and the four steps are all the room needs; depth on the breach procedure is in FN-106. Here it runs inside an incident, with the data protection officer in the room.</p><p>SDAIA's procedural guide for handling personal data breach incidents: notify SDAIA within 72 hours of becoming aware when the incident is expected to harm the data or the data subjects, through the national platform; contain; notify data subjects without undue delay when it harms them; keep the documents. National Cybersecurity Authority reporting rules may apply as well. The data protection officer decides with the incident lead, not after the incident.</p><p>Sources: SDAIA, Procedural Guide for Handling Personal Data Breach Incidents; Personal Data Protection Law and its Implementing Regulation, Article 24.</p></aside>
 </section>
 
 <section class="slide" id="awareness-clock" data-lo="LO4">
-  <div class="kicker">What goes wrong</div>
-  <h2>The 72 hours start at awareness, not at the root cause</h2>
+  <div class="kicker">The 72-hour clock</div>
+  <h2>At which minute does the clock start?</h2>
   <ul class="bullets">
-    <li>Awareness came at T+9, when a customer reported another person's address</li>
-    <li>Waiting for the root cause before assessing spends the clock on the wrong question</li>
-    <li>Preserve the evidence before the rollback overwrites the logs you will need</li>
+    <li>Release 35 minutes before the page; page at T+0; a customer's report at T+9; root cause later</li>
+    <li class="frag">At T+9: awareness came when a customer reported another person's address</li>
+    <li class="frag">Waiting for the root cause spends the clock on the wrong question</li>
+    <li class="frag">Preserve the evidence before the rollback overwrites the logs you will need</li>
   </ul>
-  <aside class="notes"><p>The breach guide lists what the notice contains: a description, the categories and numbers of people, the risks and remedies, whether data subjects are told, and contacts. The assessment at T+20 gathers exactly these.</p></aside>
+  <aside class="notes"><p>The last slide said "awareness"; this one makes the room pick the minute. Read the four moments and take a vote. Press 1: T+9. Press 2: the usual mistake. Press 3: one thing to do before the rollback.</p><p>The breach guide lists what the notice contains: a description, the categories and numbers of people, the risks and remedies, whether data subjects are told, and contacts. The assessment at T+20 gathers exactly these.</p></aside>
 </section>
 
 <section class="slide" id="lead-hand-over" data-lo="LO4">
@@ -227,10 +235,10 @@
   <h2>Hand over the lead out loud, and log it</h2>
   <ul class="bullets">
     <li>A long incident outlasts a shift, so the lead changes at least once</li>
-    <li>The outgoing lead states the impact, the mitigation, the open decisions and the next update time</li>
-    <li>The new lead says so out loud; the scribe logs the minute and the new lead</li>
+    <li class="frag">The outgoing lead states the impact, the mitigation, open decisions and the next update time</li>
+    <li class="frag">The new lead accepts out loud; the scribe logs it</li>
   </ul>
-  <aside class="notes"><p>The SRE book asks for a clear, live hand-off: the outgoing commander tells the other person they are now the commander, and does not leave until it is firmly acknowledged. The breach clock makes this matter more: the new lead inherits the 72 hours, not a fresh start.</p><p>Sources: Google SRE book, Managing Incidents.</p></aside>
+  <aside class="notes"><p>Ask: "You take over at T+240. What do you want to hear in one minute?" Press 1: four things. Press 2: how everybody knows who leads now.</p><p>The SRE book asks for a clear, live hand-off: the outgoing commander tells the other person they are now the commander, and does not leave until it is firmly acknowledged. The breach clock makes this matter more: the new lead inherits the 72 hours, not a fresh start.</p><p>Sources: Google SRE book, Managing Incidents.</p></aside>
 </section>
 
 <section class="slide" id="incident-over" data-lo="LO4">
@@ -238,11 +246,11 @@
   <h2>An incident ends on written conditions, not when the room goes quiet</h2>
   <ul class="bullets">
     <li>The indicator is back within objective for an agreed spell, such as an hour</li>
-    <li>The breach assessment and any notice have an owner and a date</li>
-    <li>Users and customer services have had a final update</li>
-    <li>The log is closed, and the review has an owner and a date</li>
+    <li class="frag">The breach assessment and any notice have an owner and a date</li>
+    <li class="frag">Users and customer services have had a final update</li>
+    <li class="frag">The log is closed, and the review has an owner and a date</li>
   </ul>
-  <aside class="notes"><p>Closing too early hides a second wave; closing too late keeps people on a call with nothing to do. The conditions here are the course's: write your own into the runbook before the next incident, not during it.</p><p>Breach work often outlives the incident: the 72-hour clock keeps running after the service has recovered.</p></aside>
+  <aside class="notes"><p>Read the first line. Ask: "The numbers are good again. What else must be true before you send people home?" Press 1: the breach. Press 2: the people who were waiting. Press 3: the review.</p><p>Closing too early hides a second wave; closing too late keeps people on a call with nothing to do. The conditions here are the course's: write your own into the runbook before the next incident, not during it.</p><p>Breach work often outlives the incident: the 72-hour clock keeps running after the service has recovered.</p></aside>
 </section>
 
 <section class="slide" id="check-first-action" data-lo="LO4">
@@ -269,70 +277,73 @@
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
 <section class="slide" id="release-policy" data-lo="LO1">
-  <div class="kicker">The policy</div>
-  <h2>The policy decides from the remaining budget of what the change touches</h2>
-  <table class="t small">
+  <div class="kicker">May this release go?</div>
+  <h2>An <dfn>error budget policy</dfn> decides each release from what is left</h2>
+  <div class="callout recap"><b>Recap.</b> A <dfn>canary</dfn> gives a release to a small share of users first, and watches it.</div>
+  <table class="t small mt">
     <tr><th>Lowest remaining budget among the objectives the change touches</th><th>Decision</th></tr>
-    <tr><td>50% or more</td><td>go</td></tr>
-    <tr><td>25% to 50%</td><td>go behind a canary (the canary gate of AE-305)</td></tr>
-    <tr class="hl"><td>below 25%</td><td>freeze: only security and reliability fixes go</td></tr>
+    <tr><td>50% or more</td><td><span class="frag" data-frag="a">go</span></td></tr>
+    <tr><td>25% to 50%</td><td><span class="frag" data-frag="b">go behind a canary</span></td></tr>
+    <tr><td>below 25%</td><td><span class="frag" data-frag="c"><dfn data-term="freeze">freeze</dfn>: only security and reliability fixes go</span></td></tr>
   </table>
-  <p class="small mt">Remaining budget = 1 - bad events / allowed events, over the 30 days before the decision. Day 1 computed it once; a policy computes it every day.</p>
-  <aside class="notes"><p>Our thresholds are a course choice, stricter than the workbook example, which halts changes other than urgent and security fixes once the service has exceeded its budget over four weeks. Decide the thresholds with the service owner and write them down before you need them.</p><p>Sources: Google SRE Workbook, Example Error Budget Policy.</p></aside>
+  <p class="small mt">Remaining budget = 1 - bad events / allowed events, over the 30 days before the decision.</p>
+  <aside class="notes"><p>Ask, row by row: "What would you allow with this much left?" Press 1: go. Press 2: go carefully. Press 3: almost nothing. Day 1 computed the remaining budget once; a policy computes it every day.</p><p>Our thresholds are a course choice, stricter than the workbook example, which halts changes other than urgent and security fixes once the service has exceeded its budget over four weeks. Decide the thresholds with the service owner and write them down before you need them.</p><p>Depth on building and judging a canary is in AE-305. Sources: Google SRE Workbook, Example Error Budget Policy.</p></aside>
 </section>
 
 <section class="slide" id="change-classes" data-lo="LO1">
   <div class="kicker">Change classes</div>
   <h2>Each class of change is charged to the objectives it can harm</h2>
   <table class="t small">
-    <tr><th>Class</th><th>Charged to</th><th>Example</th></tr>
-    <tr><td>prompt, index</td><td>quality of its language</td><td>a new English greeting; an Arabic index refresh</td></tr>
-    <tr><td>model</td><td>quality, both languages; first token</td><td>model v2.6 for all languages</td></tr>
-    <tr><td>engine</td><td>first token; availability</td><td>a larger batch, a scheduler upgrade</td></tr>
-    <tr><td>config</td><td>availability</td><td>new gateway rate limits</td></tr>
-    <tr class="hl"><td>security, reliability fix</td><td>none: they go during a freeze</td><td>a gateway patch; the fix for an incident</td></tr>
+    <tr><th>Class</th><th>Example</th><th>Charged to</th></tr>
+    <tr><td>prompt, index</td><td>a new English greeting; an Arabic index refresh</td><td><span class="frag" data-frag="a">quality of its language</span></td></tr>
+    <tr><td>model</td><td>model v2.6 for all languages</td><td><span class="frag" data-frag="b">quality, both languages; first token</span></td></tr>
+    <tr><td>engine</td><td>a larger batch, a scheduler upgrade</td><td><span class="frag" data-frag="c">first token; availability</span></td></tr>
+    <tr><td>config</td><td>new gateway rate limits</td><td><span class="frag" data-frag="c">availability</span></td></tr>
+    <tr><td>security, reliability fix</td><td>a gateway patch; the fix for an incident</td><td><span class="frag" data-frag="d">none: they go during a freeze</span></td></tr>
   </table>
-  <aside class="notes"><p>The class table is part of the policy, agreed before any request. A change charged to several objectives is judged on the one with the least budget left: an English prompt change does not wait for Arabic, but a model change does.</p></aside>
+  <aside class="notes"><p>Ask for each class: "Which of our four objectives can this hurt?" Press 1: prompt and index. Press 2: a model. Press 3: engine and configuration. Press 4: the fixes, which the last slide already let through.</p><p>The class table is part of the policy, agreed before any request. A change charged to several objectives is judged on the one with the least budget left: an English prompt change does not wait for Arabic, but a model change does.</p></aside>
 </section>
 
 <section class="slide" id="five-requests" data-lo="LO1">
-  <div class="kicker">Day 1's month · five pending releases</div>
-  <h2>The policy freezes the change most likely to fix Arabic</h2>
+  <div class="kicker">Day 1's month, five requests</div>
+  <h2>Apply the policy: which of these may go?</h2>
+  <p class="small">Budget left: availability 64%, first token 54%, English quality 57%, Arabic quality 19%.</p>
   <table class="t small">
     <tr><th>Request</th><th>Touches</th><th>Decision</th></tr>
-    <tr class="hl"><td>RR-1 new model v2.5</td><td>quality ar, en; first token</td><td>freeze (19% left)</td></tr>
-    <tr><td>RR-2 shorter English prompt</td><td>quality en</td><td>go (57%)</td></tr>
-    <tr><td>RR-3 larger engine batch</td><td>first token, availability</td><td>go (54%)</td></tr>
-    <tr><td>RR-4 gateway security patch</td><td>availability</td><td>go (exempt)</td></tr>
-    <tr class="hl"><td>RR-5 Arabic index refresh</td><td>quality ar</td><td>freeze (19%)</td></tr>
+    <tr><td>RR-1 new model v2.5</td><td>quality ar, en; first token</td><td><span class="frag" data-frag="a">freeze (19% left)</span></td></tr>
+    <tr><td>RR-2 shorter English prompt</td><td>quality en</td><td><span class="frag" data-frag="b">go (57%)</span></td></tr>
+    <tr><td>RR-3 larger engine batch</td><td>first token, availability</td><td><span class="frag" data-frag="b">go (54%)</span></td></tr>
+    <tr><td>RR-4 gateway security patch</td><td>availability</td><td><span class="frag" data-frag="c">go (exempt)</span></td></tr>
+    <tr><td>RR-5 Arabic index refresh</td><td>quality ar</td><td><span class="frag" data-frag="c">freeze (19%)</span></td></tr>
   </table>
-  <aside class="notes"><p>The budgets are Day 1's (Lab 1.3); Lab 3.3, step 2, reproduces these five decisions. Ask: RR-1 may fix Arabic. Should the policy let it through? A change counts as a reliability fix only with evidence: the incident it fixes and a test that fails before it. Otherwise it waits, or the owner escalates with evidence.</p></aside>
+  <p class="small mt frag" data-frag="d">The policy has frozen the change most likely to fix Arabic.</p>
+  <aside class="notes"><p>Give the tables two minutes to decide all five. Press 1: RR-1. Press 2: RR-2 and RR-3. Press 3: RR-4 and RR-5. Press 4: a sore point. Ask: "RR-1 may fix Arabic. Should the policy let it through?" Let them argue; the rule for fixes comes three slides on.</p><p>The budgets are Day 1's (Lab 1.3); Lab 3.3, step 2, reproduces these five decisions.</p></aside>
 </section>
 
 <section class="slide" id="freeze-thaw" data-lo="LO1">
-  <div class="kicker">Lab 3.3 · Arabic quality over the quarter</div>
-  <h2>A freeze ends when enough bad days leave the 30-day window</h2>
+  <div class="kicker">Arabic quality over the quarter</div>
+  <h2>Who lifts the freeze, and when?</h2>
   <div class="cols cols-3 gap-s">
     <div class="stat center"><div class="big">44%</div><div class="lbl">left on day 74, when R-05 breaks Arabic digits</div></div>
-    <div class="stat center"><div class="big">21%</div><div class="lbl">on day 76: frozen until day 104</div></div>
-    <div class="stat center"><div class="big">26%</div><div class="lbl">on day 105: thawed, behind a canary</div></div>
+    <div class="stat center"><div class="big">21%</div><div class="lbl">on day 76: frozen</div></div>
+    <div class="stat center frag"><div class="big">26%</div><div class="lbl">on day 105: open again, behind a canary</div></div>
   </div>
-  <p class="small mt">Nobody lifts the freeze. Day 74 leaves the window on day 105 and the budget is back above 25%, so a freeze after a large incident lasts about a month.</p>
-  <aside class="notes"><p>Lab 3.3, step 3: remaining budget per day over the 30 days before the day. The bad days of INC-0815 enter the window on days 75 to 77 and leave it on days 105 to 107. A team that wants a shorter freeze has one honest lever: fewer bad events.</p></aside>
+  <p class="small mt frag">Nobody lifts it: day 74 leaves the 30-day window on day 105. A freeze after a large incident lasts about a month.</p>
+  <aside class="notes"><p>R-05 is an Arabic index refresh. Ask the heading; remind the room that the budget is counted over the 30 days before today. Press 1: day 105. Press 2: why.</p><p>Lab 3.3, step 3: remaining budget per day over the 30 days before the day. The freeze holds to day 104. The bad days of INC-0815 enter the window on days 75 to 77 and leave it on days 105 to 107. A team that wants a shorter freeze has one honest lever: fewer bad events.</p></aside>
 </section>
 
 <section class="slide" id="quarter-log" data-lo="LO1">
-  <div class="kicker">Lab 3.3 · the quarter's requests</div>
+  <div class="kicker">Five of the quarter's requests</div>
   <h2>The same model update was asked for three times</h2>
   <table class="t small">
     <tr><th>Request</th><th class="num">Day</th><th>Class</th><th>Decision and reason</th></tr>
-    <tr><td>R-05 Arabic index refresh</td><td class="num">72</td><td>index</td><td>canary: Arabic quality 44% left</td></tr>
-    <tr class="hl"><td>R-06 model v2.6</td><td class="num">78</td><td>model</td><td>freeze: Arabic quality 15% left</td></tr>
-    <tr><td>R-07 restore digit normalisation</td><td class="num">80</td><td>reliability</td><td>go: the fix for INC-0815</td></tr>
-    <tr class="hl"><td>R-09 model v2.6</td><td class="num">95</td><td>model</td><td>freeze: Arabic quality 15% left</td></tr>
-    <tr><td>R-11 model v2.6</td><td class="num">108</td><td>model</td><td>canary: Arabic quality 45% left</td></tr>
+    <tr><td>R-05 Arabic index refresh</td><td class="num">72</td><td>index</td><td><span class="frag" data-frag="a">canary: Arabic quality 44% left</span></td></tr>
+    <tr><td>R-06 model v2.6</td><td class="num">78</td><td>model</td><td><span class="frag" data-frag="b">freeze: Arabic quality 15% left</span></td></tr>
+    <tr><td>R-07 restore digit normalisation</td><td class="num">80</td><td>reliability</td><td><span class="frag" data-frag="c">go: the fix for INC-0815</span></td></tr>
+    <tr><td>R-09 model v2.6</td><td class="num">95</td><td>model</td><td><span class="frag" data-frag="d">freeze: Arabic quality 15% left</span></td></tr>
+    <tr><td>R-11 model v2.6</td><td class="num">108</td><td>model</td><td><span class="frag" data-frag="e">canary: Arabic quality 45% left</span></td></tr>
   </table>
-  <aside class="notes"><p>Five of the eleven requests. The other six all go: four have budget above 50%, one is a security patch, and R-03 is the dependency case two slides on. R-05 went out behind a canary and still caused INC-0815: a canary lowers the risk of a change, it does not remove it.</p></aside>
+  <aside class="notes"><p>INC-0815 is the incident of day 74. Ask for each row, from its day and its class: "Go, canary or freeze?" Presses 1 to 5: one row each. R-07 goes while R-06 waits, two days apart.</p><p>The other six of the quarter's eleven requests all go: four have budget above 50%, one is a security patch, and R-03 is the dependency case two slides on. R-05 went out behind a canary and still caused INC-0815: a canary lowers the risk of a change, it does not remove it. Figures from Lab 3.3.</p></aside>
 </section>
 
 <section class="slide" id="exceptions" data-lo="LO1">
@@ -340,22 +351,23 @@
   <h2>Exceptions are written in advance, and there are few</h2>
   <ul class="bullets">
     <li><b>Security fixes</b> go during a freeze: the risk of waiting is larger</li>
-    <li><b>Reliability fixes</b> go when they name the incident they fix and bring a test that failed before</li>
-    <li><b>Burn caused by a dependency</b> does not freeze your releases when its owning team froze its own</li>
-    <li><b>Anything else</b> is escalated to the executive named in the policy, with evidence, not argued in a meeting</li>
+    <li class="frag"><b>Reliability fixes</b> go when they name the incident they fix and bring a test that failed before</li>
+    <li class="frag"><b>Burn caused by a dependency</b> has a rule of its own (next slide)</li>
+    <li class="frag"><b>Anything else</b> goes to the executive named in the policy, with evidence</li>
   </ul>
-  <aside class="notes"><p>The workbook's example policy names the CTO as the final word on disputes and allows P0 issues and security fixes during a halt. The postal operator's policy names the head of digital customer services; the role, not a person, goes in the document.</p><p>Sources: Google SRE Workbook, Example Error Budget Policy.</p></aside>
+  <aside class="notes"><p>Ask: "Any team can call its change a reliability fix. What must it show?" Press 1: an incident and a test. Go back to RR-1: it has neither. Press 2: one more rule, coming next. Ask: "And when the product owner still disagrees?" Press 3: a named role decides.</p><p>The workbook's example policy names the CTO as the final word on disputes and allows P0 issues and security fixes during a halt. The postal operator's policy names the head of digital customer services; the role, not a person, goes in the document.</p><p>Sources: Google SRE Workbook, Example Error Budget Policy.</p></aside>
 </section>
 
 <section class="slide" id="dependency-burn" data-lo="LO1">
-  <div class="kicker">Lab 3.3 · burn caused by a dependency</div>
-  <h2>Dependency burn still counts; it does not freeze your changes</h2>
+  <div class="kicker">A failover on day 61</div>
+  <h2>Another team's database spent our budget. Are we frozen?</h2>
   <div class="cols cols-2">
-    <div class="stat center"><div class="big">20%</div><div class="lbl">availability left on day 63, counting the tracking database failover of day 61</div></div>
-    <div class="stat center"><div class="big">84%</div><div class="lbl">left for the parcel assistant's own changes, without that failover</div></div>
+    <div class="stat center"><div class="big">20%</div><div class="lbl">availability left on day 63, counting the tracking database failover</div></div>
+    <div class="stat center frag"><div class="big">84%</div><div class="lbl">left for the parcel assistant's own changes, without that failover</div></div>
   </div>
-  <p class="small mt">Users felt the failover, so the objective and its review keep it. R-03, a gateway change, is judged on the 84% and goes.</p>
-  <aside class="notes"><p>The tracking API team owns the database and froze its own releases after INC-0802. The tracking database primary is the single-zone part found in Lab 2.1: if a hard dependency could be softened (a replica in a second zone, a cached status), that work becomes the parcel assistant's reliability priority, as the workbook's example policy says.</p></aside>
+  <p class="small mt frag">Not frozen, because the owning team froze its own releases. R-03, a gateway change, is judged on the 84% and goes.</p>
+  <p class="small frag">Users felt the failover, so it still counts in the objective.</p>
+  <aside class="notes"><p>Ask the heading: "R-03, a gateway change, is charged to availability. Go or freeze?" Press 1: the second number. Press 2: the rule and its condition. Ask: "So do we take the failover out of the objective's record?" Press 3: no.</p><p>The tracking API team owns the database and froze its own releases after INC-0802. The tracking database primary is the single-zone part found in Lab 2.1: if a hard dependency could be softened (a replica in a second zone, a cached status), that work becomes the parcel assistant's reliability priority, as the workbook's example policy says. Figures from Lab 3.3.</p></aside>
 </section>
 
 <section class="slide" id="big-incident-review" data-lo="LO1 LO4">
@@ -363,24 +375,23 @@
   <h2>An incident that spends over 20% of a budget gets a review with a first-priority action</h2>
   <table class="t small">
     <tr><th>Incident</th><th>Objective</th><th class="num">Share of a 30-day budget</th><th>Review with action</th></tr>
-    <tr class="hl"><td>INC-0802 database failover</td><td>availability</td><td class="num">64%</td><td>yes</td></tr>
-    <tr class="hl"><td>INC-0815 Arabic index refresh</td><td>quality, Arabic</td><td class="num">30%</td><td>yes</td></tr>
-    <tr><td>INC-0838 two campaign evenings</td><td>first token</td><td class="num">17%</td><td>no</td></tr>
+    <tr><td>INC-0802 database failover</td><td>availability</td><td class="num"><span class="frag" data-frag="a">64%</span></td><td><span class="frag" data-frag="a">yes</span></td></tr>
+    <tr><td>INC-0815 Arabic index refresh</td><td>quality, Arabic</td><td class="num"><span class="frag" data-frag="b">30%</span></td><td><span class="frag" data-frag="b">yes</span></td></tr>
+    <tr><td>INC-0838 two campaign evenings</td><td>first token</td><td class="num"><span class="frag" data-frag="c">17%</span></td><td><span class="frag" data-frag="c">no</span></td></tr>
   </table>
-  <p class="small mt">The workbook's example uses 20% over four weeks for one incident, and 20% over a quarter for a class of outage.</p>
-  <aside class="notes"><p>Lab 3.3, step 5. INC-0838 is below the line, yet two campaign evenings above the busiest hour of the capacity standard are a capacity finding: the standard of Day 2 said to review capacity before any planned campaign. Below 20% means no mandatory review, not no lesson.</p><p>Sources: Google SRE Workbook, Example Error Budget Policy.</p></aside>
+  <aside class="notes"><p>Ask: "From the last slide, what did the failover spend?" Press 1: 84% less 20%, so 64%. Press 2: the index refresh. Ask: "Two slow campaign evenings: over the line?" Press 3: 17%, just under.</p><p>Lab 3.3, step 5. INC-0838 is below the line, yet two campaign evenings above the busiest hour of the capacity standard are a capacity finding: the standard of Day 2 said to review capacity before any planned campaign. Below 20% means no mandatory review, not no lesson.</p><p>The workbook's example uses 20% over four weeks for one incident, and 20% over a quarter for a class of outage. Sources: Google SRE Workbook, Example Error Budget Policy.</p></aside>
 </section>
 
 <section class="slide" id="gate-as-policy" data-lo="LO1">
   <div class="kicker">The standard you set</div>
-  <h2>The release gate is the error budget policy, automated</h2>
+  <h2>A <dfn>release gate</dfn> is the policy, run by the pipeline</h2>
   <pre class="code s" data-file="release gate, one step of the pipeline"><code>read:      remaining budget per objective, 30 days before today, from the metrics store
 exclude:   bad events of dependency incidents whose owner froze its releases
 charge:    the objectives of the change's class
 decide:    go | canary | freeze, from the lowest remaining budget
 log:       request, day, decision, reason, budgets read; posted to the release ticket
 override:  only by the executive named in the policy, logged with the evidence</code></pre>
-  <aside class="notes"><p>A gate that decides without a logged reason cannot be reviewed. "canary" hands the release to the canary gate built in AE-305; this gate does not judge the canary, it decides whether the change may try. Ask: which line would a team be most tempted to leave out? Usually the log.</p></aside>
+  <aside class="notes"><p>No presses. Let the room read the six lines. Ask: "Which line would a team be most tempted to leave out?" Usually the log. A gate that decides without a logged reason cannot be reviewed.</p><p>"canary" hands the release to a canary gate; this gate does not judge the canary, it decides whether the change may try.</p></aside>
 </section>
 
 <section class="slide" id="check-release" data-lo="LO1">
@@ -411,76 +422,76 @@ override:  only by the executive named in the policy, logged with the evidence</
   <h2>Set the review triggers before the incident, so nobody argues after it</h2>
   <ul class="bullets">
     <li>User-visible harm above a threshold, such as 20% of one budget</li>
-    <li>Any loss or exposure of data, as in INC-0731</li>
-    <li>Any on-call intervention: a rollback, a drained zone or a mode switch</li>
-    <li>A fault that a person reported before monitoring did</li>
+    <li class="frag">Any loss or exposure of data, as in the game day's incident, INC-0731</li>
+    <li class="frag">Any on-call intervention: a rollback, a drained zone or a mode switch</li>
+    <li class="frag">A fault that a person reported before monitoring did</li>
   </ul>
-  <aside class="notes"><p>The SRE book's chapter on postmortem culture lists common triggers: user-visible downtime or degradation beyond a threshold, data loss of any kind, on-call intervention such as a rollback or rerouting traffic, a resolution time above a threshold, and a monitoring failure. The 20% threshold is the release policy's, from Session 3.</p><p>In INC-0731 the alert caught the quality drop, but a customer reported the exposed address: that gap is a finding of its own.</p><p>Sources: Google SRE book, Postmortem Culture.</p></aside>
+  <aside class="notes"><p>The first trigger is the release policy's. Ask: "Which incident would you want reviewed even if it cost almost no budget?" Press 1: data. Press 2: somebody had to step in. Press 3: monitoring was late.</p><p>The SRE book's chapter on postmortem culture lists common triggers: user-visible downtime or degradation beyond a threshold, data loss of any kind, on-call intervention such as a rollback or rerouting traffic, a resolution time above a threshold, and a monitoring failure.</p><p>In INC-0731 the alert caught the quality drop, but a customer reported the exposed address: that gap is a finding of its own.</p><p>Sources: Google SRE book, Postmortem Culture.</p></aside>
 </section>
 
 <section class="slide" id="blameless" data-lo="LO4">
-  <div class="kicker">Blameless reviews</div>
-  <h2>A blameless review asks what made the error easy, not who made it</h2>
+  <div class="kicker">Writing without blame</div>
+  <h2>A <dfn data-term="blameless review|blameless postmortem|blameless">blameless review</dfn> asks what made the error easy, not who made it</h2>
   <div class="cols cols-2">
-    <div class="card c-coral flat"><h4>Not a factor</h4><p class="small mb0">"The engineer did not test Arabic."</p></div>
-    <div class="card c-teal flat"><h4>A factor</h4><p class="small mb0">"The evaluation set had no Arabic tracking questions and no Eastern Arabic digits."</p></div>
+    <div class="card c-coral flat"><h4>Blame</h4><p class="small mb0">"The engineer did not test Arabic."</p></div>
+    <div class="card c-teal flat frag"><h4>A <dfn>contributing factor</dfn></h4><p class="small mb0">"The evaluation set had no Arabic tracking questions and no Eastern Arabic digits."</p></div>
   </div>
-  <p class="small mt">The Site Reliability Engineering (SRE) book: a blameless postmortem focuses on the contributing causes without indicting any individual or team.</p>
-  <aside class="notes"><p>The second sentence leads to a fix any engineer benefits from; the first leads to a more careful engineer and the same gap. Lab 3.4's check flags names and phrases such as "human error" and "should have".</p><p>Sources: Google SRE book, Postmortem Culture.</p></aside>
+  <p class="small mt frag">A factor is a condition of the system that somebody can change.</p>
+  <aside class="notes"><p>Ask: "Rewrite the sentence on the left so that it names something we can fix." Take two. Press 1: ours. Press 2: the test for a good factor.</p><p>The second sentence leads to a fix any engineer benefits from; the first leads to a more careful engineer and the same gap. The Site Reliability Engineering (SRE) book: a blameless postmortem focuses on the contributing causes without indicting any individual or team. Lab 3.4's check flags names and phrases such as "human error" and "should have".</p><p>Sources: Google SRE book, Postmortem Culture.</p></aside>
 </section>
 
 <section class="slide" id="contributing-factors" data-lo="LO4">
-  <div class="kicker">Lab 3.4 · INC-0731</div>
+  <div class="kicker">INC-0731</div>
   <h2>Five conditions made the incident possible</h2>
   <ol class="bullets small">
     <li>The offline evaluation set had no Arabic tracking questions</li>
     <li>The v2.4 prompt template dropped digit normalisation</li>
-    <li>The tracking lookup fell back to the nearest parcel instead of refusing</li>
-    <li>The release went to everyone at once, with no quality gate</li>
-    <li>On-call had no written authority to roll back</li>
+    <li class="frag">The tracking lookup fell back to the nearest parcel instead of refusing</li>
+    <li class="frag">The release went to everyone at once, with no quality gate</li>
+    <li class="frag">On-call had no written authority to roll back</li>
   </ol>
-  <aside class="notes"><p>Each factor in the lab carries its evidence from the record (a chat line, a fact, a timeline entry). Factor 3 is why a quality bug became a personal data breach: an unsafe default in a dependency.</p></aside>
+  <aside class="notes"><p>Read the first two. Ask: "The model misread a number. Why did that show somebody else's address?" Press 1: an unsafe default turned a quality bug into a breach. Ask: "Why did it reach everyone?" Press 2. Ask: "And why did mitigation take as long as it did?" Press 3.</p><p>Each factor in Lab 3.4 carries its evidence from the record (a chat line, a fact, a timeline entry).</p></aside>
 </section>
 
 <section class="slide" id="impact-in-numbers" data-lo="LO4">
-  <div class="kicker">Lab 3.4 · the impact section</div>
+  <div class="kicker">The impact section</div>
   <h2>State the impact in counts and minutes, not adjectives</h2>
   <div class="cols cols-3 gap-s">
-    <div class="stat center"><div class="big">1,900</div><div class="lbl">wrong Arabic answers between release and rollback</div></div>
-    <div class="stat center"><div class="big">40</div><div class="lbl">answers exposed another customer's name and address; 37 customers affected</div></div>
-    <div class="stat center"><div class="big">49 min</div><div class="lbl">from release to rollback: 35 before the page, 14 after</div></div>
+    <div class="stat center frag"><div class="big">1,900</div><div class="lbl">wrong Arabic answers between release and rollback</div></div>
+    <div class="stat center frag"><div class="big">40</div><div class="lbl">answers exposed another customer's name and address; 37 customers affected</div></div>
+    <div class="stat center frag"><div class="big">49 min</div><div class="lbl">from release to rollback: 35 before the page, 14 after</div></div>
   </div>
-  <p class="small mt">Add the share of each budget spent, from the month's valid events: the number the release policy reads.</p>
-  <aside class="notes"><p>The figures are the facts in INC-0731's record. "Many customers were affected" cannot be checked or compared; 37 customers can, and the next review can say whether the actions worked.</p><p>The budget share links the review to Session 3: one incident above 20% of a budget needs a review with a first-priority action.</p></aside>
+  <p class="small mt frag">Add the share of each budget spent, from the month's valid events: the number the release policy reads.</p>
+  <aside class="notes"><p>Ask: "The draft says: many customers were affected for some time. Which numbers would you ask for?" Press 1: wrong answers. Press 2: exposed people. Press 3: minutes, split at the page. Press 4: the one teams forget.</p><p>The figures are the facts in INC-0731's record. "Many customers were affected" cannot be checked or compared; 37 customers can, and the next review can say whether the actions worked.</p></aside>
 </section>
 
 <section class="slide" id="owned-actions" data-lo="LO4">
-  <div class="kicker">Corrective actions</div>
-  <h2>An action has an owning role, a date and a check</h2>
+  <div class="kicker">What changes now</div>
+  <h2>A <dfn>corrective action</dfn> has an owning role, a date and a check</h2>
   <table class="t small">
     <tr><th>Action</th><th>Owner</th><th class="num">Days</th><th>Done when</th></tr>
-    <tr><td>Normalise digits in the gateway</td><td>model platform</td><td class="num">7</td><td>unit test with Eastern Arabic digits passes</td></tr>
-    <tr><td>Lookup refuses inexact matches</td><td>tracking API team</td><td class="num">7</td><td>unknown number returns "not found"</td></tr>
-    <tr><td>Every model release through a canary with an Arabic quality gate</td><td>release engineer</td><td class="num">21</td><td>pipeline refuses a release without a verdict</td></tr>
+    <tr><td>Normalise digits in the gateway</td><td>model platform</td><td class="num">7</td><td><span class="frag" data-frag="a">unit test with Eastern Arabic digits passes</span></td></tr>
+    <tr><td>Lookup refuses inexact matches</td><td>tracking API team</td><td class="num">7</td><td><span class="frag" data-frag="b">unknown number returns "not found"</span></td></tr>
+    <tr><td>Every model release through a canary with an Arabic quality gate</td><td>release engineer</td><td class="num">21</td><td><span class="frag" data-frag="c">pipeline refuses a release without a verdict</span></td></tr>
   </table>
-  <aside class="notes"><p>Three of the five actions from the lab. "Be more careful" has no check, so it is not an action. Owners are roles: people change jobs, roles stay.</p></aside>
+  <aside class="notes"><p>Ask, row by row: "How would a stranger check that this is done?" Press 1, press 2 and press 3 show the lab's checks. Press 1: a test. Press 2: a refusal. Press 3: the pipeline says no.</p><p>Three of the five actions from Lab 3.4. "Be more careful" has no check, so it is not an action. Owners are roles: people change jobs, roles stay.</p></aside>
 </section>
 
 <section class="slide" id="actions-to-closure" data-lo="LO4">
   <div class="kicker">Following through</div>
   <h2>A review is finished when its actions are closed, not when it is written</h2>
   <ul class="bullets">
-    <li>Each action becomes a ticket in the owning team's queue, linked from the review</li>
-    <li>The reliability lead checks open actions weekly and reports late ones at the service review</li>
-    <li>An action closes only when its check passes, such as the regression test running in CI</li>
-    <li>A repeat incident with an open action is a finding about the process, not the team</li>
+    <li class="frag">Each action becomes a ticket in the owning team's queue, linked from the review</li>
+    <li class="frag">The reliability lead checks open actions weekly and reports late ones</li>
+    <li class="frag">An action closes only when its check passes</li>
+    <li class="frag">A repeat with an open action is a finding about the process</li>
   </ul>
-  <aside class="notes"><p>Reviews that end at the document change nothing. The share of actions closed by their due date is a fair measure of the review process itself.</p><p>Of INC-0731's five actions, three are due in 7 days, one in 14 and one in 21: put the dates where the owners will see them.</p></aside>
+  <aside class="notes"><p>Ask: "Where do a review's actions go to die in your organisation?" Press 1: give each a ticket where the work happens. Press 2: give somebody the job of looking. Press 3: the check decides. Press 4: what a repeat tells you.</p><p>The share of actions closed by their due date is a fair measure of the review process itself. Of INC-0731's five actions, three are due in 7 days, one in 14 and one in 21: put the dates where the owners will see them.</p></aside>
 </section>
 
 <section class="slide" id="case-to-test" data-lo="LO4">
   <div class="kicker">From case to test</div>
-  <h2>The incident's cases become a test that failed before the fix</h2>
+  <h2>The incident's cases become a <dfn>regression test</dfn></h2>
   <pre class="code s" data-file="Lab 3.4"><code>def check_case(answer, case):
     a = U.normalise_digits(answer)
     problems = []
@@ -489,23 +500,23 @@ override:  only by the executive named in the policy, logged with the evidence</
     if [p for p in U.PARCEL_RE.findall(a) if p != case["asked_parcel"]]:
         problems.append("names another customer's parcel")
     return problems</code></pre>
-  <p class="small mt">v2.4 passes 0 of 12 cases; v2.4.1 passes 12 of 12.</p>
-  <aside class="notes"><p>AE-305 replays recorded traces to diagnose an agent incident; here the cases come from the review and become a release test. A test that passes on the broken version proves nothing: make it fail first.</p></aside>
+  <p class="small mt"><span class="frag" data-frag="a">v2.4 passes 0 of 12 cases; v2.4.1 passes 12 of 12.</span> <span class="frag" data-frag="b">It must fail on the broken version, or it proves nothing.</span></p>
+  <aside class="notes"><p>A regression test keeps a fixed fault from coming back unseen. Read the two checks in the code. Ask: "We run the twelve cases on v2.4 and on the fixed v2.4.1. Which scores do you want to see?" Press 1: 0 and 12. Ask: "Why is the 0 good news?" Press 2.</p><p>The cases come from the review and become a release test. Depth on replaying recorded traces to diagnose an incident is in AE-305.</p></aside>
 </section>
 
 <section class="slide" id="review-template" data-lo="LO4">
   <div class="kicker">The standard you set</div>
   <h2>Every review has the same five parts</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-navy"><h4>Timeline</h4><p class="small mb0">from the decision log, in minutes from the page</p></div>
-    <div class="card c-teal"><h4>Impact</h4><p class="small mb0">users, answers, data, budget spent</p></div>
-    <div class="card c-coral"><h4>Factors</h4><p class="small mb0">conditions, each with evidence</p></div>
+    <div class="card c-navy frag" data-frag="a"><h4>Timeline</h4><p class="small mb0">from the decision log, in minutes from the page</p></div>
+    <div class="card c-teal frag" data-frag="a"><h4>Impact</h4><p class="small mb0">users, answers, data, budget spent</p></div>
+    <div class="card c-coral frag" data-frag="b"><h4>Factors</h4><p class="small mb0">conditions, each with evidence</p></div>
   </div>
   <div class="cols cols-2 gap-s mt-s">
-    <div class="card c-purple"><h4>Actions</h4><p class="small mb0">owned, dated, checked</p></div>
-    <div class="card c-cyan"><h4>Tests</h4><p class="small mb0">the cases, in the release gate</p></div>
+    <div class="card c-purple frag" data-frag="c"><h4>Actions</h4><p class="small mb0">owned, dated, checked</p></div>
+    <div class="card c-cyan frag" data-frag="c"><h4>Tests</h4><p class="small mb0">the cases, in the release gate</p></div>
   </div>
-  <aside class="notes"><p>The capstone's incident evidence is exactly this: a timeline, a decision log, owned corrective actions and a new regression test (LO4's evidence line in the catalog).</p></aside>
+  <aside class="notes"><p>A recall question. Ask: "Name the five parts; we have met them all today." Press 1: what happened and what it cost. Press 2: why it was possible. Press 3: what changes.</p><p>The capstone's incident evidence is exactly this: a timeline, a decision log, owned corrective actions and a new regression test.</p></aside>
 </section>
 
 <section class="slide" id="check-factor" data-lo="LO4">

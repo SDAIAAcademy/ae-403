@@ -18,9 +18,9 @@ Participants set and defend reliability standards for AI services that other tea
 
 | | Outcomes | Level | Evidence |
 |---|---|---|---|
-| LO1 | Design service level objectives for availability, latency and answer quality, with error budgets and a release policy, given a month of synthetic telemetry and a sampled online quality signal | Performance | an objectives document defended against a reviewer's challenges |
-| LO2 | Decide an admission limit and shedding priorities that keep headroom for the busiest hour, given the self-hosted model, a recorded traffic trace and the service objectives | Performance | a justified operating point and margin, and an overload replay in which priority traffic still meets its objective |
-| LO3 | Design degradation for overload and dependency failure using load shedding, a smaller fallback model and a cached-answer mode, given overload, retrieval outage and provider timeout scenarios | Performance | chaos test results showing each path keeps the minimum service, with quality measured in each mode |
+| LO1 | Design service level objectives for availability, latency and answer quality, with error budgets and the policy that decides releases from them, given a month and a quarter of synthetic telemetry and a sampled online quality signal | Performance | an objectives document and a release policy defended against a reviewer's challenges |
+| LO2 | Decide replicas per failure domain, an admission limit and shedding priorities that keep the objectives through the busiest hour and the loss of a zone, given a measured operating point, a recorded traffic trace, the service's dependencies and its objectives | Performance | a placement that survives the loss of any one zone, its cost, and an overload replay in which priority traffic still meets its objective |
+| LO3 | Design degradation for overload and dependency failure using load shedding, a smaller fallback model and a cached-answer mode, given overload, retrieval outage, provider timeout and zone loss scenarios | Performance | chaos test results showing each path keeps the minimum service, with quality measured in each mode |
 | LO4 | Lead an incident drill from detection to recovery and write a blameless review, given a silent quality regression after a model update | Performance | a timeline, a decision log, owned corrective actions and a new regression test |
 | LO5 | Build a release gate that verifies model signatures, a bill of materials and licences before deployment, given signed, tampered and unlicensed model artefacts | Performance | a pipeline run that admits the valid artefact and rejects the others, with logs |
 | LO6 | Review another team's AI service for production readiness and set launch conditions, given a peer's service, its telemetry and a readiness checklist | Performance | ranked findings and a launch decision defended before a panel |
@@ -39,7 +39,7 @@ Participants set and defend reliability standards for AI services that other tea
 
 ## Case study
 
-**A national postal and parcels operator.** The case organisation is a fictional national postal and parcels operator. Its bilingual parcel assistant answers parcel tracking, redelivery and help questions in Arabic and English on a self-hosted open-weight model with retrieval over 3,000 help articles; participants set its objectives, size and protect its capacity, chaos-test its degraded modes, run an incident drill on a silent quality regression, release through a canary, admit models only after verifying them, and finally review a second team's assistant, a delivery-estimate assistant, for launch.
+**A national postal and parcels operator.** The case organisation is a fictional national postal and parcels operator. Its bilingual parcel assistant answers parcel tracking, redelivery and help questions in Arabic and English on a self-hosted open-weight model with retrieval over 3,000 help articles; participants set its objectives, place its replicas across zones and protect its capacity, chaos-test its degraded modes, run an incident drill on a silent quality regression, decide its releases from the remaining error budget, admit models only after verifying them, and finally review a second team's assistant, a delivery-estimate assistant, for launch.
 
 All data is synthetic and generated with a fixed seed by `labs/prepare_data.py`: a month of telemetry, recorded traffic, graded answers, incident records and three small model artefacts (random weights) with their provenance and signatures. The model serving and its load behaviour are a calibrated simulator (`labs/relia.py`), so every lab runs on a laptop CPU or in Colab with no model download; recorded answers stand in for live model calls, and a lab can call a free hosted model instead when a key is set.
 
@@ -81,15 +81,16 @@ A production readiness review of a peer's or a supplied AI service, covering obj
 - Has written alerting rules on service metrics
 - Runs containers on a single-node cluster
 - Has released a service through a canary or blue-green rollout
-- Reads a goodput-versus-concurrency curve (the measurement method is taught in AE-401)
+- Has sized a model-serving fleet from a load test of one replica (taught in AE-205)
+- Setup: a laptop CPU with uv, or Google Colab. Nothing downloads a model; the self-hosted engine is a calibrated simulator and the answers are recorded. Run 00_setup_check before Day 1; see labs/README.md.
 
 ## Pre-work, assessment and follow-up
 
 - **Guided pre-work:** run `labs/00_setup_check.ipynb` (Colab or a laptop with uv), read the
   Google SRE workbook chapter "Implementing SLOs", and bring one service you operate, with its
   current alerts, to Day 1.
-- **Supervised entry and exit checks, without AI (20%):** compute error budget burn, set an
-  admission limit from a goodput curve, and order the first actions in an incident.
+- **Supervised entry and exit checks, without AI (20%):** compute error budget burn,
+  size replicas that survive the loss of a zone, and order the first actions in an incident.
 - **Capstone rubric (60%) and panel defence (20%).** Passing needs 70% overall and at least 60% on
   both the capstone rubric and the supervised checks.
 - **AI use:** off for the supervised checks and the Day 3 game day; a tutor that explains but does

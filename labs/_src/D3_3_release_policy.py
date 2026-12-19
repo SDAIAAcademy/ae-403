@@ -30,7 +30,7 @@ import pandas as pd
 # | Remaining budget of every objective the change touches | Decision |
 # |---|---|
 # | 50% or more | go |
-# | 25% to 50% | go behind a canary (the canary gate of AE-305) |
+# | 25% to 50% | go behind a canary: a small share of users gets the release first |
 # | below 25% | freeze: only security and reliability fixes go |
 #
 # `quarter_budget.csv` has 120 days of valid and bad events per objective; days 1 to 30 are the

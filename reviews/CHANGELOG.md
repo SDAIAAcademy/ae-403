@@ -1,5 +1,14 @@
 # Changes
 
+## 2027.4.0 (2026-12-20)
+
+Pacing of the four teaching days. No question, answer key, outcome, measured number, data file or lab code changed, and every slide id is kept.
+
+- Added: `course-map` (the generated course map) and `course-assumes` (a refresher of four ideas) at the start of day 1, and a `terms` list in `course.json`: 63 terms, each defined on the slide that first needs it.
+- Changed: results, table cells and lists now appear step by step, after the trainer has asked for a prediction; the notes say what each press shows. Headings, kickers and coloured rows that gave the answer away are reworded.
+- Changed: ideas from other courses (replica, goodput, canary, rollback, paging alert, personal data breach) are recapped in one line where they are needed; pointers to other courses are in the notes only.
+- Wording: the text of labs 1.1, 2.1 and 3.3 (no code), the capstone notes and the closing slide; the README follows `course.json` again (outcomes LO1 to LO3, case summary, prerequisites, supervised checks).
+
 ## 2027.3.1 (2026-12-15)
 
 - Questions: two exam-style practice questions on the slides added in 2027.3.0: `q-inc-review-trigger` (day 3, session 4: which review trigger an incident record meets, from `review-triggers`) and `q-int-key-leak` (day 4, session 2: revoke a leaked key, then re-sign only the models whose files match their recorded hashes, from `key-rotation`). No slide changed.

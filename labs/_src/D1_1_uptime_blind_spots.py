@@ -166,10 +166,10 @@ U.ok(sorted(found.signal) == sorted(["quality_ar", "ttft", "tpot", "empty", "err
 # ## Check yourself
 #
 # 1. Why does a synthetic probe report the evening queueing incident as healthy?
-#    <details><summary>Answer</summary>Its prompt is tiny and arrives once a minute: it waits in the queue for very little and needs no long prefill, so its first token is fast while users with retrieval-sized prompts wait seconds.</details>
+#    <details><summary>Answer</summary>Its prompt is tiny and arrives once a minute: it waits in the queue for very little and is read at once, so its first token is fast while users with retrieval-sized prompts wait seconds.</details>
 # 2. Why must the quality rule require at least 40 graded answers in the window?
 #    <details><summary>Answer</summary>At night only a handful of answers are graded; one or two failures then look like a collapse. A minimum sample keeps noise from paging.</details>
 # 3. Which incident would an uptime objective of 99.9% have counted against the service?
-#    <details><summary>Answer</summary>Only the 12-minute outage. The other four cost users more minutes but leave availability untouched.</details>
+#    <details><summary>Answer</summary>Only the server errors on day 5, the shortest one. The other four cost users more minutes but leave availability untouched.</details>
 #
 # **Carry forward** · The five incidents are in `data/reference/lab_1_1_signals.json`; Lab 1.2 defines the indicators that see them.

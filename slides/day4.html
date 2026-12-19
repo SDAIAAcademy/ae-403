@@ -117,7 +117,7 @@ decision   do not admit; obtain from the publisher and verify its signature</cod
     <li class="frag">The publisher must sign the list, and the key must reach you another way</li>
     <li class="frag">Then a change to any file, or to the list, fails verification</li>
   </ul>
-  <aside class="notes"><p>Ask the heading: the question left open two slides back. Press 1: no. Ask: "So what would make a list trustworthy?" Press 2: a signature, and a key from somewhere else. Press 3: what that buys.</p><p>This is the bridge to Session 2: a signed list of file hashes is exactly what OpenSSF Model Signing produces.</p></aside>
+  <aside class="notes"><p>Ask the heading: the question left open after the hashes. Press 1: no. Ask: "So what would make a list trustworthy?" Press 2: a signature, and a key from somewhere else. Press 3: what that buys.</p><p>This is the bridge to Session 2: a signed list of file hashes is exactly what OpenSSF Model Signing produces.</p></aside>
 </section>
 
 <section class="slide" id="check-hash" data-lo="LO5">
@@ -156,7 +156,7 @@ decision   do not admit; obtain from the publisher and verify its signature</cod
     <div class="step c-coral frag" data-frag="c"><b>Bundle</b>list and signature, in one file beside the model</div>
   </div>
   <p class="small mt frag" data-frag="d">Anyone with the matching public key can check the list, and nobody without the private key can make a new one.</p>
-  <aside class="notes"><p>Ask: "The model has forty files. Do we sign forty times?" Press 1: no, one list. Press 2: one signature. Press 3: one file to carry with the model. Press 4: what the pair of keys does.</p><p>This is the format of OpenSSF Model Signing (the model_signing package, from the sigstore/model-transparency project): the signed statement lists each file with its digest under the predicate type https://model_signing/signature/v1.0. Large models hash in parallel, and verification names the file that changed.</p><p>Sources: sigstore/model-transparency README.</p></aside>
+  <aside class="notes"><p>Ask: "Who has ever checked the signature on a download? What did it tell you?" Press 1: forty files still give one list. Press 2: one signature. Press 3: one file to carry with the model. Press 4: what the pair of keys does.</p><p>This is the format of OpenSSF Model Signing (the model_signing package, from the sigstore/model-transparency project): the signed statement lists each file with its digest under the predicate type https://model_signing/signature/v1.0. Large models hash in parallel, and verification names the file that changed.</p><p>Sources: sigstore/model-transparency README.</p></aside>
 </section>
 
 <section class="slide" id="signing-terms" data-lo="LO5">
@@ -190,7 +190,7 @@ decision   do not admit; obtain from the publisher and verify its signature</cod
 
 model_signing.verifying.Config().use_elliptic_key_verifier(
     public_key="key.pub").verify(model, "model.sig")   # raises on failure</code></pre>
-  <aside class="notes"><p>No presses. Ask: "Which of the two key files may leave the signer's machine?" key.pub only. An elliptic key is one common kind of key pair.</p><p>The package used in the course's runs was model-signing 1.1.1 from PyPI; on Windows it also needed pyOpenSSL installed, which the lab environment includes. The same is available as a command: model_signing sign key and model_signing verify key.</p></aside>
+  <aside class="notes"><p>No presses. Point at the two key files: only key.pub ever leaves the signer's machine. An elliptic key is one common kind of key pair.</p><p>The package used in the course's runs was model-signing 1.1.1 from PyPI; on Windows it also needed pyOpenSSL installed, which the lab environment includes. The same is available as a command: model_signing sign key and model_signing verify key.</p></aside>
 </section>
 
 <section class="slide" id="verify-results" data-lo="LO5">
@@ -290,7 +290,7 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
     <li class="frag">The licence is on the <dfn>allow list</dfn>: the licences your organisation accepts (here Apache-2.0, MIT)</li>
     <li class="frag">No file format that runs code when loaded</li>
   </ol>
-  <aside class="notes"><p>Day 2's admission control let requests into the engine; this gate lets models into production. Ask: "You have met everything this gate needs today. What are its four rules?" Presses 1 to 4: one rule each; match them to the room's. Each decision is logged with its reason.</p><p>The allow list is a decision for the postal operator's legal and data governance owners, not for the engineer; the gate enforces what they decided.</p></aside>
+  <aside class="notes"><p>Day 2's admission control let requests into the engine; this gate lets models into production. Ask: "The agenda gave away two reasons to reject, unsigned and unlicensed. What are the other two?" Presses 1 to 4: one rule each; the second and the fourth are the two to find, and both were on this morning's slides. Each decision is logged with its reason.</p><p>The allow list is a decision for the postal operator's legal and data governance owners, not for the engineer; the gate enforces what they decided.</p></aside>
 </section>
 
 <section class="slide" id="licence-gate" data-lo="LO5">
@@ -457,7 +457,7 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
     <div class="card c-coral"><h4>Blocking</h4><p class="small mb0">The model signature. Nobody can show the weights are the publisher's, and Lab 4.1 found a tampered mirror.</p></div>
     <div class="card c-teal frag"><h4><dfn data-term="launch condition|launch conditions">Launch conditions</dfn></h4><p class="small mb0">Busiest-hour load test and per-language quality within 14 days; runbook and quality alerts within 30, each with its proof.</p></div>
   </div>
-  <aside class="notes"><p>Read the blocking card. Ask: "The other four findings do not block. What do you write to the team about each?" Press 1: a date and a proof.</p><p>The relaunch review happens when the blocking item is met. Present it to the head of digital customer services as a path to launch, not a refusal.</p></aside>
+  <aside class="notes"><p>Read the blocking card. Ask: "Take the load test. How many days do you give the team, and what must it show you at the end?" Press 1: our dates; the proof is a replay of the busiest hour with a zone lost.</p><p>The relaunch review happens when the blocking item is met. Present it to the head of digital customer services as a path to launch, not a refusal.</p></aside>
 </section>
 
 <section class="slide" id="capstone-kickoff" data-lo="LO6">

@@ -179,7 +179,7 @@
     <div class="row"><span>Probe counted as a user</span><div class="bar c-purple frag" data-frag="c" style="--w:80%"></div><span class="val frag" data-frag="c">99.06%</span></div>
   </div>
   <p class="small mt">In the log, a 499 is a user who closed the chat; a 429 is the parcel assistant refusing a user. <span class="frag" data-frag="d">Only the 429 is the service's fault.</span></p>
-  <aside class="notes"><p>Ask: "Same log, same day. Which way of counting gives the highest availability, and how far apart are the three?" Presses 1 to 3: one count each. The gap is about two and a half points, with no change to the service.</p><p>Then ask: "A 499 and a 429: which one is the service's fault?" Press 4: the 429.</p><p>Numbers from the Lab 1.2 solution run on requests_day.csv (12,645 user requests and 1,440 probe requests). Bars are scaled from 96% to 99.5% so the gap is visible: say so if asked.</p></aside>
+  <aside class="notes"><p>Ask: "Same log, same day. Which way of counting gives the highest availability, and how far apart are the three?" Presses 1 to 3: one count each. The gap is about two and a half points, with no change to the service.</p><p>Then ask: "A team wants to leave its 429s out as well, like the cancels. Do you let it?" Press 4: no, because refusing a user is the service's own act.</p><p>Numbers from the Lab 1.2 solution run on requests_day.csv (12,645 user requests and 1,440 probe requests). Bars are scaled from 96% to 99.5% so the gap is visible: say so if asked.</p></aside>
 </section>
 
 <section class="slide" id="two-latencies" data-lo="LO1">
@@ -264,7 +264,7 @@ quality_en:   good = passed; valid = graded English answers (random 6%)</code></
     <div class="card c-coral"><h4>Not from last month</h4><p class="small mb0">"We had 99.82%, so the objective is 99.8%." <span class="frag" data-frag="a">That describes the service, not what users need, and one bad day breaks it.</span></p></div>
   </div>
   <div class="callout tip mt frag" data-frag="b"><b>The parcel assistant's four:</b> availability 99.5%; first token within 1,500 ms for 95%; quality 95% for Arabic and 95% for English; all over a rolling 30 days, that is, the last 30 days on any day.</div>
-  <aside class="notes"><p>Read both cards. Ask: "What is wrong with 99.8%? The service has just shown that it can do it." Press 1: the two faults. Press 2: the four objectives of the week.</p><p>The head of digital customer services owns the objectives; you propose them and defend them. History is a sanity check: an objective far above what the service has ever achieved is a wish.</p></aside>
+  <aside class="notes"><p>Read both cards. Ask: "A team sets 99.8% because last month reached it. What happens to that team after its first bad day?" Press 1: the objective breaks, and two faults show. Press 2: the four objectives of the week.</p><p>The head of digital customer services owns the objectives; you propose them and defend them. History is a sanity check: an objective far above what the service has ever achieved is a wish.</p></aside>
 </section>
 
 <section class="slide" id="budget-arithmetic" data-lo="LO1">

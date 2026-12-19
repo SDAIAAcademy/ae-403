@@ -51,7 +51,7 @@
     <div class="card c-coral"><h4>3 · The decision</h4><p class="small mb0">The top three findings, the decision, the conditions. Three minutes.</p></div>
   </div>
   <div class="callout note mt"><b>Peer feedback.</b> After each defence, everyone writes one strength, one question and one suggestion.</div>
-  <aside class="notes"><p>Ten and five minutes is the course's choice for an Expert-level defence with a live diagnosis; the catalog entry does not fix it. Keep the timer visible and stop the talk at ten: a review that cannot be told in ten minutes has not been ranked.</p></aside>
+  <aside class="notes"><p>Ten and five minutes is the course's choice for an Expert-level defence with a live diagnosis. Keep the timer visible and stop the talk at ten: a review that cannot be told in ten minutes has not been ranked.</p></aside>
 </section>
 
 <section class="slide" id="live-fault" data-label="The live fault">
@@ -67,7 +67,7 @@
     <div class="step c-purple"><b>4 · Explain</b>what your review predicted, and what it missed</div>
   </div>
   <div class="callout tip small mt"><b>The reasoning is scored, not the speed.</b> Say what you look at first and why; a wrong first guess that you correct from the data is a good answer.</div>
-  <aside class="notes"><p>This is the authenticity check of the catalog entry. On the supplied service, inject one of the simulator's faults in a notebook the participant can see: <code>s = relia.Service(); s.faults.add("retrieval_outage")</code>, or <code>"retrieval_slow"</code>, or <code>"provider_timeout"</code>; or lose a zone at the busiest hour with <code>relia.zone_loss</code>. On a peer's service, use Toxiproxy for latency or a cut connection, agreed with the owner beforehand. Choose the fault the participant's own review rated lowest: it tests whether the ranking was right.</p></aside>
+  <aside class="notes"><p>The live fault shows that the participant understands the review, not only the document. On the supplied service, inject one of the simulator's faults in a notebook the participant can see: <code>s = relia.Service(); s.faults.add("retrieval_outage")</code>, or <code>"retrieval_slow"</code>, or <code>"provider_timeout"</code>; or lose a zone at the busiest hour with <code>relia.zone_loss</code>. On a peer's service, use Toxiproxy for latency or a cut connection, agreed with the owner beforehand. Choose the fault the participant's own review rated lowest: it tests whether the ranking was right.</p></aside>
 </section>
 
 <section class="slide" id="week-recap" data-label="The week">
@@ -130,7 +130,7 @@
   <ul class="bullets">
     <li><b>The follow-up task:</b> within 30 days, apply one standard from the course to a service in your team or an open-source deployment, and send the evidence</li>
     <li><b>Your review stays yours:</b> keep it reproducible and act on the first condition you named today</li>
-    <li><b>The AE Expert badge:</b> this course is one of the AE-400 courses that help prepare for it</li>
+    <li><b>The AE Expert badge:</b> this course helps you prepare for it</li>
   </ul>
   <aside class="notes"><p>The follow-up task is tracked: agree the date and where the evidence is sent before people leave. One standard is enough: an objective with its alert, an admission limit, a degraded mode, a release gate or model admission.</p></aside>
 </section>

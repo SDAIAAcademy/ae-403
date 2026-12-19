@@ -135,7 +135,7 @@
     <tr><td>quality grading queue</td><td>zone-c</td><td>monitoring</td><td><span class="frag" data-frag="c">users unaffected; the quality indicator goes blind</span></td></tr>
   </table>
   <p class="small mt frag" data-frag="d">Spreading replicas does not spread the index: losing zone-a breaks help answers on every replica.</p>
-  <aside class="notes"><p>Ask, row by row: "This zone is lost. Who notices, and what do they see?" Press 1: the index. Press 2: the database. Press 3: the queue, the subtle one: nobody is hurt, but Day 3's quality alert goes blind, so a regression during the loss would go unseen. Press 4: the lesson.</p><p>From labs/data/dependencies.csv. To close: "Which of the three would you fix first, and who owns it?"</p></aside>
+  <aside class="notes"><p>Ask, row by row: "This zone is lost. What exactly does the person using that part see?" Press 1: the index. Press 2: the database. Press 3: the queue, the subtle one: nobody is hurt, but Day 3's quality alert goes blind, so a regression during the loss would go unseen. Press 4: the lesson.</p><p>From labs/data/dependencies.csv. To close: "Which of the three would you fix first, and who owns it?"</p></aside>
 </section>
 
 <section class="slide" id="capacity-standard" data-lo="LO2">
@@ -198,7 +198,7 @@ review:        monthly, and before any planned sale or campaign</code></pre>
     <div class="step c-coral frag" data-frag="b"><b><dfn data-term="shed|shedding|load shedding">Shed</dfn></b>a full queue refuses at once</div>
   </div>
   <div class="callout tip mt frag"><b>The <dfn data-term="cap|concurrency cap">cap</dfn></b> is how many requests may be in flight: the operating point, 16 per replica.</div>
-  <aside class="notes"><p>Start with the first two steps. Ask: "Who leaves the queue first?" Press 1: release by priority. Ask: "The queue is full and one more request arrives. Let it wait, or turn it away?" Press 2: shedding. Press 3: where the number comes from, the capacity standard of Session 1.</p><p>Depth on priority between workloads in the cluster is in AE-307, and on admission inside the engine in AE-401. Here the cap and the queues sit in front of the service, and the point is the standard: who decides the classes, and what each class is promised.</p></aside>
+  <aside class="notes"><p>Start with the first two steps. Press 1: release, highest priority first. Ask: "The queue is full and one more request arrives. What should happen to it, and how fast?" Press 2: shed, at once. Press 3: where the number comes from, the capacity standard of Session 1.</p><p>Depth on priority between workloads in the cluster is in AE-307, and on admission inside the engine in AE-401. Here the cap and the queues sit in front of the service, and the point is the standard: who decides the classes, and what each class is promised.</p></aside>
 </section>
 
 <section class="slide" id="priority-classes" data-lo="LO2">
@@ -294,7 +294,7 @@ review:        monthly, and before any planned sale or campaign</code></pre>
     <div class="rung c-purple off frag"><b><dfn data-term="cache|cached-answer mode">Cache</dfn></b>answers saved earlier<small>retrieval or model down</small></div>
     <div class="rung c-coral off frag"><b>Template</b>tracking API only<small>no model at all</small></div>
   </div>
-  <aside class="notes"><p>Ask: "The main engine is down. What could the parcel assistant still do for a customer?" Press 1: a smaller model. Press 2: answers saved earlier. Press 3: a fixed sentence with the parcel's status, no model at all.</p><p>Each rung has an entry condition, an exit condition, a measured quality and a message to the user. A mode nobody has measured is a hope, not a design.</p></aside>
+  <aside class="notes"><p>Ask: "What does your own service do today when its main model is down?" Take two answers; often it is an error page. Press 1: a smaller model. Press 2: answers saved earlier. Press 3: a fixed sentence with the parcel's status, no model at all.</p><p>Each rung has an entry condition, an exit condition, a measured quality and a message to the user. A mode nobody has measured is a hope, not a design.</p></aside>
 </section>
 
 <section class="slide" id="fallback-fails-arabic" data-lo="LO3">
@@ -405,7 +405,7 @@ template  enter: engine and fallback both down;   leave: either healthy for 10 m
     <div class="step c-coral frag" data-frag="d"><b>Compare</b>or stop, on an abort condition</div>
   </div>
   <p class="small mt frag" data-frag="e">Chaos Mesh (in a cluster) or Toxiproxy (on a connection) inject faults; the lab's simulator follows the same method.</p>
-  <aside class="notes"><p>Ask: "You want to switch retrieval off for ten minutes in the real service. Besides the hypothesis, what must be written down before you touch it?" Press 1: what normal is. Press 2: the claim. Press 3: one fault, few users. Press 4: the comparison, and when to stop. Press 5: the tools.</p><p>Write the abort condition first. In production the blast radius is one replica's share of traffic behind a flag, never the whole service. The lab's minimum service: tracking answered for 95%, p95 within 5 s, no silent failures.</p></aside>
+  <aside class="notes"><p>Ask: "Who has switched off a part of a live service on purpose? What did you settle before you touched it?" Press 1: what normal is. Press 2: the claim. Press 3: one fault, few users. Press 4: the comparison, and when to stop. Match the answers to the four steps. Press 5: the tools.</p><p>Write the abort condition first. In production the blast radius is one replica's share of traffic behind a flag, never the whole service. The lab's minimum service: tracking answered for 95%, p95 within 5 s, no silent failures.</p></aside>
 </section>
 
 <section class="slide" id="retrieval-outage" data-lo="LO3">
@@ -464,7 +464,7 @@ template  enter: engine and fallback both down;   leave: either healthy for 10 m
     <tr><td>2 + 2 + 2, gateway</td><td class="num"><span class="frag" data-frag="c">98.2%</span></td><td class="num"><span class="frag" data-frag="c">93.3%</span></td><td class="num"><span class="frag" data-frag="c">6.7%</span></td></tr>
   </table>
   <p class="small mt frag" data-frag="d">Yes, with the gateway: it is part of the capacity design, and help questions pay for it.</p>
-  <aside class="notes"><p>Ask: "Can the gateway rescue today's fleet?" Press 1: no, shedding cannot replace 60% of the replicas. Press 2: the row we met in Session 1, just under. Ask: "Now add the gateway. Does tracking pass 95%, and who pays?" Press 3: 98.2%, and 6.7% of help questions shed. Press 4: the verdict.</p><p>Lab 2.4 solution run, 15 minutes of the busiest hour on the survivors. The last row is what the owner signs: during a zone loss about 7% of help questions get a "try again shortly" message.</p></aside>
+  <aside class="notes"><p>Ask: "Can the gateway rescue today's fleet?" Press 1: no, shedding cannot replace 60% of the replicas. Press 2: the row we met in Session 1, just under. Ask: "Now add the gateway. Does tracking pass 95%, and what share of help questions is refused?" Press 3: 98.2%, and 6.7% of help questions shed. Press 4: the verdict.</p><p>Lab 2.4 solution run, 15 minutes of the busiest hour on the survivors. The last row is what the owner signs: during a zone loss about 7% of help questions get a "try again shortly" message.</p></aside>
 </section>
 
 <section class="slide" id="minimum-service" data-lo="LO3">

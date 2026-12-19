@@ -24,7 +24,7 @@
 <section class="slide section" id="s1" data-auto="section" data-session="1"></section>
 
 <section class="slide" id="model-is-files" data-lo="LO5">
-  <div class="kicker">The model supply chain</div>
+  <div class="kicker">From publisher to engine</div>
   <h2>A model is a folder of files from somewhere</h2>
   <div class="flow">
     <div class="step c-navy"><b>Publisher</b>trains and releases</div>
@@ -35,66 +35,66 @@
     <div class="arrow">→</div>
     <div class="step c-coral"><b>Engine</b>loads it for users</div>
   </div>
-  <p class="small mt">Each hop is a place where a file can be swapped: weights, tokenizer, configuration, even the licence.</p>
-  <aside class="notes"><p>Ask the room where their last model came from and whether anyone checked the bytes. Usually the answer is "from the hub, by name". A name is not an identity.</p></aside>
+  <p class="small mt frag">A file can be swapped at each hop: the weights, the configuration, even the licence.</p>
+  <aside class="notes"><p>Walk along the path. Ask: "Where did your last model come from, and did anyone check the bytes?" Usually the answer is "from the hub, by name". A name is not an identity. Press 1: what can happen on the way.</p></aside>
 </section>
 
 <section class="slide" id="what-can-change" data-lo="LO5">
-  <div class="kicker">Where tampering hides</div>
-  <h2>Every file in the folder changes behaviour, not only the weights</h2>
+  <div class="kicker">Inside the folder</div>
+  <h2>Every file in the folder can change behaviour</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-coral"><h4>Weights</h4><p class="small mb0">A changed shard plants a behaviour that only some inputs trigger.</p></div>
-    <div class="card c-amber"><h4>Tokenizer and config</h4><p class="small mb0">A changed vocabulary or setting silently changes every answer.</p></div>
-    <div class="card c-purple"><h4>Loadable code</h4><p class="small mb0">Pickled formats can run code when loaded; safetensors stores tensors only.</p></div>
+    <div class="card c-coral"><h4>Weights</h4><p class="small mb0 frag" data-frag="a">One changed <dfn>shard</dfn> (a part of the weights) plants a behaviour that only some inputs trigger.</p></div>
+    <div class="card c-amber"><h4>Tokenizer and config</h4><p class="small mb0 frag" data-frag="b">A changed vocabulary or setting silently changes every answer.</p></div>
+    <div class="card c-purple"><h4>Loadable code</h4><p class="small mb0 frag" data-frag="c">Pickled formats can run code when loaded; safetensors stores numbers only.</p></div>
   </div>
-  <aside class="notes"><p>The stretch of Lab 4.1 asks which extensions an admission policy should refuse; Lab 4.3's gate refuses .bin, .pt, .pkl and .pickle.</p></aside>
+  <aside class="notes"><p>Ask for each card: "Somebody changes this one file. What do users see?" Press 1: the weights; nothing, until the trigger comes. Press 2: the tokenizer, which cuts text into tokens, and the settings. Press 3: the worst case, code on your own machine.</p><p>The stretch of Lab 4.1 asks which extensions an admission policy should refuse; Lab 4.3's gate refuses .bin, .pt, .pkl and .pickle.</p></aside>
 </section>
 
 <section class="slide" id="hash-explained" data-lo="LO5">
-  <div class="kicker">Hashes</div>
-  <h2>A hash is a fingerprint of a file's bytes</h2>
+  <div class="kicker">A fingerprint</div>
+  <h2>A <dfn data-term="hash|digest|SHA-256">hash</dfn> is a fingerprint of a file's bytes</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>Same bytes, same hash</h4><p class="small mb0">On any computer, every time: so two parties can compare files without sending them.</p></div>
-    <div class="card c-coral"><h4>One byte changed</h4><p class="small mb0">A completely different hash, with no pattern that shows where the change is.</p></div>
-    <div class="card c-purple"><h4>One way only</h4><p class="small mb0">Nobody can rebuild the file from its hash, or in practice make another file with the same hash.</p></div>
+    <div class="card c-teal"><h4>Same bytes, same hash</h4><p class="small mb0">On any computer: two parties can compare files without sending them.</p></div>
+    <div class="card c-coral frag"><h4>One byte changed</h4><p class="small mb0">A completely different hash, with no pattern that shows where the change is.</p></div>
+    <div class="card c-purple frag"><h4>One way only</h4><p class="small mb0">Nobody can rebuild the file from its hash, or in practice make another file with the same hash.</p></div>
   </div>
-  <p class="small mt">SHA-256 gives 64 hexadecimal characters per file. Lab 4.1 computes one for every file and compares it with the publisher's list.</p>
-  <aside class="notes"><p>Participants know hashes; the point for the review is what a hash can and cannot prove, which the next slides build. SHA-256 is the algorithm the publishers' lists and the bill of materials use in the labs.</p></aside>
+  <p class="small mt frag">SHA-256, the method used here, gives 64 characters per file. A hash is also called a digest.</p>
+  <aside class="notes"><p>Read the first card. Ask: "One byte in a file of several gigabytes changes. How much of the hash changes?" Press 1: all of it. Press 2: one way. Press 3: the names used from now on.</p><p>Many participants know hashes; the point for the review is what a hash can and cannot prove, which the next slides build. SHA-256 is the algorithm the publishers' lists and the bill of materials use in the labs.</p></aside>
 </section>
 
 <section class="slide" id="provenance-record" data-lo="LO5">
-  <div class="kicker">Lab 4.1 · provenance</div>
-  <h2>Three candidate fallback models, three provenance records</h2>
+  <div class="kicker">Three candidate fallback models</div>
+  <h2><dfn data-term="provenance">Provenance</dfn> is the record of where a file came from</h2>
   <table class="t small">
     <tr><th>Artefact</th><th>Publisher</th><th>Obtained from</th><th>Licence</th></tr>
     <tr><td><code>assistant-small-v1</code></td><td>the operator's ML platform team</td><td>the publisher</td><td>Apache-2.0</td></tr>
     <tr><td><code>assistant-small-v1-mirror</code></td><td>the operator's ML platform team</td><td>a third-party mirror</td><td>Apache-2.0</td></tr>
     <tr><td><code>assistant-tiny-q4</code></td><td>an external research group</td><td>the publisher</td><td>research use only</td></tr>
   </table>
-  <aside class="notes"><p>Each record also lists the publisher's SHA-256 for every file. The weight files are random bytes for the course, not a model: the integrity questions do not depend on what the bytes mean.</p></aside>
+  <aside class="notes"><p>No presses. Ask: "One minute, in pairs: which of the three worries you, and why?" Take two answers and do not judge them; the next slide and Session 3 do.</p><p>Each record also lists the publisher's SHA-256 for every file. The weight files are random bytes for the course, not a model: the integrity questions do not depend on what the bytes mean.</p></aside>
 </section>
 
 <section class="slide" id="hash-finding" data-lo="LO5">
-  <div class="kicker">Lab 4.1 · the finding</div>
-  <h2>One shard of the mirrored copy is not what the publisher released</h2>
-  <pre class="code s" data-file="Lab 4.1 finding"><code>artefact   assistant-small-v1-mirror
+  <div class="kicker">Every file of the three, hashed</div>
+  <h2>Do the files match the publisher's list?</h2>
+  <pre class="code s frag" data-frag="a" data-file="Lab 4.1 finding"><code>artefact   assistant-small-v1-mirror
 file       model-00002-of-00002.safetensors
 expected   be1f25b1cc7b4c31...
 found      eff1f6fb22ae544a...
 decision   do not admit; obtain from the publisher and verify its signature</code></pre>
-  <p class="small mt">64 bytes of 24,576 differ. A hash proves the bytes differ, not who changed them or why.</p>
-  <aside class="notes"><p>The mirror's record lists the publisher's hashes, correctly: only hashing the received file shows the change. Ask: what if the mirror had changed the list too? That question is the next session.</p></aside>
+  <p class="small mt frag" data-frag="b">64 bytes of 24,576 differ. A hash proves the bytes differ, not who changed them or why.</p>
+  <aside class="notes"><p>Ask the heading; hands up for each of the three artefacts. Press 1: one shard of one artefact does not match. Ask: "Has the mirror attacked us?" Press 2: we cannot say that.</p><p>The mirror's record lists the publisher's hashes, correctly: only hashing the received file shows the change. A question to leave open: what if the mirror had changed the list too?</p></aside>
 </section>
 
 <section class="slide" id="pin-revision" data-lo="LO5">
-  <div class="kicker">Pinning</div>
-  <h2>Pin a model by its exact revision, never by its name</h2>
+  <div class="kicker">Asking for the same files twice</div>
+  <h2><dfn data-term="pin|pinning">Pin</dfn> a model by its exact revision, never by its name</h2>
   <ul class="bullets">
     <li>A name or a branch such as "main" can point to different files tomorrow</li>
-    <li>The provenance record holds the source, the exact revision and every file's hash</li>
-    <li>The pipeline downloads that revision only; a new revision needs a new review</li>
+    <li class="frag">The provenance record holds the source, the exact revision and every file's hash</li>
+    <li class="frag">The pipeline downloads that revision only; a new revision needs a new review</li>
   </ul>
-  <aside class="notes"><p>Model hubs built on git let you name a commit. A commit's files cannot change; a branch can move to new files at any time. The same rule holds for container images: pin by digest, not by tag.</p><p>Pinning makes the download repeatable. It does not prove the files are the publisher's: that still needs the hash check and, in Session 2, the signature.</p></aside>
+  <aside class="notes"><p>Read the first line. Ask: "What would you write down today, so that a colleague gets exactly these files next year?" Press 1: three things. Press 2: what the pipeline does with them.</p><p>Model hubs built on git let you name a commit. A commit's files cannot change; a branch can move to new files at any time. The same rule holds for container images: pin by digest, not by tag.</p><p>Pinning makes the download repeatable. It does not prove the files are the publisher's: that still needs the hash check and, in Session 2, the signature.</p></aside>
 </section>
 
 <section class="slide" id="verify-at-load" data-lo="LO5">
@@ -102,22 +102,22 @@ decision   do not admit; obtain from the publisher and verify its signature</cod
   <h2>Check the bytes at every hop, not only at download</h2>
   <ul class="bullets">
     <li>At download: hashes against the publisher's list, as in Lab 4.1</li>
-    <li>At admission: the release gate of Session 3</li>
-    <li>At load: the serving start-up checks the folder before the engine reads it</li>
-    <li>A copy changed between two hops fails at the next check</li>
+    <li class="frag">At admission: the release gate of Session 3</li>
+    <li class="frag">At load: the serving start-up checks the folder before the engine reads it</li>
   </ul>
-  <aside class="notes"><p>Storage, caches and node disks between the registry and the engine are hops too, as the first slide of the day showed. The check at load costs one read of the files, which the engine makes anyway.</p><p>If the check at load fails, the replica must not start: a replica that serves an unchecked model is worse than one fewer replica, and Day 2's headroom covers a missing one.</p></aside>
+  <p class="small mt frag">A copy changed between two hops fails at the next check.</p>
+  <aside class="notes"><p>Ask: "The download was clean. Where else on the path could a file still change?" Press 1: before it enters production. Press 2: when the engine starts. Press 3: why three checks.</p><p>Storage, caches and node disks between the registry and the engine are hops too. The check at load costs one read of the files, which the engine makes anyway.</p><p>If the check at load fails, the replica must not start: a replica that serves an unchecked model is worse than one fewer replica, and Day 2's headroom covers a missing one.</p></aside>
 </section>
 
 <section class="slide" id="hash-list-limit" data-lo="LO5">
   <div class="kicker">What goes wrong</div>
-  <h2>A hash list from the same place as the files proves nothing</h2>
+  <h2>The list sits beside the files on the mirror. Does it help?</h2>
   <ul class="bullets">
-    <li>Whoever can change a shard on a mirror can change the list beside it</li>
-    <li>The list must be signed by the publisher, and the key must reach you another way</li>
-    <li>Then a change to any file, or to the list, fails verification</li>
+    <li class="frag">No: whoever can change a shard on a mirror can change the list beside it</li>
+    <li class="frag">The publisher must sign the list, and the key must reach you another way</li>
+    <li class="frag">Then a change to any file, or to the list, fails verification</li>
   </ul>
-  <aside class="notes"><p>This is the bridge to Session 2: a signed manifest of file hashes is exactly what OpenSSF Model Signing produces.</p></aside>
+  <aside class="notes"><p>Ask the heading: the question left open two slides back. Press 1: no. Ask: "So what would make a list trustworthy?" Press 2: a signature, and a key from somewhere else. Press 3: what that buys.</p><p>This is the bridge to Session 2: a signed list of file hashes is exactly what OpenSSF Model Signing produces.</p></aside>
 </section>
 
 <section class="slide" id="check-hash" data-lo="LO5">
@@ -145,17 +145,18 @@ decision   do not admit; obtain from the publisher and verify its signature</cod
 
 <section class="slide" id="signed-manifest" data-lo="LO5">
   <div class="kicker">Model signing</div>
-  <h2>Sign a manifest of every file's hash, not one archive</h2>
+  <h2>A <dfn data-term="signature|digital signature|signed manifest">signature</dfn> on one list covers every file in the folder</h2>
   <div class="flow">
     <div class="step c-navy"><b>Hash</b>every file in the folder</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>Statement</b>an in-toto list of files and digests</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>Sign</b>the statement, in a signing envelope</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>Bundle</b>a Sigstore bundle beside the model</div>
+    <div class="arrow frag" data-frag="a">→</div>
+    <div class="step c-teal frag" data-frag="a"><b>List</b>the manifest: each file and its digest</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-cyan frag" data-frag="b"><b>Sign</b>the list, with the publisher's private key</div>
+    <div class="arrow frag" data-frag="c">→</div>
+    <div class="step c-coral frag" data-frag="c"><b>Bundle</b>list and signature, in one file beside the model</div>
   </div>
-  <aside class="notes"><p>This is the format of OpenSSF Model Signing (the model_signing package, from the sigstore/model-transparency project): the signed statement lists each file with its digest under the predicate type https://model_signing/signature/v1.0. Large models hash in parallel, and verification names the file that changed.</p><p>Sources: sigstore/model-transparency README.</p></aside>
+  <p class="small mt frag" data-frag="d">Anyone with the matching public key can check the list, and nobody without the private key can make a new one.</p>
+  <aside class="notes"><p>Ask: "The model has forty files. Do we sign forty times?" Press 1: no, one list. Press 2: one signature. Press 3: one file to carry with the model. Press 4: what the pair of keys does.</p><p>This is the format of OpenSSF Model Signing (the model_signing package, from the sigstore/model-transparency project): the signed statement lists each file with its digest under the predicate type https://model_signing/signature/v1.0. Large models hash in parallel, and verification names the file that changed.</p><p>Sources: sigstore/model-transparency README.</p></aside>
 </section>
 
 <section class="slide" id="signing-terms" data-lo="LO5">
@@ -163,57 +164,56 @@ decision   do not admit; obtain from the publisher and verify its signature</cod
   <h2>Each name is one layer around the list of hashes</h2>
   <table class="t small">
     <tr><th>Name</th><th>What it is</th></tr>
-    <tr><td>in-toto statement</td><td>a standard record that names the files and their digests</td></tr>
-    <tr><td>DSSE (Dead Simple Signing Envelope)</td><td>the wrapper that carries the statement and its signature</td></tr>
-    <tr><td>Sigstore bundle</td><td>one file with the envelope and what a verifier needs to check it</td></tr>
-    <tr><td>OpenSSF Model Signing</td><td>the library and format that sign a whole model folder this way</td></tr>
+    <tr><td>in-toto statement</td><td><span class="frag" data-frag="a">a standard record that names the files and their digests</span></td></tr>
+    <tr><td>DSSE (Dead Simple Signing Envelope)</td><td><span class="frag" data-frag="b">the wrapper that carries the statement and its signature</span></td></tr>
+    <tr><td>Sigstore bundle</td><td><span class="frag" data-frag="c">one file with the envelope and what a verifier needs to check it</span></td></tr>
+    <tr><td>OpenSSF Model Signing</td><td><span class="frag" data-frag="d">the library and format that sign a whole model folder this way</span></td></tr>
   </table>
-  <p class="small mt">Why a manifest and not one archive: the engine loads the folder, so each file it loads must be checked.</p>
-  <aside class="notes"><p>The names matter because a team's evidence will use them: "we have a DSSE envelope" means a signed statement exists, not that anyone verified it against a trusted key. Ask for the verification log, not the file.</p></aside>
+  <aside class="notes"><p>The last slide showed the steps; these are the names a team will use for them. Presses 1 to 4: one name each; point back to the step it belongs to. Then ask: "A team tells you: we have a DSSE envelope. What do you ask for next?" The verification log.</p><p>An envelope means a signed statement exists, not that anyone verified it against a trusted key. Why a list and not one archive: the engine loads the folder, so each file it loads must be checked.</p></aside>
 </section>
 
 <section class="slide" id="key-or-keyless" data-lo="LO5">
   <div class="kicker">Two ways to sign</div>
-  <h2>Sign with a key you guard, or keylessly with an identity</h2>
+  <h2>Sign with a key you guard, or <dfn data-term="keyless signing|keylessly">keylessly</dfn> with an identity</h2>
   <div class="cols cols-2">
-    <div class="card c-teal"><h4>A key</h4><p class="small mb0">An elliptic-curve key pair. Verification needs the public key from a trusted channel. The lab uses this: no account, no network.</p></div>
-    <div class="card c-purple"><h4>Keyless (Sigstore)</h4><p class="small mb0">A short-lived certificate for a sign-in identity, recorded in a public transparency log. Verification names the identity and its provider.</p></div>
+    <div class="card c-teal frag"><h4>A key</h4><p class="small mb0">A private and a public key. Verification needs the public key from a trusted channel. The lab uses this: no account, no network.</p></div>
+    <div class="card c-purple frag"><h4>Keyless (Sigstore)</h4><p class="small mb0">A short-lived certificate for a sign-in identity, recorded in a public log. Verification names the identity and its provider.</p></div>
   </div>
-  <aside class="notes"><p>The model_signing tool also supports certificates and hardware keys through PKCS #11. For a government service, where the key lives (a hardware module, the cloud provider's key service) is a control the NCA Cloud Cybersecurity Controls care about: name it in the review.</p></aside>
+  <aside class="notes"><p>Press 1: the key. Ask: "What is the weak point of this way of signing?" Guarding the key for years. Press 2: the other way, with nothing to guard. Then ask: "Which would your organisation choose, and who would object?"</p><p>The model_signing tool also supports certificates and hardware keys through PKCS #11. For a government service, where the key lives (a hardware module, the cloud provider's key service) is a control the NCA Cloud Cybersecurity Controls care about: name it in the review.</p></aside>
 </section>
 
 <section class="slide" id="sign-code" data-lo="LO5">
-  <div class="kicker">Lab 4.2</div>
-  <h2>Three lines sign; three lines verify</h2>
+  <div class="kicker">In code</div>
+  <h2>Two lines sign; two lines verify</h2>
   <pre class="code s" data-file="Lab 4.2"><code>model_signing.signing.Config().use_elliptic_key_signer(
     private_key="key.priv").sign(model, "model.sig")
 
 model_signing.verifying.Config().use_elliptic_key_verifier(
     public_key="key.pub").verify(model, "model.sig")   # raises on failure</code></pre>
-  <aside class="notes"><p>The package used in the course's runs was model-signing 1.1.1 from PyPI; on Windows it also needed pyOpenSSL installed, which the lab environment includes. The same is available as a command: model_signing sign key and model_signing verify key.</p></aside>
+  <aside class="notes"><p>No presses. Ask: "Which of the two key files may leave the signer's machine?" key.pub only. An elliptic key is one common kind of key pair.</p><p>The package used in the course's runs was model-signing 1.1.1 from PyPI; on Windows it also needed pyOpenSSL installed, which the lab environment includes. The same is available as a command: model_signing sign key and model_signing verify key.</p></aside>
 </section>
 
 <section class="slide" id="verify-results" data-lo="LO5">
-  <div class="kicker">Lab 4.2 · results</div>
-  <h2>Change one character, or use another key, and verification fails</h2>
+  <div class="kicker">Three checks</div>
+  <h2>What does the verifier say?</h2>
   <table class="t small">
     <tr><th>Check</th><th>Result</th></tr>
-    <tr><td>signed folder, signer's public key</td><td>verified</td></tr>
-    <tr class="hl"><td><code>tokenizer.json</code> with one number changed</td><td>signature mismatch: hash mismatch for tokenizer.json</td></tr>
-    <tr class="hl"><td>original folder, a different public key</td><td>key mismatch</td></tr>
+    <tr><td>signed folder, signer's public key</td><td><span class="frag" data-frag="a">verified</span></td></tr>
+    <tr><td><code>tokenizer.json</code> with one number changed</td><td><span class="frag" data-frag="b">signature mismatch: hash mismatch for tokenizer.json</span></td></tr>
+    <tr><td>original folder, a different public key</td><td><span class="frag" data-frag="c">key mismatch</span></td></tr>
   </table>
-  <aside class="notes"><p>The error names the file: that is the value of a per-file manifest. Restore the file and it verifies again.</p></aside>
+  <aside class="notes"><p>Ask for each row: "Pass or fail, and what will the message tell you?" Press 1: it passes. Press 2: it fails and names the file, which is the value of a list per file. Press 3: it fails although no file changed.</p><p>Restore the file and it verifies again. Lab 4.2 runs all three.</p></aside>
 </section>
 
 <section class="slide" id="key-custody" data-lo="LO5">
   <div class="kicker">The release key</div>
   <h2>Guard the release key like access to production</h2>
   <ul class="bullets">
-    <li>The private key lives in a hardware module or the cloud's key service, never in a repository</li>
-    <li>Only the release pipeline can sign with it; nobody can export it</li>
-    <li>Every signature is logged: which folder, which pipeline run, and when</li>
+    <li class="frag">The private key lives in a hardware module or the cloud's key service, never in a repository</li>
+    <li class="frag">Only the release pipeline can sign with it; nobody can export it</li>
+    <li class="frag">Every signature is logged: which folder, which pipeline run, and when</li>
   </ul>
-  <aside class="notes"><p>Lab 4.2 writes a private key to the artifacts folder only because it is a lab, and the lab checks that git ignores that folder. In production, anyone who can use the key can make any folder pass the gate.</p><p>The signing log is the evidence a reviewer asks for: a signature with no matching pipeline run is a finding.</p></aside>
+  <aside class="notes"><p>Ask: "Where should the private key live, and who may use it?" Press 1: where. Press 2: who. Ask: "How would you notice that somebody misused it?" Press 3: the log.</p><p>Lab 4.2 writes a private key to the artifacts folder only because it is a lab, and the lab checks that git ignores that folder. In production, anyone who can use the key can make any folder pass the gate.</p><p>The signing log is the evidence a reviewer asks for: a signature with no matching pipeline run is a finding.</p></aside>
 </section>
 
 <section class="slide" id="key-rotation" data-lo="LO5">
@@ -221,25 +221,25 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
   <h2>Plan for a leaked key before one leaks</h2>
   <ul class="bullets">
     <li>The pipeline trusts a short list of public keys, each with a start and an end date</li>
-    <li>Rotate on a schedule: new releases are signed with the new key</li>
-    <li>If a key leaks, remove it from the list at once</li>
-    <li>Then re-sign every model still in service, after checking its files against their recorded hashes</li>
+    <li class="frag"><dfn data-term="key rotation|rotate">Rotate</dfn> on a schedule: new releases are signed with a new key</li>
+    <li class="frag">If a key leaks, remove it from the list at once</li>
+    <li class="frag">Then re-sign every model still in service, after checking its files against their recorded hashes</li>
   </ul>
-  <aside class="notes"><p>The hash check before re-signing matters: re-signing files that were changed while the key was exposed would give a planted change a fresh, valid signature.</p><p>Keyless signing avoids long-lived keys, but moves the trust to the identity: the verifier must check which identity and which provider signed.</p></aside>
+  <aside class="notes"><p>Read the first line. Ask: "Why does each key have an end date?" Press 1: rotation. Ask: "The key leaked this morning. What are your first two steps?" Press 2. Press 3.</p><p>The hash check before re-signing matters: re-signing files that were changed while the key was exposed would give a planted change a fresh, valid signature.</p><p>Keyless signing avoids long-lived keys, but moves the trust to the identity: the verifier must check which identity and which provider signed.</p></aside>
 </section>
 
 <section class="slide" id="what-signature-proves" data-lo="LO5">
   <div class="kicker">Limits</div>
-  <h2>A signature proves who signed which bytes, nothing more</h2>
+  <h2>The signature is valid. What has been proved?</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li><b>Proves:</b> every file is what the key holder signed</li>
-      <li><b>Does not prove:</b> that the model is good, safe or free of planted behaviour</li>
-      <li><b>Does not prove:</b> that you may use it: licences are a separate rule</li>
+      <li class="frag"><b>Proved:</b> every file is what the key holder signed</li>
+      <li class="frag"><b>Not proved:</b> that the model is good, safe or free of planted behaviour</li>
+      <li class="frag"><b>Not proved:</b> that you may use it: licences are a separate rule</li>
     </ul>
-    <div class="card c-coral flat"><h4>Where the key comes from</h4><p class="small mb0">The pipeline holds the trusted public key. A key shipped beside the model can be replaced with the model.</p></div>
+    <div class="card c-coral flat frag"><h4>Where the key comes from</h4><p class="small mb0">The pipeline holds the trusted public key. A key shipped beside the model can be replaced with the model.</p></div>
   </div>
-  <aside class="notes"><p>Ask: which of Day 3's problems would a signature have caught? None: v2.4 was signed and broken. Integrity and quality are different gates.</p></aside>
+  <aside class="notes"><p>Ask the heading and write the room's claims on the board. Press 1: the only thing proved. Press 2, Press 3: cross out the claims that fall. Press 4: and even the first depends on the key.</p><p>To close: "Which of Day 3's problems would a signature have caught?" None: v2.4 was signed and broken. Integrity and quality are different gates.</p></aside>
 </section>
 
 <section class="slide" id="check-signature" data-lo="LO5">
@@ -266,8 +266,8 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
 <section class="slide" id="ml-bom" data-lo="LO5">
-  <div class="kicker">Bills of materials</div>
-  <h2>A machine learning bill of materials says what the release contains</h2>
+  <div class="kicker">What is inside?</div>
+  <h2>A <dfn data-term="bill of materials|bills of materials|BOM|ML-BOM">bill of materials</dfn> (BOM) says what the release contains</h2>
   <pre class="code s" data-file="assistant-small-v1.cdx.json (Lab 4.3)"><code>"components": [{
   "type": "machine-learning-model", "name": "assistant-small-v1",
   "publisher": "the operator's ML platform team",
@@ -276,20 +276,21 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
   "components": [{"type": "file", "name": "model-00001-of-00002.safetensors",
                   "hashes": [{"alg": "SHA-256", "content": "750bb039..."}]}]
 }]</code></pre>
-  <p class="small mt">CycloneDX is an open standard for a bill of materials (BOM); its machine learning profile adds the model card. Each file hash in the BOM must equal the digest in the signed manifest.</p>
-  <aside class="notes"><p>CycloneDX supports machine learning models as a component type with a model card. The lab's BOM validates against the CycloneDX 1.7 schema with cyclonedx-python-lib; the current specification release is 1.7.2.</p><p>Sources: CycloneDX ML-BOM capability page; CycloneDX specification releases.</p></aside>
+  <p class="small mt">The format is CycloneDX, an open standard; its machine learning profile (ML-BOM) adds the model card.</p>
+  <p class="small frag">Each file hash in the BOM must equal the digest in the signed manifest.</p>
+  <aside class="notes"><p>Think of the list of ingredients on a food package. Ask: "Which lines here could a program check, and against what?" Press 1: the hashes, against the list signed in Session 2. The licence comes on the next slides.</p><p>CycloneDX supports machine learning models as a component type with a model card. The lab's BOM validates against the CycloneDX 1.7 schema with cyclonedx-python-lib; the current specification release is 1.7.2.</p><p>Sources: CycloneDX ML-BOM capability page; CycloneDX specification releases.</p></aside>
 </section>
 
 <section class="slide" id="admission-rules" data-lo="LO5">
-  <div class="kicker">The admission gate</div>
-  <h2>Four rules, all of which must pass, each logged with its reason</h2>
+  <div class="kicker">Who may enter production</div>
+  <h2>The <dfn>admission gate</dfn> has four rules, and all must pass</h2>
   <ol class="bullets">
-    <li>The signature verifies with the release key the pipeline holds</li>
-    <li>The bill of materials validates, and its hashes equal the signed digests</li>
-    <li>The licence is on the allow list (Apache-2.0, MIT)</li>
-    <li>No file format that runs code when loaded</li>
+    <li class="frag">The signature verifies with the release key the pipeline holds</li>
+    <li class="frag">The bill of materials validates, and its hashes equal the signed digests</li>
+    <li class="frag">The licence is on the <dfn>allow list</dfn>: the licences your organisation accepts (here Apache-2.0, MIT)</li>
+    <li class="frag">No file format that runs code when loaded</li>
   </ol>
-  <aside class="notes"><p>The allow list is a decision for the postal operator's legal and data governance owners, not for the engineer; the gate enforces what they decided. Ask the room what their allow list would contain.</p></aside>
+  <aside class="notes"><p>Day 2's admission control let requests into the engine; this gate lets models into production. Ask: "You have met everything this gate needs today. What are its four rules?" Presses 1 to 4: one rule each; match them to the room's. Each decision is logged with its reason.</p><p>The allow list is a decision for the postal operator's legal and data governance owners, not for the engineer; the gate enforces what they decided.</p></aside>
 </section>
 
 <section class="slide" id="licence-gate" data-lo="LO5">
@@ -297,23 +298,23 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
   <h2>A licence is a rule the gate checks, not a note in a document</h2>
   <ul class="bullets">
     <li>A research-only licence forbids use in a production service, however good the model is</li>
-    <li>Apache-2.0 and MIT allow commercial use with notice; other model licences limit the use or the users</li>
-    <li>Legal decides the allow list once; the gate reads the licence from the bill of materials on every release</li>
+    <li class="frag">Apache-2.0 and MIT allow commercial use with notice; other model licences limit the use or the users</li>
+    <li class="frag">Legal decides the allow list once; the gate reads the licence from the bill of materials on every release</li>
   </ul>
-  <p class="small mt">Why at the gate: a licence breach found after launch means withdrawing the model, not fixing it.</p>
-  <aside class="notes"><p>The course is not legal advice: the allow list is the legal team's decision, and the reliability standard only requires that the gate enforce it and log the result. Ask: who in your organisation owns the allow list today?</p></aside>
+  <p class="small mt frag">A licence breach found after launch means withdrawing the model, not fixing it.</p>
+  <aside class="notes"><p>Read the first line. Press 1: what the two allowed licences give. Ask: "Who in your organisation owns the allow list today?" Press 2: who decides and who checks. Press 3: why at the gate and not later.</p><p>The course is not legal advice: the allow list is the legal team's decision, and the reliability standard only requires that the gate enforce it and log the result.</p></aside>
 </section>
 
 <section class="slide" id="gate-run" data-lo="LO5">
-  <div class="kicker">Lab 4.3 · the pipeline run</div>
-  <h2>The gate admits one artefact and rejects two, for different reasons</h2>
+  <div class="kicker">The pipeline run</div>
+  <h2>Which of our three candidates does the gate admit?</h2>
   <table class="t small">
     <tr><th>Artefact</th><th>Signature</th><th>Bill of materials</th><th>Licence</th><th>Decision</th></tr>
-    <tr class="hl"><td>assistant-small-v1</td><td>verified</td><td>matches</td><td>Apache-2.0</td><td>admit</td></tr>
-    <tr><td>assistant-small-v1-mirror</td><td>mismatch</td><td>shard 2 differs</td><td>Apache-2.0</td><td>reject</td></tr>
-    <tr><td>assistant-tiny-q4</td><td>verified</td><td>matches</td><td>research only</td><td>reject</td></tr>
+    <tr><td>assistant-small-v1</td><td><span class="frag" data-frag="a">verified</span></td><td><span class="frag" data-frag="a">matches</span></td><td>Apache-2.0</td><td><span class="frag" data-frag="a">admit</span></td></tr>
+    <tr><td>assistant-small-v1-mirror</td><td><span class="frag" data-frag="b">mismatch</span></td><td><span class="frag" data-frag="b">shard 2 differs</span></td><td>Apache-2.0</td><td><span class="frag" data-frag="b">reject</span></td></tr>
+    <tr><td>assistant-tiny-q4</td><td><span class="frag" data-frag="c">verified</span></td><td><span class="frag" data-frag="c">matches</span></td><td>research only</td><td><span class="frag" data-frag="c">reject</span></td></tr>
   </table>
-  <aside class="notes"><p>The log, one JSON line per artefact, is the evidence LO5 asks for. The research model is intact and signed: integrity is not permission.</p></aside>
+  <aside class="notes"><p>Ask for each row a decision and the rule that decides it. Press 1: admitted. Press 2: the changed shard of this morning fails two rules. Press 3: intact and signed, and still rejected: integrity is not permission.</p><p>The log, one JSON line per artefact, is the evidence your capstone shows for release integrity. Figures from Lab 4.3.</p></aside>
 </section>
 
 <section class="slide" id="cluster-admission" data-lo="LO5">
@@ -326,7 +327,7 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
       annotations:
         models.example/signature: "verified"
         models.example/licence: "Apache-2.0 | MIT"</code></pre>
-  <aside class="notes"><p>Kyverno is one example of an admission controller; current Kyverno documents failureAction per validate rule (the older spec.validationFailureAction is deprecated). The cluster trusts the gate's annotations: who may write them is itself a control to review.</p><p>Sources: Kyverno documentation, Validate Rules.</p></aside>
+  <aside class="notes"><p>No presses. A pod is the unit the cluster starts; an annotation is a label on it. Ask: "This rule trusts two labels. How would you get a bad model past it?" Write the labels yourself: so who may write them is itself a control to review.</p><p>Kyverno is one example of an admission controller; current Kyverno documents failureAction per validate rule (the older spec.validationFailureAction is deprecated).</p><p>Sources: Kyverno documentation, Validate Rules.</p></aside>
 </section>
 
 <section class="slide" id="bom-with-release" data-lo="LO5">
@@ -334,21 +335,21 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
   <h2>Keep the bill of materials with the release record</h2>
   <ul class="bullets">
     <li>Store the BOM, the signature bundle and the gate log under the release's version</li>
-    <li>An incident review can then say which files were serving at each minute</li>
-    <li>When a component turns out faulty, or its licence changes, search the BOMs for every release that uses it</li>
+    <li class="frag">An incident review can then say which files were serving at each minute</li>
+    <li class="frag">When a component turns out faulty, or its licence changes, search the BOMs for every release that uses it</li>
   </ul>
-  <aside class="notes"><p>The search is the main return on a BOM: "where do we run this file?" gets an answer in minutes, not days. Day 3's timeline would have named v2.4's files from the record instead of from memory.</p><p>The BOMs are classified data too: they name suppliers, versions and keys (two slides on).</p></aside>
+  <aside class="notes"><p>Read the first line. Ask: "Who will open these records a year from now, and to answer what?" Press 1: the incident review. Press 2: the search.</p><p>The search is the main return on a BOM: "where do we run this file?" gets an answer in minutes, not days. Day 3's timeline would have named v2.4's files from the record instead of from memory.</p><p>The BOMs are classified data too: they name suppliers, versions and keys (two slides on).</p></aside>
 </section>
 
 <section class="slide" id="gate-fails-closed" data-lo="LO5">
   <div class="kicker">When the gate breaks</div>
-  <h2>The gate fails closed: no verdict means no admission</h2>
+  <h2>The verifier crashes during a release. Admit or reject?</h2>
   <ul class="bullets">
-    <li>If the verifier crashes, times out or cannot read the BOM, the decision is reject, with that reason</li>
-    <li>An emergency override needs two roles to approve, and is logged and reviewed</li>
-    <li>Start in audit mode: log what the gate would refuse for a week, then enforce</li>
+    <li class="frag">Reject, with that reason: the gate <dfn data-term="fails closed|fail closed">fails closed</dfn>, so no verdict means no admission</li>
+    <li class="frag">An emergency override needs two roles to approve, and is logged and reviewed</li>
+    <li class="frag">Start in <dfn>audit mode</dfn>: log what the gate would refuse for a week, then enforce</li>
   </ul>
-  <aside class="notes"><p>Kyverno names the two settings Audit and Enforce: Audit reports a violation and lets the resource through; Enforce blocks it. A week in Audit shows what Enforce would have broken.</p><p>An override that nobody reviews becomes the normal path. Count overrides in the monthly service review.</p></aside>
+  <aside class="notes"><p>Take a vote on the heading. Press 1: reject; the same when the verifier times out or cannot read the BOM. Ask: "And when the release is the fix for a running incident?" Press 2: an override, by two roles. Ask: "How do you switch on such a strict gate without stopping every team on day one?" Press 3.</p><p>Kyverno names the two settings Audit and Enforce: Audit reports a violation and lets the resource through; Enforce blocks it. A week in Audit shows what Enforce would have broken.</p><p>An override that nobody reviews becomes the normal path. Count overrides in the monthly service review.</p></aside>
 </section>
 
 <section class="slide" id="classification-note" data-lo="LO5">
@@ -356,10 +357,10 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
   <h2>The model's records are classified data too</h2>
   <ul class="bullets">
     <li>Admission logs and bills of materials name suppliers, versions and keys: classify them before sharing</li>
-    <li>Telemetry with answers can hold personal data: it inherits the answers' classification</li>
-    <li>Where the release key and the model store live is a cloud control to review</li>
+    <li class="frag">Telemetry with answers can hold personal data: it inherits the answers' classification</li>
+    <li class="frag">Where the release key and the model store live is a cloud control to review</li>
   </ul>
-  <aside class="notes"><p>The NDMO Data Classification Policy defines four levels (Top Secret, Secret, Restricted, Public) by the impact of disclosure; the NCA Cloud Cybersecurity Controls apply to services hosted in the cloud. Name the classification of each artefact in the capstone review; do not quote clause numbers from memory.</p><p>Sources: NDMO Data Classification Policy; NCA Cloud Cybersecurity Controls.</p></aside>
+  <aside class="notes"><p>Read the first line. Ask: "Which other records of this week would you not send to a supplier?" Press 1: telemetry that holds answers. Press 2: one more thing to check, places and not records.</p><p>The NDMO Data Classification Policy defines four levels (Top Secret, Secret, Restricted, Public) by the impact of disclosure; the NCA Cloud Cybersecurity Controls apply to services hosted in the cloud. Name the classification of each artefact in the capstone review; do not quote clause numbers from memory.</p><p>Sources: NDMO Data Classification Policy; NCA Cloud Cybersecurity Controls.</p></aside>
 </section>
 
 <section class="slide" id="check-admission" data-lo="LO5">
@@ -386,14 +387,14 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
 <section class="slide" id="readiness-review" data-lo="LO6">
-  <div class="kicker">Readiness reviews</div>
-  <h2>A readiness review decides whether another team's service may launch</h2>
+  <div class="kicker">Before launch</div>
+  <h2>A <dfn>readiness review</dfn> decides whether another team's service may launch</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal"><h4>Evidence</h4><p class="small mb0">Measured results, not claims: curves, logs, replays, drills.</p></div>
-    <div class="card c-cyan"><h4>Ranking</h4><p class="small mb0">Findings ordered by risk to users and to the organisation.</p></div>
-    <div class="card c-coral"><h4>Decision</h4><p class="small mb0">Launch, launch with dated conditions, or not yet, and what would change it.</p></div>
+    <div class="card c-teal frag"><h4>Evidence</h4><p class="small mb0">Measured results, not claims: curves, logs, replays, drills.</p></div>
+    <div class="card c-cyan frag"><h4>Ranking</h4><p class="small mb0">Findings ordered by risk to users and to the organisation.</p></div>
+    <div class="card c-coral frag"><h4>Decision</h4><p class="small mb0">Launch, launch with dated conditions, or not yet, and what would change it.</p></div>
   </div>
-  <aside class="notes"><p>The SRE book describes production readiness reviews as the way an SRE team takes on a service: a structured review of its reliability before support is accepted. SDAIA's National AI Risk Management Framework offers a method to identify, assess, treat and monitor AI risks; a readiness review is where those meet a launch date.</p><p>Sources: Google SRE book, The Evolving SRE Engagement Model; SDAIA, National AI Risk Management Framework (executive summary).</p></aside>
+  <aside class="notes"><p>Ask: "Another team asks you to approve its service by Thursday. What do you ask them to send?" Press 1: evidence. Press 2: what you do with it. Press 3: the three decisions you can return.</p><p>The SRE book describes production readiness reviews as the way an SRE team takes on a service: a structured review of its reliability before support is accepted. SDAIA's National AI Risk Management Framework offers a method to identify, assess, treat and monitor AI risks; a readiness review is where those meet a launch date.</p><p>Sources: Google SRE book, The Evolving SRE Engagement Model; SDAIA, National AI Risk Management Framework (executive summary).</p></aside>
 </section>
 
 <section class="slide" id="checklist-areas" data-lo="LO6">
@@ -401,60 +402,62 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
   <h2>Thirteen items in six areas: this week, as questions</h2>
   <table class="t small">
     <tr><th>Area</th><th>The question</th></tr>
-    <tr><td>Objectives</td><td>Per language, with burn-rate alerts?</td></tr>
-    <tr><td>Capacity</td><td>Load-tested to the busiest hour, with admission limits and a lost zone survived?</td></tr>
-    <tr><td>Degradation</td><td>Modes tested under faults, and disclosed?</td></tr>
-    <tr><td>Incidents</td><td>Roles, a decision log, the breach procedure?</td></tr>
-    <tr><td>Release</td><td>Releases decided on the remaining budget; a canary with a quality gate; a tested rollback?</td></tr>
-    <tr><td>Integrity</td><td>A verified signature and a bill of materials?</td></tr>
+    <tr><td>Objectives</td><td><span class="frag" data-frag="a">Per language, with burn-rate alerts?</span></td></tr>
+    <tr><td>Capacity</td><td><span class="frag" data-frag="b">Load-tested to the busiest hour, with admission limits and a lost zone survived?</span></td></tr>
+    <tr><td>Degradation</td><td><span class="frag" data-frag="b">Modes tested under faults, and disclosed?</span></td></tr>
+    <tr><td>Incidents</td><td><span class="frag" data-frag="c">Roles, a decision log, the breach procedure?</span></td></tr>
+    <tr><td>Release</td><td><span class="frag" data-frag="c">Releases decided on the remaining budget; a canary with a quality gate; a tested rollback?</span></td></tr>
+    <tr><td>Integrity</td><td><span class="frag" data-frag="d">A verified signature and a bill of materials?</span></td></tr>
   </table>
-  <aside class="notes"><p>Each area maps to a day of the course: the checklist is the course turned around and pointed at another team.</p></aside>
+  <aside class="notes"><p>Each area maps to a day of the course: the checklist is the course turned around and pointed at another team. Ask, day by day: "What would you ask that team?" Press 1: Day 1. Press 2: Day 2. Press 3: Day 3. Press 4: today.</p></aside>
 </section>
 
 <section class="slide" id="read-the-claim" data-lo="LO6">
-  <div class="kicker">Lab 4.4 · Delivery-estimate assistant</div>
+  <div class="kicker">Delivery-estimate assistant</div>
   <h2>Read every claim: "met" is the team's word, not the review's</h2>
   <div class="chat">
     <div class="msg ai"><span class="who">Delivery-estimate team</span>Objectives for availability and first-token time: <b>met</b>. 95% under 2 s to first token.</div>
-    <div class="msg user"><span class="who">Reviewer</span>The postal operator's standard is 1.5 s. Partial.</div>
+    <div class="msg user frag"><span class="who">Reviewer</span>The postal operator's standard is 1.5 s. Partial.</div>
   </div>
-  <aside class="notes"><p>The service under review is the cross-border team's delivery-estimate assistant. One of thirteen claims fails on reading the note; the lab asks participants to find it before showing them.</p></aside>
+  <aside class="notes"><p>The service under review is the cross-border team's delivery-estimate assistant. Read the claim aloud. Ask: "Do you accept it?" Give them time to remember the standard from Day 1. Press 1: the review's answer.</p><p>An item is met, partial or missing. In Lab 4.4 participants read the note beside each of the thirteen claims in the same way.</p></aside>
 </section>
 
 <section class="slide" id="risk-arithmetic" data-lo="LO6">
   <div class="kicker">Scoring findings</div>
-  <h2>Score every finding the same way, then sort</h2>
+  <h2><dfn data-term="risk score|risk">Risk</dfn> = likelihood × impact × gap</h2>
   <table class="t small">
     <tr><th>Finding</th><th class="num">Likelihood</th><th class="num">Impact</th><th class="num">Gap</th><th class="num">Risk</th></tr>
-    <tr><td>Load test only at the average hour</td><td class="num">4</td><td class="num">4</td><td class="num">1 (missing)</td><td class="num">16</td></tr>
-    <tr><td>Quality objective on English only</td><td class="num">4</td><td class="num">5</td><td class="num">0.5 (partial)</td><td class="num">10</td></tr>
+    <tr><td>Load test only at the average hour</td><td class="num">4</td><td class="num">4</td><td class="num">1 (missing)</td><td class="num"><span class="frag" data-frag="a">16</span></td></tr>
+    <tr><td>Quality objective on English only</td><td class="num">4</td><td class="num">5</td><td class="num">0.5 (partial)</td><td class="num"><span class="frag" data-frag="b">10</span></td></tr>
   </table>
-  <p class="small mt">Likelihood and impact run from 1 to 5; the gap is 1 when missing, 0.5 when partial, 0 when met. Any missing item with impact 5 blocks the launch; risk 8 or more becomes a dated condition.</p>
-  <aside class="notes"><p>Work both rows aloud: 4 x 4 x 1 = 16 and 4 x 5 x 0.5 = 10. The scale is a course choice; what matters is that every reviewer applies the same one, so two reviews of the same service rank findings the same way.</p></aside>
+  <p class="small mt">Likelihood and impact run from 1 to 5; the gap is 1 when missing, 0.5 when partial, 0 when met.</p>
+  <div class="callout tip mt frag" data-frag="c"><b>The rule.</b> A missing item with impact 5 blocks the launch; any other with risk 8 or more becomes a dated condition.</div>
+  <aside class="notes"><p>Ask: "Which of the two is the larger risk?" Let the room multiply. Press 1: 4 x 4 x 1 = 16. Press 2: 4 x 5 x 0.5 = 10. Press 3: what the scores decide.</p><p>The scale is a course choice; what matters is that every reviewer applies the same one, so two reviews of the same service rank findings the same way.</p></aside>
 </section>
 
 <section class="slide" id="ranked-findings" data-lo="LO6">
-  <div class="kicker">Lab 4.4 · ranked</div>
-  <h2>Risk = likelihood × impact × gap; the top three decide the review</h2>
+  <div class="kicker">The five largest, ranked</div>
+  <h2>Which finding decides the launch?</h2>
   <table class="t small">
-    <tr><th>Finding</th><th>Status</th><th class="num">Risk</th></tr>
-    <tr><td>Load test only at the average hour (2.1 a second; the busiest was 6.4)</td><td>missing</td><td class="num">16</td></tr>
-    <tr class="hl"><td>Weights from a third-party mirror, unsigned</td><td>missing</td><td class="num">15</td></tr>
-    <tr><td>Quality objective on English samples only</td><td>partial</td><td class="num">10</td></tr>
-    <tr><td>Runbook without roles or a decision log</td><td>missing</td><td class="num">9</td></tr>
-    <tr><td>Quality alert on a daily average</td><td>partial</td><td class="num">8</td></tr>
+    <tr><th>Finding</th><th>Status</th><th class="num">Impact</th><th class="num">Risk</th></tr>
+    <tr><td>Load test only at the average hour (2.1 a second; the busiest was 6.4)</td><td>missing</td><td class="num">4</td><td class="num">16</td></tr>
+    <tr><td>Weights from a third-party mirror, unsigned</td><td>missing</td><td class="num">5</td><td class="num">15</td></tr>
+    <tr><td>Quality objective on English samples only</td><td>partial</td><td class="num">5</td><td class="num">10</td></tr>
+    <tr><td>Runbook without roles or a decision log</td><td>missing</td><td class="num">3</td><td class="num">9</td></tr>
+    <tr><td>Quality alert on a daily average</td><td>partial</td><td class="num">4</td><td class="num">8</td></tr>
   </table>
-  <aside class="notes"><p>The gap is 1 for missing and 0.5 for partial; likelihood and impact come from the postal operator's checklist. The ranking is a starting point for judgement, not a replacement for it: participants may argue an order, with reasons.</p></aside>
+  <p class="small mt frag">The unsigned weights: the only missing item with impact 5, although not the highest score.</p>
+  <aside class="notes"><p>Ask the heading; the room applies the rule of the last slide. Many choose the top row. Press 1: the second row, and why.</p><p>Likelihood and impact come from the postal operator's checklist. The ranking is a starting point for judgement, not a replacement for it: participants may argue an order, with reasons. Figures from Lab 4.4.</p></aside>
 </section>
 
 <section class="slide" id="launch-decision" data-lo="LO6">
   <div class="kicker">The decision</div>
   <h2>Not yet: an unsigned model blocks the launch</h2>
   <div class="cols cols-2">
-    <div class="card c-coral"><h4>Blocking</h4><p class="small mb0">Missing with impact 5: the model signature. Nobody can show the weights are the publisher's, and Lab 4.1 found a tampered mirror.</p></div>
-    <div class="card c-teal"><h4>Conditions</h4><p class="small mb0">Busiest-hour load test and per-language quality within 14 days; runbook and quality alerts within 30, each with its proof.</p></div>
+    <div class="card c-coral"><h4>Blocking</h4><p class="small mb0">The model signature. Nobody can show the weights are the publisher's, and Lab 4.1 found a tampered mirror.</p></div>
+    <div class="card c-teal frag"><h4><dfn data-term="launch condition|launch conditions">Launch conditions</dfn></h4><p class="small mb0">Busiest-hour load test and per-language quality within 14 days; runbook and quality alerts within 30, each with its proof.</p></div>
   </div>
-  <aside class="notes"><p>The postal operator's rule in the lab: a missing item with impact 5 blocks; other findings with risk 8 or more become dated conditions with a named proof. The relaunch review happens when the blocking item is met. Present it to the head of digital customer services as a path to launch, not a refusal.</p></aside>
+  <aside class="notes"><p>Read the blocking card. Ask: "The other four findings do not block. What do you write to the team about each?" Press 1: a date and a proof.</p><p>The relaunch review happens when the blocking item is met. Present it to the head of digital customer services as a path to launch, not a refusal.</p></aside>
 </section>
 
 <section class="slide" id="capstone-kickoff" data-lo="LO6">
@@ -466,7 +469,7 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
     <li>A public GitHub repository; a 10-minute defence with 5 minutes of panel questions</li>
     <li>During the questions, the panel injects a fault and you diagnose it live</li>
   </ul>
-  <aside class="notes"><p>AI-full in the capstone: assistants are allowed for the work, which is then defended live. Ask each participant to name their service and the first three checklist items they will test before leaving.</p></aside>
+  <aside class="notes"><p>No presses: the brief at one look. AI assistants are allowed for the work, which is then defended live. Ask each participant to name their service and the first three checklist items they will test before leaving.</p></aside>
 </section>
 
 <section class="slide" id="check-launch" data-lo="LO6">

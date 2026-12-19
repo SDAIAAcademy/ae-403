@@ -75,7 +75,7 @@
     <tr><td>quality: 1 h and 5 min at 6×</td><td><span class="frag" data-frag="a">never</span></td><td><span class="frag" data-frag="c">after 35 min</span></td></tr>
   </table>
   <p class="small mt frag" data-frag="d">After the update Arabic burns at about 8×, English at about 0.6×, all traffic at about 5×.</p>
-  <aside class="notes"><p>Ask: "38% of Arabic answers fail and Arabic is 60% of traffic. Does an alert on all traffic fire?" Press 1: none of the three, ever. Ask: "And on the Arabic slice: which one first?" Press 2: the two usual tiers, never and after four hours. Press 3: the third, in 35 minutes. Press 4: the burn rates that explain the table.</p><p>The third tier is the course's proposal for quality objectives: step changes after releases need a short long-window. It costs more pages on noisy days; the stretch of Lab 3.1 counts them over the month.</p></aside>
+  <aside class="notes"><p>Press 1: on all traffic none of the three fires, ever. Ask for a number: "On the Arabic slice, how many minutes after the update does the first alert come?" Write the guesses down. Press 2: the two usual tiers, never and after more than four hours. Press 3: the third, in 35 minutes. Ask: "38% of Arabic answers fail. Why does the fast page stay silent?" Press 4: Arabic burns at about 8 times, below 14.4; English pulls all traffic under 6.</p><p>The third tier is the course's proposal for quality objectives: step changes after releases need a short long-window. It costs more pages on noisy days; the stretch of Lab 3.1 counts them over the month.</p></aside>
 </section>
 
 <section class="slide" id="locate-regression" data-lo="LO4">
@@ -88,12 +88,12 @@
       <div class="ev result"><b>slot 210</b>gateway configuration</div>
     </div>
     <ul class="bullets small">
-      <li>Arabic 30-minute error rate above 10% from slot 131 on</li>
-      <li class="frag">The English slice did not move: the change is language-specific</li>
+      <li class="frag">Arabic 30-minute error rate above 10% from slot 131 on</li>
       <li class="frag">A step change right after a release points at the release</li>
+      <li class="frag">The English slice did not move: the change is language-specific</li>
     </ul>
   </div>
-  <aside class="notes"><p>The room knows v2.4 is the suspect. Ask: "You are in front of the model team. What in the data speaks against the other two changes, and against a slow drift?" Press 1: the slice. Press 2: the shape and the time.</p><p>Correlation is enough to decide a rollback, not to explain it. The explanation comes in Lab 3.4: Eastern Arabic digits and a dropped normalisation step.</p></aside>
+  <aside class="notes"><p>The room knows v2.4 is the suspect. The model team answers: "Quality drifts; our release is a coincidence." Ask: "Before I show you the Arabic error rate: what must it look like to prove them wrong?" Press 1: it jumps one slot after the update. Press 2: a step, not a drift. Press 3: the slice again, which clears the English index refresh; the gateway change came 79 slots too late.</p><p>Correlation is enough to decide a rollback, not to explain it. The explanation comes in Lab 3.4: Eastern Arabic digits and a dropped normalisation step.</p></aside>
 </section>
 
 <section class="slide" id="alert-as-code" data-lo="LO4">
@@ -139,7 +139,7 @@
     <li class="frag">Declare when a second team must help, or an hour has not solved it</li>
     <li class="frag">Declaring names a lead and opens the log</li>
   </ul>
-  <aside class="notes"><p>Ask: "What has to happen in your team before somebody says the word incident?" Presses 1 to 3: three kinds of trigger; match the room's answers to them. Press 4: what declaring does; it does not say the service is down.</p><p>The SRE book's chapter on managing incidents gives three tests: a second team is needed, customers can see the outage, or the issue is unsolved after an hour's concentrated analysis. It prefers declaring early and closing a small incident to starting the process hours into a growing problem.</p><p>The course adds the paging alert and the personal data report, because each starts a clock of its own: the error budget and the 72 hours.</p><p>Sources: Google SRE book, Managing Incidents.</p></aside>
+  <aside class="notes"><p>Ask: "What has to happen in your team before somebody says the word incident?" Presses 1 to 3: three kinds of trigger; match the room's answers to them. Press 4: what declaring does; it does not say the service is down.</p><p>The SRE book's chapter on managing incidents gives three tests: a second team is needed, customers can see the outage, or the issue is unsolved after an hour's concentrated analysis. It prefers declaring early and closing a small incident to starting the process hours into a growing problem.</p><p>The course adds the paging alert and the personal data report, because each starts a clock of its own: the first for the error budget, the second for the breach procedure.</p><p>Sources: Google SRE book, Managing Incidents.</p></aside>
 </section>
 
 <section class="slide" id="three-roles" data-lo="LO4">
@@ -199,7 +199,7 @@
     <li class="frag">Customer services need words for callers, in Arabic and English</li>
     <li class="frag">Keep the promised rhythm, even when there is no news</li>
   </ul>
-  <aside class="notes"><p>Ask: "Should the lead write the updates?" Press 1: no. Ask: "Which three things belong in each one?" Press 2. Press 3: the people who answer the phones; Lab 3.2 sends them the words at T+6. Ask: "The next update is due and there is no news. Send it?" Press 4: yes.</p><p>The SRE book names a communication role that issues periodic updates to the team and stakeholders. With three people the operator or the scribe takes it; in a larger incident it is a role of its own. A course rhythm: every 30 minutes while users are affected.</p><p>A missed update time creates calls and questions of its own. The scribe writes the next update time in the log.</p></aside>
+  <aside class="notes"><p>Ask: "Who should send the updates?" Press 1: one owner, and not the lead. Ask: "Which three things belong in each one?" Press 2. Press 3: the people who answer the phones; Lab 3.2 sends them the words at T+6. Ask: "The next update is due and there is no news. Send it?" Press 4: yes.</p><p>The SRE book names a communication role that issues periodic updates to the team and stakeholders. With three people the operator or the scribe takes it; in a larger incident it is a role of its own. A course rhythm: every 30 minutes while users are affected.</p><p>A missed update time creates calls and questions of its own. The scribe writes the next update time in the log.</p></aside>
 </section>
 
 <section class="slide" id="breach-procedure" data-lo="LO4">
@@ -209,13 +209,13 @@
   <div class="flow mt">
     <div class="step c-coral frag" data-frag="a"><b>Contain</b>stop the exposure: the rollback</div>
     <div class="arrow frag" data-frag="b">→</div>
-    <div class="step c-purple frag" data-frag="b"><b>Assess</b>data, people, likely harm, with the DPO</div>
+    <div class="step c-purple frag" data-frag="b"><b>Assess</b>which data, how many people, likely harm, with the DPO</div>
     <div class="arrow frag" data-frag="c">→</div>
     <div class="step c-navy frag" data-frag="c"><b>Notify</b>SDAIA within 72 hours of awareness, if harm is expected</div>
     <div class="arrow frag" data-frag="d">→</div>
     <div class="step c-teal frag" data-frag="d"><b>Document</b>the notice, the actions, the lessons</div>
   </div>
-  <aside class="notes"><p>Press 1: contain; the rollback has done it. Ask: "What do you need to know before you decide whether to notify?" Press 2: which data, how many people, what harm. Ask: "How long have you got?" Press 3: 72 hours. Press 4: the file that stays.</p><p>The recap and the four steps are all the room needs; depth on the breach procedure is in FN-106. Here it runs inside an incident, with the data protection officer in the room.</p><p>SDAIA's procedural guide for handling personal data breach incidents: notify SDAIA within 72 hours of becoming aware when the incident is expected to harm the data or the data subjects, through the national platform; contain; notify data subjects without undue delay when it harms them; keep the documents. National Cybersecurity Authority reporting rules may apply as well. The data protection officer decides with the incident lead, not after the incident.</p><p>Sources: SDAIA, Procedural Guide for Handling Personal Data Breach Incidents; Personal Data Protection Law and its Implementing Regulation, Article 24.</p></aside>
+  <aside class="notes"><p>Press 1: contain; the rollback has done it. Ask: "The log says which data was exposed and that harm is likely. What third fact does the assessment need?" Press 2: how many people. Ask: "How long have you got?" Press 3: 72 hours. Press 4: the file that stays.</p><p>The recap and the four steps are all the room needs; depth on the breach procedure is in FN-106. Here it runs inside an incident, with the data protection officer in the room.</p><p>SDAIA's procedural guide for handling personal data breach incidents: notify SDAIA within 72 hours of becoming aware when the incident is expected to harm the data or the data subjects, through the national platform; contain; notify data subjects without undue delay when it harms them; keep the documents. National Cybersecurity Authority reporting rules may apply as well. The data protection officer decides with the incident lead, not after the incident.</p><p>Sources: SDAIA, Procedural Guide for Handling Personal Data Breach Incidents; Personal Data Protection Law and its Implementing Regulation, Article 24.</p></aside>
 </section>
 
 <section class="slide" id="awareness-clock" data-lo="LO4">
@@ -282,12 +282,12 @@
   <div class="callout recap"><b>Recap.</b> A <dfn>canary</dfn> gives a release to a small share of users first, and watches it.</div>
   <table class="t small mt">
     <tr><th>Lowest remaining budget among the objectives the change touches</th><th>Decision</th></tr>
-    <tr><td>50% or more</td><td><span class="frag" data-frag="a">go</span></td></tr>
-    <tr><td>25% to 50%</td><td><span class="frag" data-frag="b">go behind a canary</span></td></tr>
-    <tr><td>below 25%</td><td><span class="frag" data-frag="c"><dfn data-term="freeze">freeze</dfn>: only security and reliability fixes go</span></td></tr>
+    <tr><td><span class="frag" data-frag="a">50% or more</span></td><td>go</td></tr>
+    <tr><td><span class="frag" data-frag="b">25% to 50%</span></td><td>go behind a canary</td></tr>
+    <tr><td><span class="frag" data-frag="b">below 25%</span></td><td><dfn data-term="freeze">freeze</dfn>: only security and reliability fixes go</td></tr>
   </table>
   <p class="small mt">Remaining budget = 1 - bad events / allowed events, over the 30 days before the decision.</p>
-  <aside class="notes"><p>Ask, row by row: "What would you allow with this much left?" Press 1: go. Press 2: go carefully. Press 3: almost nothing. Day 1 computed the remaining budget once; a policy computes it every day.</p><p>Our thresholds are a course choice, stricter than the workbook example, which halts changes other than urgent and security fixes once the service has exceeded its budget over four weeks. Decide the thresholds with the service owner and write them down before you need them.</p><p>Depth on building and judging a canary is in AE-305. Sources: Google SRE Workbook, Example Error Budget Policy.</p></aside>
+  <aside class="notes"><p>Read the recap and the three decisions. Ask: "How much budget must be left for each? Draw the two lines." Press 1: from half the budget up, go. Press 2: the second line is at a quarter; below it almost nothing goes. Day 1 computed the remaining budget once; a policy computes it every day.</p><p>Our thresholds are a course choice, stricter than the workbook example, which halts changes other than urgent and security fixes once the service has exceeded its budget over four weeks. Decide the thresholds with the service owner and write them down before you need them.</p><p>Depth on building and judging a canary is in AE-305. Sources: Google SRE Workbook, Example Error Budget Policy.</p></aside>
 </section>
 
 <section class="slide" id="change-classes" data-lo="LO1">
@@ -355,7 +355,7 @@
     <li class="frag"><b>Burn caused by a dependency</b> has a rule of its own (next slide)</li>
     <li class="frag"><b>Anything else</b> goes to the executive named in the policy, with evidence</li>
   </ul>
-  <aside class="notes"><p>Ask: "Any team can call its change a reliability fix. What must it show?" Press 1: an incident and a test. Go back to RR-1: it has neither. Press 2: one more rule, coming next. Ask: "And when the product owner still disagrees?" Press 3: a named role decides.</p><p>The workbook's example policy names the CTO as the final word on disputes and allows P0 issues and security fixes during a halt. The postal operator's policy names the head of digital customer services; the role, not a person, goes in the document.</p><p>Sources: Google SRE Workbook, Example Error Budget Policy.</p></aside>
+  <aside class="notes"><p>Ask: "Any team can call its change a reliability fix. It names its incident, like R-07. What else must it bring?" Press 1: a test that failed before the fix. Go back to RR-1: it has neither. Press 2: one more rule, coming next. Ask: "And when the product owner still disagrees?" Press 3: a named role decides.</p><p>The workbook's example policy names the CTO as the final word on disputes and allows P0 issues and security fixes during a halt. The postal operator's policy names the head of digital customer services; the role, not a person, goes in the document.</p><p>Sources: Google SRE Workbook, Example Error Budget Policy.</p></aside>
 </section>
 
 <section class="slide" id="dependency-burn" data-lo="LO1">
@@ -367,7 +367,7 @@
   </div>
   <p class="small mt frag">Not frozen, because the owning team froze its own releases. R-03, a gateway change, is judged on the 84% and goes.</p>
   <p class="small frag">Users felt the failover, so it still counts in the objective.</p>
-  <aside class="notes"><p>Ask the heading: "R-03, a gateway change, is charged to availability. Go or freeze?" Press 1: the second number. Press 2: the rule and its condition. Ask: "So do we take the failover out of the objective's record?" Press 3: no.</p><p>The tracking API team owns the database and froze its own releases after INC-0802. The tracking database primary is the single-zone part found in Lab 2.1: if a hard dependency could be softened (a replica in a second zone, a cached status), that work becomes the parcel assistant's reliability priority, as the workbook's example policy says. Figures from Lab 3.3.</p></aside>
+  <aside class="notes"><p>R-03 is a gateway change, charged to availability; at 20% it would wait. Press 1: the second number. Ask: "Before you judge R-03 on the 84%, what would you demand of the team that owns the database?" Press 2: that it froze its own releases; that is the rule's condition. Ask: "So do we take the failover out of the objective's record?" Press 3: no.</p><p>The tracking API team owns the database and froze its own releases after INC-0802. The tracking database primary is the single-zone part found in Lab 2.1: if a hard dependency could be softened (a replica in a second zone, a cached status), that work becomes the parcel assistant's reliability priority, as the workbook's example policy says. Figures from Lab 3.3.</p></aside>
 </section>
 
 <section class="slide" id="big-incident-review" data-lo="LO1 LO4">

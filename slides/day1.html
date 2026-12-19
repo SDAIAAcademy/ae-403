@@ -104,7 +104,7 @@
 
 <section class="slide" id="what-users-felt" data-lo="LO1">
   <div class="kicker">One week, five incidents</div>
-  <h2>Which of these turned the probe red?</h2>
+  <h2>How much of the bad time did the probe see?</h2>
   <table class="t small">
     <tr><th>Day</th><th class="num">Minutes</th><th>Signal</th><th>Probe</th></tr>
     <tr><td>1</td><td class="num">105</td><td>Arabic quality below 85%</td><td><span class="frag" data-frag="a">green</span></td></tr>
@@ -113,8 +113,8 @@
     <tr><td>4</td><td class="num">40</td><td>empty answers over 5%</td><td><span class="frag" data-frag="a">green</span></td></tr>
     <tr><td>5</td><td class="num">17</td><td>server errors: the engine restarted</td><td><span class="frag" data-frag="b">red</span></td></tr>
   </table>
-  <p class="small mt frag">The probe saw one incident in five, and it was the shortest.</p>
-  <aside class="notes"><p>Ask for a show of hands on each row: green or red? Press 1: four greens. Press 2: the one red. Press 3: the point.</p><p>These are the numbers of the lab's solution run: 292 user-bad minutes while the probe was green. The day 5 outage is the only one an uptime figure would have counted.</p></aside>
+  <p class="small mt frag">One incident in five, and the shortest: 17 bad minutes of 282.</p>
+  <aside class="notes"><p>Read the five rows. The room knows the first four signals: they are the failures that return 200. Ask for a percentage before anything appears: "Of all these bad minutes, how many did the probe see?" Press 1: four greens. Press 2: the one red. Let the room add the minutes. Press 3: 17 of 282, about 6%.</p><p>These are the five incidents of the lab's solution run. The lab's count of 292 user-bad minutes with a green probe is a different figure: it also includes short blips outside the five incidents. The day 5 outage is the only one an uptime figure would have counted.</p></aside>
 </section>
 
 <section class="slide" id="small-numbers" data-lo="LO1">
@@ -174,12 +174,12 @@
   <h2>The same day, counted three ways</h2>
   <p class="small"><dfn>Availability</dfn> is the share of valid requests that were served.</p>
   <div class="bars">
-    <div class="row"><span>Cancels counted as failures</span><div class="bar c-coral frag" data-frag="a" style="--w:30%"></div><span class="val frag" data-frag="a">96.58%</span></div>
-    <div class="row"><span>Probe and cancels excluded</span><div class="bar c-teal frag" data-frag="b" style="--w:76%"></div><span class="val frag" data-frag="b">98.95%</span></div>
-    <div class="row"><span>Probe counted as a user</span><div class="bar c-purple frag" data-frag="c" style="--w:80%"></div><span class="val frag" data-frag="c">99.06%</span></div>
+    <div class="row"><span>Cancels counted as failures</span><div class="bar c-coral frag" data-frag="a" style="--w:17%"></div><span class="val frag" data-frag="a">96.58%</span></div>
+    <div class="row"><span>Probe and cancels excluded</span><div class="bar c-teal frag" data-frag="b" style="--w:84%"></div><span class="val frag" data-frag="b">98.95%</span></div>
+    <div class="row"><span>Probe counted as a user</span><div class="bar c-purple frag" data-frag="c" style="--w:87%"></div><span class="val frag" data-frag="c">99.06%</span></div>
   </div>
   <p class="small mt">In the log, a 499 is a user who closed the chat; a 429 is the parcel assistant refusing a user. <span class="frag" data-frag="d">Only the 429 is the service's fault.</span></p>
-  <aside class="notes"><p>Ask: "Same log, same day. Which way of counting gives the highest availability, and how far apart are the three?" Presses 1 to 3: one count each. The gap is about two and a half points, with no change to the service.</p><p>Then ask: "A team wants to leave its 429s out as well, like the cancels. Do you let it?" Press 4: no, because refusing a user is the service's own act.</p><p>Numbers from the Lab 1.2 solution run on requests_day.csv (12,645 user requests and 1,440 probe requests). Bars are scaled from 96% to 99.5% so the gap is visible: say so if asked.</p></aside>
+  <aside class="notes"><p>Ask: "Same log, same day. Which way of counting gives the highest availability, and how far apart are the three?" Presses 1 to 3: one count each. The gap is about two and a half points, with no change to the service.</p><p>Then ask: "A team wants to leave its 429s out as well, like the cancels. Do you let it?" Press 4: no, because refusing a user is the service's own act.</p><p>Numbers from the Lab 1.2 solution run on requests_day.csv (12,645 user requests and 1,440 probe requests). Bars are scaled from 96% to 99.5% so that the gap is visible: say so if asked.</p></aside>
 </section>
 
 <section class="slide" id="two-latencies" data-lo="LO1">
@@ -203,8 +203,8 @@
   </table>
   <p class="small mt">Graders follow a written rubric; the sample is random, not the answers someone complained about.</p>
   <p class="small frag" data-frag="a">The <dfn data-term="95% interval|confidence interval">95% interval</dfn> is the range in which the true rate plausibly lies, given the sample size.</p>
-  <div class="callout tip mt frag"><b>Really lower.</b> Even the top of the Arabic interval is below the English rate. Report a sampled number with its interval.</div>
-  <aside class="notes"><p>Ask the heading; take a vote. Then: "What would you need to know to be sure?" Press 1: the interval, and what it means. Press 2: the verdict.</p><p>Lab 1.2 numbers. The Arabic interval ends at 96.7%, below the English rate of 98.0%. The two intervals overlap slightly, so do not say "the intervals are apart"; a direct test of the difference also finds it (about 2.2 standard errors).</p><p>The answer-quality lead's team grades about 6% of answers. A model that grades answers needs calibration against people first; depth is in AE-303.</p></aside>
+  <div class="callout tip mt frag"><b>Very likely lower.</b> The gap is 3 points; with samples this size, chance alone rarely makes one above 2.7. Report a sampled number with its interval.</div>
+  <aside class="notes"><p>Ask the heading; take a vote. Then ask for a number: "395 Arabic answers were graded. By how many points could 94.9% be off, up or down?" Press 1: about two either way, and the name for that range. Press 2: the verdict, from a direct test of the gap.</p><p>Lab 1.2 numbers. The two intervals overlap (95.7% to 96.7%), and that decides nothing: an interval describes one rate, and the English rate is a sample too. To compare two rates, test the gap itself. Before rounding it is 3.04 points, with a standard error of 1.37 points: about 2.2 standard errors. Chance alone stays within 1.96 standard errors, 2.7 points, 95 times in 100.</p><p>The answer-quality lead's team grades about 6% of answers. A model that grades answers needs calibration against people first; depth is in AE-303.</p></aside>
 </section>
 
 <section class="slide" id="slice-by-language" data-lo="LO1">
@@ -219,7 +219,7 @@
     </ul>
     <div class="card c-purple flat frag"><h4>The question for any review</h4><p class="small mb0">"Show me this number for Arabic users only." If the team cannot, the indicator is not defined yet.</p></div>
   </div>
-  <aside class="notes"><p>Press 1: what an average does. Press 2: why it keeps happening. Press 3: where the slice belongs. Press 4: the question to take into any review. Close with: "Which group of your own users would you slice by, besides language?"</p><p>A service must not fail one language unnoticed. This returns on Day 2 (the smaller model's quality by language) and Day 3 (the alert that fires only per language).</p></aside>
+  <aside class="notes"><p>Press 1: what an average does. Press 2: why it keeps happening. Press 3: where the slice belongs. Press 4: the question to take into any review. Close with: "Which group of your own users would you slice by, besides language?"</p><p>A service must not fail one language unnoticed. This returns on Day 2 (the smaller model's quality by language) and on Day 3 (the quality alerts).</p></aside>
 </section>
 
 <section class="slide" id="indicator-spec" data-lo="LO1">
@@ -341,7 +341,7 @@ quality_en:   good = passed; valid = graded English answers (random 6%)</code></
     <div class="card c-cyan frag" data-frag="b"><h4>Dependencies</h4><p class="small mb0">A database or a provider fails, and your users still feel it.</p></div>
   </div>
   <p class="small mt frag" data-frag="c">Today you measure what is left. Day 3 writes the policy that decides releases from it.</p>
-  <aside class="notes"><p>The first two we have just met. Ask: "What are the other two? One of them you choose." Press 1: releases. Press 2: dependencies. Press 3: where this goes next.</p><p>Here, keep to the arithmetic: participants must be able to say how much budget is left and who spent it. Day 3, Session 3 runs the policy over a quarter.</p></aside>
+  <aside class="notes"><p>The first two we have just met, and the last slide named changes. Press 1: releases, the spending you choose. Ask: "The fourth is not your team's doing at all. Who else can spend your budget?" Press 2: dependencies. Press 3: where this goes next.</p><p>Here, keep to the arithmetic: participants must be able to say how much budget is left and who spent it. Day 3, Session 3 runs the policy over a quarter.</p></aside>
 </section>
 
 <section class="slide" id="check-budget" data-lo="LO1">
@@ -428,7 +428,7 @@ quality_en:   good = passed; valid = graded English answers (random 6%)</code></
     <div class="card c-cyan"><h4>Cost per completed task</h4><p class="small mb0 frag" data-frag="b">All tokens, including failed sessions, over completed ones: SAR 0.0133 a booking.</p></div>
     <div class="card c-coral"><h4><dfn data-term="escalation">Escalation</dfn></h4><p class="small mb0 frag" data-frag="c">The session is handed over to a person: 8.1% Arabic, 7.2% English.</p></div>
   </div>
-  <aside class="notes"><p>Press 1: completion. Then ask: "A session is abandoned after ten calls. Who pays for its tokens in the cost of a booking?" Press 2: the completed bookings carry them. Press 3: escalation; whether it is bad comes in two slides.</p><p>The SAR rate is a synthetic internal cost of the self-hosted engine (SAR 0.002 per 1,000 tokens), so the numbers are comparable, not a price.</p></aside>
+  <aside class="notes"><p>Press 1: completion. Then ask: "A session is abandoned after ten calls. Do its tokens belong in the cost of a booking, or do you leave them out?" Press 2: they belong; the completed bookings carry them. Press 3: escalation; whether it is bad comes in two slides.</p><p>The SAR rate is a synthetic internal cost of the self-hosted engine (SAR 0.002 per 1,000 tokens), so the numbers are comparable, not a price.</p></aside>
 </section>
 
 <section class="slide" id="loops-cost" data-lo="LO1">
@@ -464,7 +464,7 @@ quality_en:   good = passed; valid = graded English answers (random 6%)</code></
     <tr><td>Cost per booking</td><td><span class="frag" data-frag="b">SAR 0.012 or less</span></td><td><span class="frag" data-frag="b">ending the loop removes most of the excess</span></td></tr>
     <tr><td>Escalation</td><td><span class="frag" data-frag="c">9% or less, all handed over</span></td><td><span class="frag" data-frag="c">the right answer for some parcels</span></td></tr>
   </table>
-  <aside class="notes"><p>Remind the room: about 80% of sessions complete today. Ask: "What completion objective would you defend, and which failures can nobody fix?" Press 1: 85%, and why not 95%. Press 2: cost. Press 3: escalation.</p><p>These are the lab's reference objectives; participants' own targets may differ. What matters is the reason column, which a reviewer will challenge.</p></aside>
+  <aside class="notes"><p>Remind the room: about 80% of sessions complete today. Ask: "What completion objective would you defend, as a number?" Press 1: 85%, and why not 95%: some parcels may not be rebooked, like the one held by customs. Press 2: cost. Press 3: escalation.</p><p>These are the lab's reference objectives; participants' own targets may differ. What matters is the reason column, which a reviewer will challenge.</p></aside>
 </section>
 
 <section class="slide" id="check-flow" data-lo="LO1">

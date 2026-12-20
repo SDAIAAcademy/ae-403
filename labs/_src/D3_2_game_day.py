@@ -1,7 +1,7 @@
 # %% [markdown]
 # @header
 #
-# AI policy: **AI-off.** The game day is run without any AI assistant, as the entry and exit checks are. Work in a group of three: incident lead, operator, scribe.
+# AI policy: **AI-off.** The game day is run without any AI assistant. Work in a group of three: incident lead, operator, scribe.
 
 # %%
 import os, sys, subprocess

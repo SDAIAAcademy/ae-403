@@ -1,5 +1,14 @@
 # Changes
 
+## 2027.5.0 (2026-12-20)
+
+The course promises only what it has. No slide id, checkpoint key, outcome, lab result or data file changed.
+
+- The supervised entry and exit checks are no longer promised, because the course has no paper for them. Their 20% goes to the other two parts in proportion: the capstone rubric is now 75% of the result and the panel defence 25%. The points inside the rubric stay.
+- Passing is 70% overall and at least 60% on the capstone rubric.
+- The capstone day opens with the expectations and the final preparation; the time of the exit check goes to these and to the defences (`agenda`, and `next` on day 4).
+- Trainer notes on days 1 and 3 and the text of Lab 3.2 no longer mention the checks. The Day 3 game day stays without AI, and the pre-work stays.
+
 ## 2027.4.1 (2026-12-20)
 
 Corrections after a check of every figure against the labs' full run. No answer key, outcome, data file, reference result or calculation changed, and every slide id is kept.

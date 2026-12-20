@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T09:29:07Z",
-    "version": "2027.4.1",
-    "commit": "f37e176"
+    "at": "2026-12-20T13:34:36Z",
+    "version": "2027.5.0",
+    "commit": "7e2bb75"
   },
   "lang": "en",
   "dir": "ltr",
@@ -1734,7 +1734,7 @@
       "n": 48,
       "session": 4,
       "title": "Capstone day: the readiness review before the panel",
-      "text": "Next Capstone day: the readiness review before the panel Bring your repository, its logs and a running service (or the simulator) for the live fault The supervised exit check, without AI, runs before the defences",
+      "text": "Next Capstone day: the readiness review before the panel Bring your repository, its logs and a running service (or the simulator) for the live fault Ten minutes of review, then five of questions with the live fault",
       "href": "../slides/day4.html#next"
     },
     {
@@ -1752,7 +1752,7 @@
       "n": 2,
       "session": 0,
       "title": "How the day runs",
-      "text": "Capstone How the day runs Exit check and final prep the supervised check without AI, the rubric, a last rehearsal Defences ten minutes of review, five of questions with a live fault Review and closing peer feedback, the trainer's review, the follow-up task",
+      "text": "Capstone How the day runs Expectations and final prep the rubric, the live fault, a last rehearsal Defences ten minutes of review, five of questions with a live fault Review and closing peer feedback, the trainer's review, the follow-up task",
       "href": "../slides/capstone.html#agenda"
     },
     {

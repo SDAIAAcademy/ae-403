@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T09:29:07Z",
-    "version": "2027.4.1",
-    "commit": "f37e176"
+    "at": "2026-12-20T13:34:36Z",
+    "version": "2027.5.0",
+    "commit": "7e2bb75"
   },
   "lang": "en",
   "dir": "ltr",
@@ -15,7 +15,7 @@
   "course": {
     "id": "ae-403",
     "code": "AE-403",
-    "version": "2027.4.1",
+    "version": "2027.5.0",
     "title": "Reliability Engineering for AI Services",
     "tagline": "Set, measure and defend the reliability standards of an AI service: objectives and error budgets, capacity that survives a lost zone, degraded modes, incidents, release policy and verified models",
     "description": "Participants set and defend reliability standards for AI services that other teams build. For a fictional postal and parcels operator running a bilingual tracking assistant on a self-hosted open-weight model with retrieval, they write service level objectives for availability, latency and answer quality, size and spread capacity so that the objectives survive the loss of a zone, set admission limits and shedding priorities, design and chaos-test degradation paths, lead incident drills and blameless reviews, decide releases from the remaining error budget, and admit models only after verifying signatures and bills of materials.",

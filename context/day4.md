@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.4.1"
+version: "2027.5.0"
 deck: "day4"
 day: 4
 language: "en"
@@ -527,4 +527,4 @@ Apply the readiness checklist to the cross-border team's delivery-estimate assis
 *Next*
 
 - Bring your repository, its logs and a running service (or the simulator) for the live fault
-- The supervised exit check, without AI, runs before the defences
+- Ten minutes of review, then five of questions with the live fault

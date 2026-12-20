@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.4.1"
+version: "2027.5.0"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-403/index.html"
@@ -219,4 +219,4 @@ A production readiness review of a peer's or a supplied AI service, covering obj
 
 SDAIA Academy · AI Engineering Track · Reliability Engineering for AI Services
 
-Course version 2027.4.1 · engine 1.1.2 · built 2026-12-20 · commit f37e176
+Course version 2027.5.0 · engine 1.1.2 · built 2026-12-20 · commit 7e2bb75

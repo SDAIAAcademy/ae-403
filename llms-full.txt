@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.4.1"
+version: "2027.5.0"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -2168,7 +2168,7 @@ Apply the readiness checklist to the cross-border team's delivery-estimate assis
 *Next*
 
 - Bring your repository, its logs and a running service (or the simulator) for the live fault
-- The supervised exit check, without AI, runs before the defences
+- Ten minutes of review, then five of questions with the live fault
 
 ## Capstone: Readiness review defences
 
@@ -2186,7 +2186,7 @@ AI Engineering Track · 4 teaching days + capstone day · 10 min talk and demo �
 
 *Capstone*
 
-- **Exit check and final prep**: the supervised check without AI, the rubric, a last rehearsal
+- **Expectations and final prep**: the rubric, the live fault, a last rehearsal
 - **Defences**: ten minutes of review, five of questions with a live fault
 - **Review and closing**: peer feedback, the trainer's review, the follow-up task
 

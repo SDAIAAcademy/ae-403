@@ -143,7 +143,7 @@ U.ok(tightest.objective == "quality_ar" and tightest.normal_burn > 0.5,
 
 # %% [markdown]
 # **Look at** Arabic quality: before any incident or change, ordinary days spend more than half
-# its budget. One bad release spends the rest. That is why Day 3 alerts on this objective first,
+# its budget. One bad release can spend most of the rest. That is why Day 3 alerts on this objective first,
 # and why the release policy of Day 3 reads its remaining budget before every change.
 #
 # ✱ **Stretch** · Convert the availability budget into minutes of full outage: 0.5% of a 30-day
@@ -154,8 +154,8 @@ U.ok(tightest.objective == "quality_ar" and tightest.normal_burn > 0.5,
 #
 # 1. The month's availability is 99.82% against 99.5%. How much of the budget is left?
 #    <details><summary>Answer</summary>About 64%: 0.18% bad out of the 0.5% allowed is 36% burned.</details>
-# 2. Why does a 95% quality objective leave little room when Arabic normally passes 97.2%?
-#    <details><summary>Answer</summary>Normal operation already burns more than half the budget (2.8% of 5%); one two-day drop spends the rest.</details>
+# 2. Why does a 95% quality objective leave little room when Arabic normally passes 97.1%?
+#    <details><summary>Answer</summary>Normal operation already burns more than half the budget (2.9% of 5%); the one two-day drop of this month spent more than half of the rest.</details>
 # 3. Arabic quality has a normal burn rate of about 0.58. What does that leave?
 #    <details><summary>Answer</summary>Ordinary days spend about 58% of the month's budget, so about 42% is left for incidents and risky changes together.</details>
 #

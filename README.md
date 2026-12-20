@@ -145,6 +145,7 @@ Each line is a capability; the examples are interchangeable.
 - [CycloneDX: Machine Learning Bill of Materials (ML-BOM)](https://cyclonedx.org/capabilities/mlbom/)
 - [CycloneDX specification overview](https://cyclonedx.org/specification/overview/)
 - [Kyverno: validate rules](https://kyverno.io/docs/policy-types/cluster-policy/validate/)
+- [Kyverno 1.20 release announcement (end of ClusterPolicy)](https://kyverno.io/blog/2026/11/12/announcing-kyverno-release-1.20)
 
 ### National references
 

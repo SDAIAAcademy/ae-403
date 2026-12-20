@@ -135,7 +135,7 @@ except NotImplementedError:
 U.keep("lab_1_2_quality", quality)
 print(quality)
 ar, en = quality.set_index("lang").loc["ar"], quality.set_index("lang").loc["en"]
-U.ok(ar.high < en.rate, "Arabic quality is lower than English, and the interval says it is not noise")
+U.ok(ar.high < en.rate, "Arabic quality is lower than English, and even the top of its interval is below the English rate")
 
 # %% [markdown]
 # **Look at** the two quality rows. Averaged together they hide a gap that one language's users

@@ -1,5 +1,16 @@
 # Changes
 
+## 2027.4.1 (2026-12-20)
+
+Corrections after a check of every figure against the labs' full run. No answer key, outcome, data file, reference result or calculation changed, and every slide id is kept.
+
+- Day 2, `route-by-language`: 87.1% and 91.1% cover all the questions of a language, tracking included, and the column now says so; help questions alone pass 85.0% in English and 89.0% in Arabic. The same in the answer of `review-day2` (day 3) and the answer key of lab 2.3. The notes of `fallback-fails-arabic` no longer blame tracking questions for the lower Arabic rate.
+- Staff summaries have prompts about twice as long as the other classes, not three times (`cap-not-enough`, lab 2.2). Lab 2.2's first question: the gateway releases tracking first; tracking waits because other requests already hold the places.
+- Day 1: the loops that end in 70% abandoned sessions make 8 to 12 offers, not 6 to 12 (`loops-cost`); the minimum duration, not the minimum sample, removes the one-minute incidents (`small-numbers`).
+- Lab text: lab 1.2 gives the reason its check tests for the Arabic gap; lab 1.3 says 97.1% (2.9% of 5%), and that the two-day drop spent more than half of what was left; lab 2.3 says 80% overall and 87% in English.
+- Kyverno 1.20 no longer enforces a ClusterPolicy: the notes of `cluster-admission` and `gate-fails-closed` and the header of `labs/release/kyverno-model-admission.yaml` name the versions and the ValidatingPolicy that replaces it.
+- Questions: one wrong option and the explanation of `q-int-bom`, and the stem of `review-day3` (day 4), reworded so that only the key is right.
+
 ## 2027.4.0 (2026-12-20)
 
 Pacing of the four teaching days. No question, answer key, outcome, measured number, data file or lab code changed, and every slide id is kept.

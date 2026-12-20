@@ -182,8 +182,8 @@ U.ok(eng_down.loc["ar", "pass_rate"] > fb.set_index("lang").loc["ar", "pass_rate
 # %% [markdown]
 # ## Check yourself
 #
-# 1. The fallback passes 81% of questions overall. Why is that not a pass?
-#    <details><summary>Answer</summary>It passes 90% in English and 73% in Arabic; the minimum service is per language, and Arabic users would get a failing service.</details>
+# 1. The fallback passes 80% of questions overall. Why is that not a pass?
+#    <details><summary>Answer</summary>It passes 87% in English and 73% in Arabic; the minimum service is per language, and Arabic users would get a failing service.</details>
 # 2. Why must a tracking answer never come from the cache?
 #    <details><summary>Answer</summary>It holds one customer's parcel, name and address; serving it to another customer is a personal data breach.</details>
 # 3. What does a user see in a degraded mode?

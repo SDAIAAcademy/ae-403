@@ -77,7 +77,7 @@ U.ok(rep_cap.set_index("cls").loc["P1", "met_objective"] < 0.95, "a cap alone pr
 #
 # ✏️ **Exercise** · Configure the gateway so that P1 keeps its objective during the spike:
 # - release P1 first, then P2, then P3 (the gateway's default order);
-# - limit P3 to 2 requests in flight (`class_caps`): its prompts are three times longer and fill the cache;
+# - limit P3 to 2 requests in flight (`class_caps`): its prompts are about twice as long and fill the cache;
 # - keep P1's queue long (20) and P2's and P3's short (6 and 4), so P2 and P3 are shed first;
 # - drop a P2 request that has waited more than 1 second (`deadline_s`): it would miss its objective anyway.
 
@@ -138,7 +138,7 @@ U.ok(bool(final.set_index("cls").loc["P1", "meets"]), "priority traffic meets it
 # ## Check yourself
 #
 # 1. Why does a cap at the operating point not protect P1 by itself?
-#    <details><summary>Answer</summary>The queue in front of the cap is first come, first served: P1 waits behind P2 and long P3 requests.</details>
+#    <details><summary>Answer</summary>The cap limits how many requests run, not which ones. P2 and long P3 requests already hold most of the places, so P1 waits for one to finish, although the gateway releases P1 first.</details>
 # 2. Why does P3 get its own in-flight limit?
 #    <details><summary>Answer</summary>Its prompts are long; a few of them fill the key-value cache and slow every other request's first token.</details>
 # 3. Why shed a request at the gateway instead of letting it time out in the engine?

@@ -8,7 +8,7 @@
   <div class="kicker">Review of Day 3</div>
   <h2>Which action closes INC-0731's biggest gap?</h2>
   <div class="quiz" data-type="single" data-lo="LO4">
-    <p class="lead">INC-0731's review lists five contributing factors. Which corrective action would have stopped v2.4 before it reached all Arabic users?</p>
+    <p class="lead">INC-0731's review lists five contributing factors. Which corrective action blocks v2.4, and the next regression with another cause, before it reaches all Arabic users?</p>
     <div class="opts">
       <div class="opt" data-why="Asks people to try harder, with no check that it happened">Remind release engineers to test Arabic carefully</div>
       <div class="opt" data-why="Speeds up the response but lets the regression ship">Shorten the alert's long window to 30 minutes</div>
@@ -328,7 +328,7 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
       annotations:
         models.example/signature: "verified"
         models.example/licence: "Apache-2.0 | MIT"</code></pre>
-  <aside class="notes"><p>No presses. A pod is the unit the cluster starts; an annotation is a label on it. Ask: "This rule trusts two labels. How would you get a bad model past it?" Write the labels yourself: so who may write them is itself a control to review.</p><p>Kyverno is one example of an admission controller; current Kyverno documents failureAction per validate rule (the older spec.validationFailureAction is deprecated).</p><p>Sources: Kyverno documentation, Validate Rules.</p></aside>
+  <aside class="notes"><p>No presses. A pod is the unit the cluster starts; an annotation is a label on it. Ask: "This rule trusts two labels. How would you get a bad model past it?" Write the labels yourself: so who may write them is itself a control to review.</p><p>Kyverno is one example of an admission controller; this policy is a ClusterPolicy, with failureAction set per validate rule. Kyverno runs that kind up to version 1.19. From 1.20 it no longer enforces it, and the same rule is written as a ValidatingPolicy: check the version of your cluster first.</p><p>Sources: Kyverno documentation, Validate Rules; Kyverno 1.20 release announcement.</p></aside>
 </section>
 
 <section class="slide" id="bom-with-release" data-lo="LO5">
@@ -350,7 +350,7 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
     <li class="frag">An emergency override needs two roles to approve, and is logged and reviewed</li>
     <li class="frag">Start in <dfn>audit mode</dfn>: log what the gate would refuse for a week, then enforce</li>
   </ul>
-  <aside class="notes"><p>Take a vote on the heading. Press 1: reject; the same when the verifier times out or cannot read the BOM. Ask: "And when the release is the fix for a running incident?" Press 2: an override, by two roles. Ask: "How do you switch on such a strict gate without stopping every team on day one?" Press 3.</p><p>Kyverno names the two settings Audit and Enforce: Audit reports a violation and lets the resource through; Enforce blocks it. A week in Audit shows what Enforce would have broken.</p><p>An override that nobody reviews becomes the normal path. Count overrides in the monthly service review.</p></aside>
+  <aside class="notes"><p>Take a vote on the heading. Press 1: reject; the same when the verifier times out or cannot read the BOM. Ask: "And when the release is the fix for a running incident?" Press 2: an override, by two roles. Ask: "How do you switch on such a strict gate without stopping every team on day one?" Press 3.</p><p>A Kyverno ClusterPolicy names the two settings Audit and Enforce (a ValidatingPolicy says Audit and Deny): Audit reports a violation and lets the resource through; Enforce blocks it. A week in Audit shows what Enforce would have broken.</p><p>An override that nobody reviews becomes the normal path. Count overrides in the monthly service review.</p></aside>
 </section>
 
 <section class="slide" id="classification-note" data-lo="LO5">

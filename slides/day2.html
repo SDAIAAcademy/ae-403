@@ -223,7 +223,7 @@ review:        monthly, and before any planned sale or campaign</code></pre>
     <tr><td><span class="frag" data-frag="b">cap, P3 limited to 2, short P2 queue, 1 s P2 deadline</span></td><td class="num"><span class="frag" data-frag="b">96.3%</span></td><td class="num"><span class="frag" data-frag="b">70.7%</span></td><td class="num"><span class="frag" data-frag="b">29%</span></td><td class="num"><span class="frag" data-frag="b">67%</span></td></tr>
   </table>
   <p class="small mt frag" data-frag="c">A cap protects the engine; priorities protect the customers.</p>
-  <aside class="notes"><p>The first row is the surge we just saw. Ask for a number: "We switch on the cap, with the same queue for every class. 3.4% of tracking was in time. What is it now?" Press 1: 80.4%, far better and still short of 95%. Press 2: a third configuration, one that treats the classes differently; read its label first. Tracking passes 95%, and help improves too. Press 3: the lesson.</p><p>"Met" is the share of offered requests answered within the class's first-token limit. P3's prompts are three times longer: two of them in flight are enough to slow every first token, which is why it gets its own in-flight limit. Figures from Lab 2.2.</p></aside>
+  <aside class="notes"><p>The first row is the surge we just saw. Ask for a number: "We switch on the cap, with the same queue for every class. 3.4% of tracking was in time. What is it now?" Press 1: 80.4%, far better and still short of 95%. Press 2: a third configuration, one that treats the classes differently; read its label first. Tracking passes 95%, and help improves too. Press 3: the lesson.</p><p>"Met" is the share of offered requests answered within the class's first-token limit. P3's prompts are about twice as long: two of them in flight are enough to slow every first token, which is why it gets its own in-flight limit. Figures from Lab 2.2.</p></aside>
 </section>
 
 <section class="slide" id="shed-early" data-lo="LO3">
@@ -308,7 +308,7 @@ review:        monthly, and before any planned sale or campaign</code></pre>
     <div class="row"><span>Fallback, Arabic</span><div class="bar c-coral frag" data-frag="b" style="--w:73%"></div><span class="val frag" data-frag="b">72.6%</span></div>
   </div>
   <p class="small mt frag" data-frag="c">In English only. Averaged, it passes 79.6%: the number that would have been reported.</p>
-  <aside class="notes"><p>Ask for two numbers: the fallback's pass rate in English and in Arabic. Press 1: English, above the line. Press 2: Arabic, far below it. Press 3: what an average would have hidden.</p><p>Recorded answers on 240 test questions, graded by code against the facts each answer must state (Lab 2.3). The full model's Arabic is lower on this hard test set than in daily telemetry: the set over-samples tracking questions.</p></aside>
+  <aside class="notes"><p>Ask for two numbers: the fallback's pass rate in English and in Arabic. Press 1: English, above the line. Press 2: Arabic, far below it. Press 3: what an average would have hidden.</p><p>Recorded answers on 240 test questions, graded by code against the facts each answer must state (Lab 2.3). The full model's Arabic is lower here than in daily telemetry: this test set is harder than daily traffic.</p></aside>
 </section>
 
 <section class="slide" id="cache-rules" data-lo="LO3">
@@ -326,12 +326,12 @@ review:        monthly, and before any planned sale or campaign</code></pre>
   <div class="kicker">Routing</div>
   <h2>Route degraded traffic by language when the modes differ by language</h2>
   <table class="t small">
-    <tr><th>Engine down</th><th>Route</th><th class="num">Pass rate</th></tr>
+    <tr><th>Engine down</th><th>Route</th><th class="num">Pass rate, tracking included</th></tr>
     <tr><td>English help</td><td><span class="frag" data-frag="a">fallback, then cache</span></td><td class="num"><span class="frag" data-frag="a">87.1%</span></td></tr>
     <tr><td>Arabic help</td><td><span class="frag" data-frag="b">cache first, then fallback</span></td><td class="num"><span class="frag" data-frag="b">91.1%</span></td></tr>
-    <tr><td>Tracking</td><td><span class="frag" data-frag="c">template from the tracking API, no model</span></td><td class="num"><span class="frag" data-frag="c">all answered</span></td></tr>
+    <tr><td>Tracking</td><td><span class="frag" data-frag="c">tracking API template, no model</span></td><td class="num"><span class="frag" data-frag="c">all answered</span></td></tr>
   </table>
-  <aside class="notes"><p>Ask for the two help rows: "Which mode first, which second?" The last two slides hold the facts; let the room combine them. Press 1: English. Press 2: Arabic, the other way round, because a saved answer is right when there is one, and 91.1% is above the minimum. Press 3: tracking needs no model, as the last rung of the ladder showed.</p><p>The routes are those of Lab 2.3. This is how a degraded mode avoids failing one language unnoticed.</p></aside>
+  <aside class="notes"><p>Ask for the two help rows: "Which mode first, which second?" The last two slides hold the facts; let the room combine them. Press 1: English. Press 2: Arabic, the other way round, because a saved answer is right when there is one, and 91.1% is above the minimum. Press 3: tracking needs no model, as the last rung of the ladder showed.</p><p>The routes are those of Lab 2.3. The lab's rates cover all the questions of a language, tracking included. Help questions alone pass 89.0% in Arabic and 85.0% in English, exactly the minimum; on the fallback alone, Arabic help passes 68.0%. This is how a degraded mode avoids failing one language unnoticed.</p></aside>
 </section>
 
 <section class="slide" id="disclose-mode" data-lo="LO3">

@@ -592,14 +592,14 @@
       "options": [
         "The SHA-256 hash of each file in the model folder",
         "The licence under which the model is released",
-        "Whether the model's answers pass the quality gate",
+        "The share of live answers that passed in its first month",
         "Whether the signature was verified at admission"
       ],
       "correct": [
         0,
         1
       ],
-      "explanation": "A bill of materials records what a release contains and where it came from: files with their hashes, licence, publisher and version. Quality results and verification outcomes belong to the evaluation and the admission log.",
+      "explanation": "A bill of materials records what a release contains and where it came from: files with their hashes, licence, publisher and version. It is written before the release: live quality results and verification outcomes come later, in the monitoring and the admission log.",
       "misconceptions": [
         "",
         "",

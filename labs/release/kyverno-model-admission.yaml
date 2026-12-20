@@ -2,6 +2,8 @@
 # The release gate verifies the signature, the bill of materials and the licence, then writes
 # its verdict into the inference pod's annotations; the cluster refuses any pod without them.
 # The labs run the gate itself in Python.
+# ClusterPolicy works up to Kyverno 1.19. Kyverno 1.20 and later do not enforce it: write the same
+# rule as a ValidatingPolicy (policies.kyverno.io/v1) there.
 apiVersion: kyverno.io/v1
 kind: ClusterPolicy
 metadata:

@@ -29,12 +29,12 @@
   <div class="cols cols-2">
     <ul class="bullets small">
       <li>Every request returns 200, latency is normal, the probe is green</li>
-      <li class="frag">Arabic answers fail 38% of the time; English is unchanged: a <dfn>silent regression</dfn></li>
+      <li class="frag">About 40% of Arabic answers fail; English is unchanged: a <dfn>silent regression</dfn></li>
       <li class="frag">Only the sampled quality indicator moves, and only in its Arabic slice</li>
     </ul>
     <div class="card c-coral flat"><h4>The replayed day</h4><p class="small mb0"><code>replay_day.csv</code>: 288 five-minute slots. Version 2.4 of the parcel assistant goes out at slot 130.</p></div>
   </div>
-  <aside class="notes"><p>Read the first line. Ask for a number: "In the language that fails, what share of the answers is wrong?" Press 1: 38%, and the name for it. Press 2: the one indicator that moves.</p><p>This is the same kind of failure as Day 1's first incident, now caused by a release. The question of the session: how fast does your alerting find it?</p></aside>
+  <aside class="notes"><p>Read the first line. Ask for a number: "In the language that fails, what share of the answers is wrong?" Press 1: about 40%, and the name for it. Press 2: the one indicator that moves.</p><p>In the replayed day 1,102 of the 2,770 graded Arabic answers after the update fail, 39.8%. English goes from 2.1% to 2.8%, within the noise of a sample.</p><p>This is the same kind of failure as Day 1's first incident, now caused by a release. The question of the session: how fast does your alerting find it?</p></aside>
 </section>
 
 <section class="slide" id="burn-rate" data-lo="LO1 LO4">
@@ -75,7 +75,7 @@
     <tr><td>quality: 1 h and 5 min at 6×</td><td><span class="frag" data-frag="a">never</span></td><td><span class="frag" data-frag="c">after 35 min</span></td></tr>
   </table>
   <p class="small mt frag" data-frag="d">After the update Arabic burns at about 8×, English at about 0.6×, all traffic at about 5×.</p>
-  <aside class="notes"><p>Press 1: on all traffic none of the three fires, ever. Ask for a number: "On the Arabic slice, how many minutes after the update does the first alert come?" Write the guesses down. Press 2: the two usual tiers, never and after more than four hours. Press 3: the third, in 35 minutes. Ask: "38% of Arabic answers fail. Why does the fast page stay silent?" Press 4: Arabic burns at about 8 times, below 14.4; English pulls all traffic under 6.</p><p>The third tier is the course's proposal for quality objectives: step changes after releases need a short long-window. It costs more pages on noisy days; the stretch of Lab 3.1 counts them over the month.</p></aside>
+  <aside class="notes"><p>Press 1: on all traffic none of the three fires, ever. Ask for a number: "On the Arabic slice, how many minutes after the update does the first alert come?" Write the guesses down. Press 2: the two usual tiers, never and after more than four hours. Press 3: the third, in 35 minutes. Ask: "About 40% of Arabic answers fail. Why does the fast page stay silent?" Press 4: Arabic burns at about 8 times, below 14.4; English pulls all traffic under 6.</p><p>The third tier is the course's proposal for quality objectives: step changes after releases need a short long-window. It costs more pages on noisy days; the stretch of Lab 3.1 counts them over the month.</p></aside>
 </section>
 
 <section class="slide" id="locate-regression" data-lo="LO4">
@@ -111,11 +111,11 @@
   <div class="kicker">Checkpoint</div>
   <h2>Why did the alert stay silent?</h2>
   <div class="quiz" data-type="single" data-lo="LO4">
-    <p class="lead">After v2.4, 38% of Arabic answers fail and English is unchanged. Arabic is 60% of traffic. The 6× quality alert on all traffic never fires. Why?</p>
+    <p class="lead">After v2.4, about 40% of Arabic answers fail and English is unchanged. Arabic is 60% of traffic. The 6× quality alert on all traffic never fires. Why?</p>
     <div class="opts">
       <div class="opt" data-why="Blames sampling, but the Arabic slice alone has enough samples to fire">Too few answers are graded to see it</div>
       <div class="opt" data-ok>The English slice keeps the combined burn rate near 5×, below the threshold</div>
-      <div class="opt" data-why="Confuses the two windows: the short window is above the threshold too">The five-minute window is too short</div>
+      <div class="opt" data-why="The window length is not the cause: over any window, all traffic averages about 5×">The five-minute window is too short</div>
       <div class="opt" data-why="Treats the objective as the cause; any objective averaged over both languages hides the slice">The 95% objective is too strict</div>
     </div>
     <div class="callout tip why"><b>Why.</b> Averaging dilutes a one-language failure. The objective and its alert must be per language.</div>

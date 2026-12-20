@@ -167,6 +167,6 @@ U.ok(yaml.safe_load(text) == rule, "the rule is valid YAML")
 # 2. Why two windows?
 #    <details><summary>Answer</summary>The long window shows enough budget is being spent to matter; the short one shows it is still happening, so the alert stops soon after the fix.</details>
 # 3. Why is the workbook's 14.4 burn rate out of reach for this regression?
-#    <details><summary>Answer</summary>With a 5% budget, 14.4 means 72% of answers failing; a regression that fails 38% of Arabic answers never gets there.</details>
+#    <details><summary>Answer</summary>With a 5% budget, 14.4 means 72% of answers failing; a regression that fails about 40% of Arabic answers never gets there.</details>
 #
 # **Carry forward** · The regression slot and the rule feed Lab 3.2's game day, which starts with this page.

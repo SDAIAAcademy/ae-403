@@ -8,6 +8,7 @@ Pacing of the four teaching days. No question, answer key, outcome, measured num
 - Changed: results, table cells and lists now appear step by step, after the trainer has asked for a prediction; the notes say what each press shows. Headings, kickers and coloured rows that gave the answer away are reworded.
 - Changed: ideas from other courses (replica, goodput, canary, rollback, paging alert, personal data breach) are recapped in one line where they are needed; pointers to other courses are in the notes only.
 - Review fixes: questions that the screen, the agenda or the slide before had already answered are reworded or told. `shed-counts` (day 2) counts the shed staff summaries as well as the help questions: 14% of the month's budget for P2, 23% with P3. `quality-is-sampled` (day 1) gives a direct test of the gap as its reason; the bars of `exclusions-move-numbers` follow one scale.
+- Corrected: the spike of day 2's surge is about 1.5 times one replica's goodput, not 1.7 (3.15 requests a second against 2.13); after the update on day 3 about 40% of Arabic answers fail (39.8% in the replayed day), where the slides gave the generator's setting of 38%. The same two figures in the text of labs 2.2 and 3.1.
 - Wording: the text of labs 1.1, 2.1 and 3.3 (no code), the capstone notes and the closing slide; the README follows `course.json` again (outcomes LO1 to LO3, case summary, prerequisites, supervised checks).
 
 ## 2027.3.1 (2026-12-15)

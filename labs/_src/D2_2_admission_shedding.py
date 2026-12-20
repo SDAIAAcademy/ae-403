@@ -25,7 +25,7 @@ import pandas as pd
 # ## 1 · Replay the overload trace with no admission control
 #
 # `overload_trace.csv` is one replica's share of a sale-day surge: requests a second per class,
-# 20 minutes long, with a 10-minute spike to about 1.7 times the replica's goodput.
+# 20 minutes long, with a 10-minute spike to about 1.5 times the replica's goodput.
 #
 # | Class | Traffic | First-token objective |
 # |---|---|---|

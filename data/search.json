@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "engine": "1.1.1",
+  "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T01:40:11Z",
-    "version": "2027.4.0",
-    "commit": "62ea305"
+    "at": "2026-12-20T09:29:07Z",
+    "version": "2027.4.1",
+    "commit": "f37e176"
   },
   "lang": "en",
   "dir": "ltr",
@@ -366,7 +366,7 @@
       "n": 40,
       "session": 4,
       "title": "\"Not that one either\": how does this session end?",
-      "text": "One session \"Not that one either\": how does this session end? customer Not that slot. tool call offer_slots(parcel, after=slot_3) customer Not that one either. tool call offer_slots(parcel, after=slot_4) after 6 to 12 offers 70% of looping sessions are abandoned 3% of sessions loop on slot offers and spend 10% of the tokens.",
+      "text": "One session \"Not that one either\": how does this session end? customer Not that slot. tool call offer_slots(parcel, after=slot_3) customer Not that one either. tool call offer_slots(parcel, after=slot_4) after 8 to 12 offers 70% of looping sessions are abandoned 3% of sessions loop on slot offers and spend 10% of the tokens.",
       "href": "../slides/day1.html#loops-cost"
     },
     {
@@ -699,7 +699,7 @@
       "n": 31,
       "session": 3,
       "title": "Route degraded traffic by language when the modes differ by language",
-      "text": "Routing Route degraded traffic by language when the modes differ by language Engine down Route Pass rate English help fallback, then cache 87.1% Arabic help cache first, then fallback 91.1% Tracking template from the tracking API, no model all answered",
+      "text": "Routing Route degraded traffic by language when the modes differ by language Engine down Route Pass rate, tracking included English help fallback, then cache 87.1% Arabic help cache first, then fallback 91.1% Tracking tracking API template, no model all answered",
       "href": "../slides/day2.html#route-by-language"
     },
     {
@@ -1329,7 +1329,7 @@
       "n": 3,
       "session": 0,
       "title": "Which action closes INC-0731's biggest gap?",
-      "text": "Review of Day 3 Which action closes INC-0731's biggest gap? INC-0731's review lists five contributing factors. Which corrective action would have stopped v2.4 before it reached all Arabic users? Remind release engineers to test Arabic carefully Shorten the alert's long window to 30 minutes Fix the digit normalisation in the prompt template Route every model release through a canary with a per-language quality gate",
+      "text": "Review of Day 3 Which action closes INC-0731's biggest gap? INC-0731's review lists five contributing factors. Which corrective action blocks v2.4, and the next regression with another cause, before it reaches all Arabic users? Remind release engineers to test Arabic carefully Shorten the alert's long window to 30 minutes Fix the digit normalisation in the prompt template Route every model release through a canary with a per-language quality gate",
       "href": "../slides/day4.html#review-day3"
     },
     {

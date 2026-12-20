@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.4.0"
+version: "2027.4.1"
 deck: "day4"
 day: 4
 language: "en"
@@ -36,7 +36,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 *Review of Day 3*
 
-**Question:** INC-0731's review lists five contributing factors. Which corrective action would have stopped v2.4 before it reached all Arabic users?
+**Question:** INC-0731's review lists five contributing factors. Which corrective action blocks v2.4, and the next regression with another cause, before it reaches all Arabic users?
 
 - A. Remind release engineers to test Arabic carefully
 - B. Shorten the alert's long window to 30 minutes

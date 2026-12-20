@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.4.0"
+version: "2027.4.1"
 deck: "day1"
 day: 1
 language: "en"
@@ -470,7 +470,7 @@ Two objectives missed, two different steps: check_address for completion, rerout
 - tool call: `offer_slots(parcel, after=slot_3)`
 - customer: Not that one either.
 - tool call: `offer_slots(parcel, after=slot_4)`
-- after 6 to 12 offers: 70% of looping sessions are abandoned
+- after 8 to 12 offers: 70% of looping sessions are abandoned
 
 3% of sessions loop on slot offers and spend 10% of the tokens.
 

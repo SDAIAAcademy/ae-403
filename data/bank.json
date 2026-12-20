@@ -6,7 +6,7 @@
     "code": "AE-403",
     "title": "Reliability Engineering for AI Services",
     "lang": "en",
-    "version": "2027.4.0"
+    "version": "2027.4.1"
   },
   "questions": [
     {
@@ -291,7 +291,7 @@
       "correct": [
         2
       ],
-      "explanation": "Routed this way, Arabic help passed 91.1% in Lab 2.3, above the minimum; the fallback alone gave 72.6%.",
+      "explanation": "Routed this way, Arabic questions passed 91.1% in Lab 2.3, above the minimum; the fallback alone gave 72.6%.",
       "misconceptions": [
         "Applies one route to both languages although their modes perform differently",
         "Gives up a service that the cache can partly keep",
@@ -422,7 +422,7 @@
     {
       "id": "review-day3-q1",
       "type": "single",
-      "prompt": "INC-0731's review lists five contributing factors. Which corrective action would have stopped v2.4 before it reached all Arabic users?",
+      "prompt": "INC-0731's review lists five contributing factors. Which corrective action blocks v2.4, and the next regression with another cause, before it reaches all Arabic users?",
       "options": [
         "Remind release engineers to test Arabic carefully",
         "Shorten the alert's long window to 30 minutes",
@@ -1160,14 +1160,14 @@
       "options": [
         "The SHA-256 hash of each file in the model folder",
         "The licence under which the model is released",
-        "Whether the model's answers pass the quality gate",
+        "The share of live answers that passed in its first month",
         "Whether the signature was verified at admission"
       ],
       "correct": [
         0,
         1
       ],
-      "explanation": "A bill of materials records what a release contains and where it came from: files with their hashes, licence, publisher and version. Quality results and verification outcomes belong to the evaluation and the admission log.",
+      "explanation": "A bill of materials records what a release contains and where it came from: files with their hashes, licence, publisher and version. It is written before the release: live quality results and verification outcomes come later, in the monitoring and the admission log.",
       "misconceptions": [
         "",
         "",

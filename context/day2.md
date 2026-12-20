@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.4.0"
+version: "2027.4.1"
 deck: "day2"
 day: 2
 language: "en"
@@ -357,11 +357,11 @@ In English only. Averaged, it passes 79.6%: the number that would have been repo
 
 *Routing*
 
-| Engine down | Route | Pass rate |
+| Engine down | Route | Pass rate, tracking included |
 | --- | --- | --- |
 | English help | fallback, then cache | 87.1% |
 | Arabic help | cache first, then fallback | 91.1% |
-| Tracking | template from the tracking API, no model | all answered |
+| Tracking | tracking API template, no model | all answered |
 
 #### [day2#disclose-mode] Every degraded answer says so, in the user's language
 

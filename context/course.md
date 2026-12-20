@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.4.0"
+version: "2027.4.1"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -486,7 +486,7 @@ Two objectives missed, two different steps: check_address for completion, rerout
 - tool call: `offer_slots(parcel, after=slot_3)`
 - customer: Not that one either.
 - tool call: `offer_slots(parcel, after=slot_4)`
-- after 6 to 12 offers: 70% of looping sessions are abandoned
+- after 8 to 12 offers: 70% of looping sessions are abandoned
 
 3% of sessions loop on slot offers and spend 10% of the tokens.
 
@@ -893,11 +893,11 @@ In English only. Averaged, it passes 79.6%: the number that would have been repo
 
 *Routing*
 
-| Engine down | Route | Pass rate |
+| Engine down | Route | Pass rate, tracking included |
 | --- | --- | --- |
 | English help | fallback, then cache | 87.1% |
 | Arabic help | cache first, then fallback | 91.1% |
-| Tracking | template from the tracking API, no model | all answered |
+| Tracking | tracking API template, no model | all answered |
 
 #### [day2#disclose-mode] Every degraded answer says so, in the user's language
 
@@ -1677,7 +1677,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 *Review of Day 3*
 
-**Question:** INC-0731's review lists five contributing factors. Which corrective action would have stopped v2.4 before it reached all Arabic users?
+**Question:** INC-0731's review lists five contributing factors. Which corrective action blocks v2.4, and the next regression with another cause, before it reaches all Arabic users?
 
 - A. Remind release engineers to test Arabic carefully
 - B. Shorten the alert's long window to 30 minutes

@@ -1,17 +1,17 @@
 {
   "v": 1,
-  "engine": "1.1.1",
+  "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T01:40:11Z",
-    "version": "2027.4.0",
-    "commit": "62ea305"
+    "at": "2026-12-20T09:29:07Z",
+    "version": "2027.4.1",
+    "commit": "f37e176"
   },
   "lang": "en",
   "dir": "ltr",
   "totals": {
     "decks": 5,
     "slides": 205,
-    "words": 13072,
+    "words": 13077,
     "notes": 185,
     "notes_ratio": 0.9,
     "activities": 19,
@@ -674,7 +674,7 @@
       "label": "Day 4",
       "title": "Integrity and readiness",
       "slides": 48,
-      "words": 2868,
+      "words": 2873,
       "notes": 43,
       "notes_ratio": 0.9,
       "activities": 5,

@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.3.1"
+version: "2027.4.0"
 deck: "day3"
 day: 3
 language: "en"
@@ -57,27 +57,31 @@ Course map: Day 3 of 4, session 1 of 4
 
 #### [day3#silent-regression] A model update can fail one language without a single error
 
-*Silent regressions*
+*The day after an update*
 
 - Every request returns 200, latency is normal, the probe is green
-- Arabic answers fail 38% of the time; English is unchanged
+- About 40% of Arabic answers fail; English is unchanged: a silent regression
 - Only the sampled quality indicator moves, and only in its Arabic slice
 
 - **The replayed day.** `replay_day.csv`: 288 five-minute slots. Version 2.4 of the parcel assistant goes out at slot 130.
 
-#### [day3#burn-rate] Burn rate is how fast the budget is being spent
+#### [day3#burn-rate] How much of a month's budget goes in one hour?
 
 *Burn rate*
+
+Burn rate = error rate in the window ÷ (1 − objective).
 
 - **1×** spends the 30-day budget in 30 days
 - **6×** spends 5% of it in 6 hours
 - **14.4×** spends 2% of it in one hour
 
-Burn rate = error rate in the window ÷ (1 − objective). With a 95% quality objective, 14.4× means 72% of answers failing.
+With a 95% quality objective, 14.4× means 72% of answers failing.
 
-#### [day3#two-windows] Two windows: one proves it matters, one proves it is still happening
+#### [day3#two-windows] A multi-window alert fires only when a long and a short window both burn
 
-*Multi-window alerts*
+*When to wake somebody*
+
+> **Recap.** A paging alert wakes the engineer on call; a ticket waits for working hours.
 
 ```
 # file: Lab 3.1
@@ -87,13 +91,14 @@ def fires(g, long, short, rate):
     return (lw > rate) & (sw > rate)
 ```
 
-Without the short window, the alert keeps firing for hours after the fix; without the long one, a single bad five minutes pages someone.
+- Without the short window, the alert keeps firing for hours after the fix
+- Without the long one, a single bad five minutes pages someone
 
-#### [day3#when-it-fires] The averaged alert never fires; the Arabic one fires in 35 minutes
+#### [day3#when-it-fires] Which alert fires, and how soon?
 
-*Lab 3.1 · the replay*
+*The day, replayed*
 
-| Tier | All traffic | Arabic slice |
+| Alert | All traffic | Arabic slice |
 | --- | --- | --- |
 | fast page: 1 h and 5 min at 14.4× | never | never |
 | slow page: 6 h and 30 min at 6× | never | after 255 min |
@@ -101,7 +106,7 @@ Without the short window, the alert keeps firing for hours after the fix; withou
 
 After the update Arabic burns at about 8×, English at about 0.6×, all traffic at about 5×.
 
-#### [day3#locate-regression] Put the change log next to the slice: slot 131 against a deploy at 130
+#### [day3#locate-regression] Put the change log next to the slice
 
 *Locating it*
 
@@ -109,9 +114,9 @@ After the update Arabic burns at about 8×, English at about 0.6×, all traffic 
 - slot 130: model update: assistant-v2.4
 - slot 210: gateway configuration
 
-- Arabic 30-minute error rate above 10% from slot 131, for the rest of the day
-- The English slice did not move: the change is language-specific
+- Arabic 30-minute error rate above 10% from slot 131 on
 - A step change right after a release points at the release
+- The English slice did not move: the change is language-specific
 
 #### [day3#alert-as-code] The alert is code in the repository, reviewed like code
 
@@ -130,7 +135,7 @@ After the update Arabic burns at about 8×, English at about 0.6×, all traffic 
 
 *Checkpoint*
 
-**Question:** After v2.4, 38% of Arabic answers fail and English is unchanged. Arabic is 60% of traffic. The 6× quality alert on all traffic never fires. Why?
+**Question:** After v2.4, about 40% of Arabic answers fail and English is unchanged. Arabic is 60% of traffic. The 6× quality alert on all traffic never fires. Why?
 
 - A. Too few answers are graded to see it
 - B. The English slice keeps the combined burn rate near 5×, below the threshold
@@ -169,25 +174,27 @@ Course map: Day 3 of 4, session 2 of 4
 
 - Declare when a paging alert fires on an objective's indicator
 - Declare when users can see the fault, or personal data may be exposed
-- Declare when a second team must help, or an hour of analysis has not solved it
-- Declaring names a lead and opens the log; it does not say the service is down
+- Declare when a second team must help, or an hour has not solved it
+- Declaring names a lead and opens the log
 
 #### [day3#three-roles] Three roles keep deciding, doing and recording apart
 
 *Incident roles*
 
 - **Incident lead.** Decides and sets priorities. Talks to the service owner. Does not type commands.
-- **Operator.** Runs the mitigation and reports what the system shows.
+- **Operator.** Carries out the decision and reports what the system shows.
 - **Scribe.** Keeps the decision log: minute, role, decision, reason.
 
-#### [day3#mitigate-first] Mitigate first; diagnose on a copy
+#### [day3#mitigate-first] What does it cost to look for the cause first?
 
 *The first rule*
+
+> **Recap.** To mitigate is to stop the harm, cause known or not. A rollback returns to the version before.
 
 - **5 min** to mitigate when the lead rolls back first: 32 exposed answers
 - **35 min** when the team diagnoses first: 56 exposed answers
 
-Lab 3.2's simulator. A rollback is reversible; the minutes customers spend receiving wrong answers are not.
+Mitigate first; diagnose on a copy. A rollback can be undone; a wrong answer already received cannot.
 
 #### [day3#mitigation-options] Choose the reversible step that stops the harm with the fewest side effects
 
@@ -195,44 +202,47 @@ Lab 3.2's simulator. A rollback is reversible; the minutes customers spend recei
 
 - Roll back the last change: the first choice when a change came just before the alert
 - Move one slice to a degraded mode of Day 2, such as Arabic to the fallback
-- Turn off one feature, or drain one zone, when the fault is local
+- Turn off one feature, or drain one zone, for a local fault
 - Add capacity only when the cause is load: it does not fix a bad model
 
 #### [day3#decision-log] Every decision gets a minute, an owner and a reason
 
-*The decision log*
+*The log of one incident*
 
 | T+ | Role | Decision | Reason |
 | --- | --- | --- | --- |
 | 1 | lead | declare | quality alert; release 35 minutes earlier |
 | 5 | lead | roll back v2.4 | complaints confirm impact; only recent change; reversible |
-| 10 | lead | page the DPO | a customer saw another customer's address |
+| 10 | lead | page the data protection officer (DPO) | a customer saw another customer's address |
 | 40 | lead | notify SDAIA | names and addresses exposed: harm likely |
 
-#### [day3#status-updates] Updates go out on a fixed rhythm, in both languages
+#### [day3#status-updates] What do people outside the room hear?
 
 *Communication*
 
 - One owner sends the updates, so the lead keeps deciding
 - Each update says what users see, what is being done and when the next update comes
-- Customer services need words for callers in Arabic and English: Lab 3.2 sends them at T+6
+- Customer services need words for callers, in Arabic and English
 - Keep the promised rhythm, even when there is no news
 
-#### [day3#breach-procedure] Personal data in answers is a breach: follow the procedure
+#### [day3#breach-procedure] A customer read somebody else's address. What now?
 
-*Recall · FN-106*
+*Personal data in an answer*
+
+> **Recap.** Personal data that reaches the wrong person is a personal data breach. Handling it takes four steps.
 
 1. **Contain** stop the exposure: the rollback
-2. **Assess** data, people, likely harm, with the DPO
+2. **Assess** which data, how many people, likely harm, with the DPO
 3. **Notify** SDAIA within 72 hours of awareness, if harm is expected
 4. **Document** the notice, the actions, the lessons
 
-#### [day3#awareness-clock] The 72 hours start at awareness, not at the root cause
+#### [day3#awareness-clock] At which minute does the clock start?
 
-*What goes wrong*
+*The 72-hour clock*
 
-- Awareness came at T+9, when a customer reported another person's address
-- Waiting for the root cause before assessing spends the clock on the wrong question
+- Release 35 minutes before the page; page at T+0; a customer's report at T+9; root cause later
+- At T+9: awareness came when a customer reported another person's address
+- Waiting for the root cause spends the clock on the wrong question
 - Preserve the evidence before the rollback overwrites the logs you will need
 
 #### [day3#lead-hand-over] Hand over the lead out loud, and log it
@@ -240,8 +250,8 @@ Lab 3.2's simulator. A rollback is reversible; the minutes customers spend recei
 *Hand-over*
 
 - A long incident outlasts a shift, so the lead changes at least once
-- The outgoing lead states the impact, the mitigation, the open decisions and the next update time
-- The new lead says so out loud; the scribe logs the minute and the new lead
+- The outgoing lead states the impact, the mitigation, open decisions and the next update time
+- The new lead accepts out loud; the scribe logs it
 
 #### [day3#incident-over] An incident ends on written conditions, not when the room goes quiet
 
@@ -292,33 +302,37 @@ Run a game day on a model-update regression as incident lead, operator and scrib
 
 Course map: Day 3 of 4, session 3 of 4
 
-#### [day3#release-policy] The policy decides from the remaining budget of what the change touches
+#### [day3#release-policy] An error budget policy decides each release from what is left
 
-*The policy*
+*May this release go?*
+
+> **Recap.** A canary gives a release to a small share of users first, and watches it.
 
 | Lowest remaining budget among the objectives the change touches | Decision |
 | --- | --- |
 | 50% or more | go |
-| 25% to 50% | go behind a canary (the canary gate of AE-305) |
+| 25% to 50% | go behind a canary |
 | below 25% | freeze: only security and reliability fixes go |
 
-Remaining budget = 1 - bad events / allowed events, over the 30 days before the decision. Day 1 computed it once; a policy computes it every day.
+Remaining budget = 1 - bad events / allowed events, over the 30 days before the decision.
 
 #### [day3#change-classes] Each class of change is charged to the objectives it can harm
 
 *Change classes*
 
-| Class | Charged to | Example |
+| Class | Example | Charged to |
 | --- | --- | --- |
-| prompt, index | quality of its language | a new English greeting; an Arabic index refresh |
-| model | quality, both languages; first token | model v2.6 for all languages |
-| engine | first token; availability | a larger batch, a scheduler upgrade |
-| config | availability | new gateway rate limits |
-| security, reliability fix | none: they go during a freeze | a gateway patch; the fix for an incident |
+| prompt, index | a new English greeting; an Arabic index refresh | quality of its language |
+| model | model v2.6 for all languages | quality, both languages; first token |
+| engine | a larger batch, a scheduler upgrade | first token; availability |
+| config | new gateway rate limits | availability |
+| security, reliability fix | a gateway patch; the fix for an incident | none: they go during a freeze |
 
-#### [day3#five-requests] The policy freezes the change most likely to fix Arabic
+#### [day3#five-requests] Apply the policy: which of these may go?
 
-*Day 1's month · five pending releases*
+*Day 1's month, five requests*
+
+Budget left: availability 64%, first token 54%, English quality 57%, Arabic quality 19%.
 
 | Request | Touches | Decision |
 | --- | --- | --- |
@@ -328,19 +342,21 @@ Remaining budget = 1 - bad events / allowed events, over the 30 days before the 
 | RR-4 gateway security patch | availability | go (exempt) |
 | RR-5 Arabic index refresh | quality ar | freeze (19%) |
 
-#### [day3#freeze-thaw] A freeze ends when enough bad days leave the 30-day window
+The policy has frozen the change most likely to fix Arabic.
 
-*Lab 3.3 · Arabic quality over the quarter*
+#### [day3#freeze-thaw] Who lifts the freeze, and when?
+
+*Arabic quality over the quarter*
 
 - **44%** left on day 74, when R-05 breaks Arabic digits
-- **21%** on day 76: frozen until day 104
-- **26%** on day 105: thawed, behind a canary
+- **21%** on day 76: frozen
+- **26%** on day 105: open again, behind a canary
 
-Nobody lifts the freeze. Day 74 leaves the window on day 105 and the budget is back above 25%, so a freeze after a large incident lasts about a month.
+Nobody lifts it: day 74 leaves the 30-day window on day 105. A freeze after a large incident lasts about a month.
 
 #### [day3#quarter-log] The same model update was asked for three times
 
-*Lab 3.3 · the quarter's requests*
+*Five of the quarter's requests*
 
 | Request | Day | Class | Decision and reason |
 | --- | --- | --- | --- |
@@ -356,17 +372,19 @@ Nobody lifts the freeze. Day 74 leaves the window on day 105 and the budget is b
 
 - **Security fixes** go during a freeze: the risk of waiting is larger
 - **Reliability fixes** go when they name the incident they fix and bring a test that failed before
-- **Burn caused by a dependency** does not freeze your releases when its owning team froze its own
-- **Anything else** is escalated to the executive named in the policy, with evidence, not argued in a meeting
+- **Burn caused by a dependency** has a rule of its own (next slide)
+- **Anything else** goes to the executive named in the policy, with evidence
 
-#### [day3#dependency-burn] Dependency burn still counts; it does not freeze your changes
+#### [day3#dependency-burn] Another team's database spent our budget. Are we frozen?
 
-*Lab 3.3 · burn caused by a dependency*
+*A failover on day 61*
 
-- **20%** availability left on day 63, counting the tracking database failover of day 61
+- **20%** availability left on day 63, counting the tracking database failover
 - **84%** left for the parcel assistant's own changes, without that failover
 
-Users felt the failover, so the objective and its review keep it. R-03, a gateway change, is judged on the 84% and goes.
+Not frozen, because the owning team froze its own releases. R-03, a gateway change, is judged on the 84% and goes.
+
+Users felt the failover, so it still counts in the objective.
 
 #### [day3#big-incident-review] An incident that spends over 20% of a budget gets a review with a first-priority action
 
@@ -378,9 +396,7 @@ Users felt the failover, so the objective and its review keep it. R-03, a gatewa
 | INC-0815 Arabic index refresh | quality, Arabic | 30% | yes |
 | INC-0838 two campaign evenings | first token | 17% | no |
 
-The workbook's example uses 20% over four weeks for one incident, and 20% over a quarter for a class of outage.
-
-#### [day3#gate-as-policy] The release gate is the error budget policy, automated
+#### [day3#gate-as-policy] A release gate is the policy, run by the pipeline
 
 *The standard you set*
 
@@ -437,22 +453,22 @@ Course map: Day 3 of 4, session 4 of 4
 *When to write a review*
 
 - User-visible harm above a threshold, such as 20% of one budget
-- Any loss or exposure of data, as in INC-0731
+- Any loss or exposure of data, as in the game day's incident, INC-0731
 - Any on-call intervention: a rollback, a drained zone or a mode switch
 - A fault that a person reported before monitoring did
 
 #### [day3#blameless] A blameless review asks what made the error easy, not who made it
 
-*Blameless reviews*
+*Writing without blame*
 
-- **Not a factor.** "The engineer did not test Arabic."
-- **A factor.** "The evaluation set had no Arabic tracking questions and no Eastern Arabic digits."
+- **Blame.** "The engineer did not test Arabic."
+- **A contributing factor.** "The evaluation set had no Arabic tracking questions and no Eastern Arabic digits."
 
-The Site Reliability Engineering (SRE) book: a blameless postmortem focuses on the contributing causes without indicting any individual or team.
+A factor is a condition of the system that somebody can change.
 
 #### [day3#contributing-factors] Five conditions made the incident possible
 
-*Lab 3.4 · INC-0731*
+*INC-0731*
 
 1. The offline evaluation set had no Arabic tracking questions
 2. The v2.4 prompt template dropped digit normalisation
@@ -462,7 +478,7 @@ The Site Reliability Engineering (SRE) book: a blameless postmortem focuses on t
 
 #### [day3#impact-in-numbers] State the impact in counts and minutes, not adjectives
 
-*Lab 3.4 · the impact section*
+*The impact section*
 
 - **1,900** wrong Arabic answers between release and rollback
 - **40** answers exposed another customer's name and address; 37 customers affected
@@ -470,9 +486,9 @@ The Site Reliability Engineering (SRE) book: a blameless postmortem focuses on t
 
 Add the share of each budget spent, from the month's valid events: the number the release policy reads.
 
-#### [day3#owned-actions] An action has an owning role, a date and a check
+#### [day3#owned-actions] A corrective action has an owning role, a date and a check
 
-*Corrective actions*
+*What changes now*
 
 | Action | Owner | Days | Done when |
 | --- | --- | --- | --- |
@@ -485,11 +501,11 @@ Add the share of each budget spent, from the month's valid events: the number th
 *Following through*
 
 - Each action becomes a ticket in the owning team's queue, linked from the review
-- The reliability lead checks open actions weekly and reports late ones at the service review
-- An action closes only when its check passes, such as the regression test running in CI
-- A repeat incident with an open action is a finding about the process, not the team
+- The reliability lead checks open actions weekly and reports late ones
+- An action closes only when its check passes
+- A repeat with an open action is a finding about the process
 
-#### [day3#case-to-test] The incident's cases become a test that failed before the fix
+#### [day3#case-to-test] The incident's cases become a regression test
 
 *From case to test*
 
@@ -505,7 +521,7 @@ def check_case(answer, case):
     return problems
 ```
 
-v2.4 passes 0 of 12 cases; v2.4.1 passes 12 of 12.
+v2.4 passes 0 of 12 cases; v2.4.1 passes 12 of 12. It must fail on the broken version, or it proves nothing.
 
 #### [day3#review-template] Every review has the same five parts
 
@@ -556,4 +572,4 @@ Write a blameless review of a supplied incident and turn its failing cases into 
 *Next*
 
 - Where model files come from, how to prove they were not changed, and how to admit only verified models
-- The last session starts the capstone: a readiness review of another team's service
+- The last session starts the capstone: you judge whether another team's service is ready to launch

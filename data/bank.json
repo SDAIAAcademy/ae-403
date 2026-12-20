@@ -6,7 +6,7 @@
     "code": "AE-403",
     "title": "Reliability Engineering for AI Services",
     "lang": "en",
-    "version": "2027.3.1"
+    "version": "2027.4.0"
   },
   "questions": [
     {
@@ -25,7 +25,7 @@
       "explanation": "The probe sees only what makes its own request fail. A total outage does; the other three return 200 to a tiny English prompt.",
       "misconceptions": [
         "Assumes the probe is graded: it checks that an answer came back, not that it is right",
-        "Assumes the probe waits like users: a tiny prompt needs almost no prefill and skips most of the queue",
+        "Assumes the probe waits like users: a tiny prompt is read at once and skips most of the queue",
         "",
         "Treats a 200 as a full answer: a cut answer still returns success to a four-token probe"
       ],
@@ -310,7 +310,7 @@
     {
       "id": "check-averaged-q1",
       "type": "single",
-      "prompt": "After v2.4, 38% of Arabic answers fail and English is unchanged. Arabic is 60% of traffic. The 6× quality alert on all traffic never fires. Why?",
+      "prompt": "After v2.4, about 40% of Arabic answers fail and English is unchanged. Arabic is 60% of traffic. The 6× quality alert on all traffic never fires. Why?",
       "options": [
         "Too few answers are graded to see it",
         "The English slice keeps the combined burn rate near 5×, below the threshold",
@@ -324,7 +324,7 @@
       "misconceptions": [
         "Blames sampling, but the Arabic slice alone has enough samples to fire",
         "",
-        "Confuses the two windows: the short window is above the threshold too",
+        "The window length is not the cause: over any window, all traffic averages about 5×",
         "Treats the objective as the cause; any objective averaged over both languages hides the slice"
       ],
       "lo": [

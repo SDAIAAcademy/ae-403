@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.3.1"
+version: "2027.4.0"
 deck: "day2"
 day: 2
 language: "en"
@@ -55,30 +55,32 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 Course map: Day 2 of 4, session 1 of 4
 
-#### [day2#busiest-hour] The fleet was sized for the busiest hour: five replicas
+#### [day2#busiest-hour] How many copies of the engine does the busiest hour need?
 
-*Recall · AE-205*
+*Today's fleet*
 
-- **2.13** good requests a second per replica, at 16 in flight
-- **7.64** requests a second at the busiest hour
+> **Recap.** A replica is one running copy of the engine. Its goodput counts only requests that met both latency thresholds, measured at its operating point: here 16 requests in flight, that is, being served at once.
+
+- **2.13** good requests a second per replica
+- **7.64** requests a second at the busiest hour; the team adds 25% headroom
 - **5** replicas: 7.64 x 1.25 / 2.13, rounded up
 
-Goodput counts only requests that met both latency thresholds. With every replica up, the busiest hour leaves a 39% margin.
+With every replica up, the busiest hour leaves a 39% margin.
 
-#### [day2#failure-domain] A failure domain is everything that fails together
+#### [day2#failure-domain] A failure domain is everything that one fault takes down
 
-*Failure domains*
+*What fails together*
 
 - **A node.** One machine and its accelerators: a disk, driver or power supply fails.
-- **A zone.** A part of a data centre with its own power, cooling and network.
+- **A zone.** Part of a data centre with its own power, cooling and network.
 - **A pool.** Nodes sharing one accelerator model or driver version: one bad update hits all.
 - **A shared part.** An index, a database or a provider that every replica needs.
 
 Headroom is real only if it survives the largest domain you can lose.
 
-#### [day2#zone-loss-arithmetic] Today's fleet loses 60% of its capacity with one zone
+#### [day2#zone-loss-arithmetic] Can the busiest hour lose a zone?
 
-*Losing a zone*
+*Five replicas in two zones*
 
 | Zone lost | Replicas left | Capacity left | Share of the busiest hour |
 | --- | --- | --- | --- |
@@ -86,11 +88,11 @@ Headroom is real only if it survives the largest domain you can lose.
 | zone-b (2 replicas) | 3 | 3 x 2.13 = 6.39 | 84% |
 | zone-a (3 replicas) | 2 | 2 x 2.13 = 4.26 | 56% |
 
-Capacity left = replicas left x goodput per replica. Below 100%, the busiest hour does not fit.
+Below 100%, the busiest hour does not fit: neither zone can be lost.
 
-#### [day2#zone-loss-replay] After losing zone-a, 2% of tracking requests get a first token in time
+#### [day2#zone-loss-replay] With 84% of the capacity needed, how many requests are in time?
 
-*Lab 2.1 · replay on the survivors*
+*The busiest hour, replayed on the survivors*
 
 | Zone lost | Requests a second per replica | Tracking within 1.5 s |
 | --- | --- | --- |
@@ -104,14 +106,14 @@ Past its goodput a replica's queue grows without end, so nearly every request mi
 
 *Sizing for a loss*
 
-- Survivors needed: 7.64 / 2.13 = 3.6, so 4 replicas must remain after any zone is lost
-- With every zone up, the busiest hour uses at most 80% of goodput: 5 or more
+- 7.64 / 2.13 = 3.6, so 4 replicas must remain after any zone is lost
 - Two zones: each must hold 4, so 8 replicas. Three zones: each holds 2, so 6
-- Four equal zones: 2 each (6 left after a loss), so 8: more zones do not always cost less
+- Four equal zones: 2 each, so 8: more zones do not always cost less
+- A second rule for normal days: with every zone up, use at most 80% of goodput. All three pass
 
-#### [day2#zones-cost] Three zones of two cost one replica more than today
+#### [day2#zones-cost] What does surviving a zone cost?
 
-*Lab 2.1 · the price of surviving a zone*
+*The price*
 
 | Placement | Replicas | Load after a loss | SAR a month |
 | --- | --- | --- | --- |
@@ -122,18 +124,20 @@ Past its goodput a replica's queue grows without end, so nearly every request mi
 
 A replica-hour costs SAR 45 (course figure); a month is 720 hours. Load after a loss = busiest hour / survivors' goodput.
 
-#### [day2#queue-tail] At 90% of goodput the survivors already sit at the knee
+#### [day2#queue-tail] The survivors run at 90% of goodput. Is the objective safe?
 
-*Why a margin after a loss*
+*Three zones of two, one lost*
 
-- With 2 + 2 + 2, losing a zone leaves 4 replicas at 1.91 requests a second each
-- The replay without admission: 94.4% of tracking within 1.5 s, just under the 95% objective
+- Not quite: 94.4% of tracking within 1.5 s, against an objective of 95%
 - Goodput was measured at a steady 16 in flight; real arrivals come in bursts
-- So the design holds only with the shedding of Session 2 in front, or with more replicas
+- Near 100% lies the knee: the load beyond which waiting grows much faster than traffic
+- So the design holds only if the gateway refuses some requests (Session 2), or with more replicas
 
 #### [day2#spread-replicas] Spread is a scheduling rule, checked, not a hope
 
 *Spreading replicas*
+
+With no rule, a scheduler may place four of six replicas in one zone after a restart, and the sizing is gone.
 
 ```
 # file: part of the engine's deployment
@@ -144,16 +148,14 @@ topologySpreadConstraints:
     labelSelector: {matchLabels: {app: assistant-engine}}
 ```
 
-Without the rule, a scheduler may place four of six replicas in one zone after a restart, and the sizing is gone.
-
 #### [day2#hidden-domain] A part in one zone is a failure domain that every replica shares
 
-*Lab 2.1 · shared parts*
+*Shared parts*
 
 | Part | Zone | Needed for | If its zone is lost |
 | --- | --- | --- | --- |
-| retrieval index | zone-a | help | cached answers for part of the help questions |
-| tracking database primary | zone-b | tracking | tracking stops until a failover |
+| retrieval index | zone-a | help | saved answers only, for part of the help questions |
+| tracking database primary | zone-b | tracking | tracking stops until a copy takes over (a failover) |
 | quality grading queue | zone-c | monitoring | users unaffected; the quality indicator goes blind |
 
 Spreading replicas does not spread the index: losing zone-a breaks help answers on every replica.
@@ -165,10 +167,10 @@ Spreading replicas does not spread the index: losing zone-a breaks help answers 
 ```
 # file: Capacity standard
 measure:       load test per replica, real language mix, every engine or model change
-operate:       16 in flight per replica (the admission cap of Session 2)
+operate:       16 in flight per replica, never more
 size:          survivors of the largest zone carry the busiest hour; all zones up <= 80% of goodput
 spread:        replicas across three zones, at most one replica of difference
-dependencies:  every part on the request path in two zones, or a tested degraded mode
+dependencies:  every part on the request path in two zones, or a tested way to do without it
 review:        monthly, and before any planned sale or campaign
 ```
 
@@ -209,29 +211,31 @@ Replay the busiest hour on the replicas that survive the loss of a zone, size an
 
 Course map: Day 2 of 4, session 2 of 4
 
-#### [day2#no-admission] Without admission, overload fails every class at once
+#### [day2#no-admission] A surge hits one replica, and every request is let in
 
-*Lab 2.2 · no admission control*
+*Nobody is refused*
 
-- **3.4%** of P1 tracking requests within 1.5 s
-- **7 min** first-token p95, for every class
+Twenty minutes; the ten-minute spike reaches about 1.5 times its goodput.
 
-One replica, a 10-minute spike to about 1.7 times its goodput. The engine admits everything, its cache overflows, and requests are computed twice.
+- **3.4%** of tracking requests within 1.5 s
+- **7 min** first-token p95, for every kind of traffic
 
-#### [day2#admission-first] Admit only what the engine can serve; decide what waits
+The engine admits everything, its memory overflows, and requests are computed twice.
 
-*Admission control*
+#### [day2#admission-first] Admission control lets in only what the engine can serve
 
-1. **Arrive** with a class
-2. **Queue** bounded, per class
-3. **Release** highest class first, up to the cap
-4. **Shed** a full queue answers at once
+*In front of the engine*
 
-> **The cap is the operating point:** 16 in flight per replica, from the capacity standard.
+1. **Arrive** with a priority
+2. **Queue** short, one per priority
+3. **Release** highest priority first, as a place frees
+4. **Shed** a full queue refuses at once
 
-#### [day2#priority-classes] Classes come from what the user is doing, not from who shouts
+> **The cap** is how many requests may be in flight: the operating point, 16 per replica.
 
-*Priority classes*
+#### [day2#priority-classes] Priority classes come from what the user is doing, not from who shouts
+
+*Who goes first*
 
 | Class | Traffic | Promise |
 | --- | --- | --- |
@@ -239,9 +243,9 @@ One replica, a 10-minute spike to about 1.7 times its goodput. The engine admits
 | P2 | general help questions | 1.5 s for 95%, or a clear "try shortly" |
 | P3 | staff summaries of complaint threads | within 30 s, deferrable in a surge |
 
-#### [day2#cap-not-enough] A cap protects the engine; priorities protect the customers
+#### [day2#cap-not-enough] What does a cap of 16 do for tracking?
 
-*Lab 2.2 · three configurations*
+*The surge, replayed*
 
 | Configuration | P1 met | P2 met | P2 shed | P3 shed |
 | --- | --- | --- | --- | --- |
@@ -249,32 +253,34 @@ One replica, a 10-minute spike to about 1.7 times its goodput. The engine admits
 | cap of 16, equal queues | 80.4% | 8.3% | 18% | 65% |
 | cap, P3 limited to 2, short P2 queue, 1 s P2 deadline | 96.3% | 70.7% | 29% | 67% |
 
+A cap protects the engine; priorities protect the customers.
+
 #### [day2#shed-early] Shed early and cheaply, with a message the user understands
 
-*Shedding*
+*How to refuse*
 
 - A request shed at the gateway costs microseconds and returns at once
 - A request that times out in the engine used capacity and still failed
 - Tell the user in their language: "The parcel assistant is busy; try again in a minute"
 
-#### [day2#queue-bound] A queue longer than the objective allows only stores failures
+#### [day2#queue-bound] The promise is 1.5 s. How many may wait?
 
-*How long a queue*
+*Waiting in line*
 
 - At its cap, a replica starts one request as another ends: about 2.13 a second
 - The third in line waits about 3 / 2.13 = 1.4 s, plus 0.21 s to its first token: 1.6 s
-- So a P1 or P2 request third in line or later fails anyway
+- So the third fails anyway: a longer queue only stores failures
 
-> **Size each queue from its class's promise.** Lab 2.2 drops P2 after 1 s, with margin; P3 may wait 30 s.
+> **Size each queue from its class's promise.** Lab 2.2 drops P2 after 1 s; P3 may wait 30 s.
 
-#### [day2#shed-counts] A shed request is a bad event: shedding spends budget too
+#### [day2#shed-counts] A shed request is a bad event. What did one surge cost?
 
-*Shedding and the budget*
+*The bill*
 
-- Day 1's indicator counts a 429 as a failure: a shed P2 request is a bad event
-- Lab 2.2's 20-minute surge shed 480 P2 requests on one replica
-- On all five replicas: 5 x 480 = 2,400, or 14% of a month's availability budget (17,211)
-- Deferred P3 work is not bad while it meets its 30 s promise
+- Day 1's indicator counts a refusal as a failure. The month's availability budget is 17,211 requests
+- On one replica, the 20-minute surge shed 480 P2 and 322 P3 requests
+- P2 on all five replicas: 5 x 480 = 2,400, or 14% of the month's budget
+- With P3: 5 x 802 = 4,010, or 23%. Deferring P3 is free only if it still meets 30 s
 
 > **Shedding chooses whose budget to spend.** It does not make overload free.
 
@@ -315,18 +321,20 @@ Add a concurrency cap and three priority classes in front of the engine, then re
 
 Course map: Day 2 of 4, session 3 of 4
 
-#### [day2#degraded-ladder] A ladder of modes keeps a minimum service when parts fail
+#### [day2#degraded-ladder] A degraded mode keeps a smaller service alive when a part fails
 
-*Degraded modes*
+*When a part fails*
 
 1. **Full**: model and retrieval (normal)
 2. **Fallback**: a smaller model (engine overloaded or down)
-3. **Cache**: saved answers (retrieval or model down)
+3. **Cache**: answers saved earlier (retrieval or model down)
 4. **Template**: tracking API only (no model at all)
 
-#### [day2#fallback-fails-arabic] The smaller model keeps English and fails Arabic
+#### [day2#fallback-fails-arabic] Can the smaller model stand in for the full one?
 
-*Lab 2.3 · quality per mode*
+*Quality per mode*
+
+The minimum service here: at least 85% of answers pass, in each language.
 
 | Item | Value |
 | --- | --- |
@@ -335,15 +343,15 @@ Course map: Day 2 of 4, session 3 of 4
 | Fallback, English | 87.1% |
 | Fallback, Arabic | 72.6% |
 
-Averaged, the fallback passes 79.6%: the number that would have been reported.
+In English only. Averaged, it passes 79.6%: the number that would have been reported.
 
-#### [day2#cache-rules] A cache serves what is general, fresh and nobody's personal data
+#### [day2#cache-rules] Which saved answers may the cache serve?
 
-*The cached-answer mode*
+*137 saved answers*
 
-- **Never personal.** 9 of 137 saved answers named a customer, a parcel and a street. Refused.
+- **Never personal.** 9 of 137 named a customer, a parcel and a street. Refused.
 - **Never stale.** 7 were older than their help article. Refused.
-- **The rest is right.** Every answer served from the cache passed: 63% of Arabic and 58% of English help questions hit.
+- **The rest is right.** Every answer served passed. 63% of Arabic and 58% of English help questions found one.
 
 #### [day2#route-by-language] Route degraded traffic by language when the modes differ by language
 
@@ -381,15 +389,15 @@ template  enter: engine and fallback both down;   leave: either healthy for 10 m
 
 Modes that switch every minute confuse users and hide the cause.
 
-#### [day2#degraded-budget] A degraded mode spends the quality budget slowly; an outage spends availability fast
+#### [day2#degraded-budget] The engine is down: how long does the budget last?
 
 *Modes and the budget*
 
-- **200×** availability burn with the engine down and no mode: 100% fail ÷ 0.5%
+- **200×** availability burn with no mode: 100% fail ÷ 0.5%
 - **3×** the most quality burn of a mode that keeps the 85% minimum: 15% ÷ 5%
 - **3.6 h · 10 d** how long a 30-day budget lasts at 200× and at 3×
 
-720 hours / 200 = 3.6 hours; 30 days / 3 = 10 days.
+A degraded mode spends the quality budget slowly; an outage spends availability fast.
 
 #### [day2#check-mode] The fallback passes overall
 
@@ -428,31 +436,33 @@ Configure a smaller fallback model and a cached-answer mode, route by health sig
 
 Course map: Day 2 of 4, session 4 of 4
 
-#### [day2#chaos-method] A chaos experiment is a hypothesis that could be false
+#### [day2#chaos-method] A chaos experiment tests a hypothesis that could be false
 
-*Chaos experiments*
+*Breaking things on purpose*
 
-1. **Steady state** measured
+1. **Steady state** normal service, measured
 2. **Hypothesis** the minimum service holds
-3. **Inject** one fault, small radius
-4. **Compare** or abort
+3. **Inject** one fault, on a small share of traffic: the blast radius
+4. **Compare** or stop, on an abort condition
 
 Chaos Mesh (in a cluster) or Toxiproxy (on a connection) inject faults; the lab's simulator follows the same method.
 
-#### [day2#retrieval-outage] With the cache, a retrieval outage costs answers, not errors
+#### [day2#retrieval-outage] Retrieval is down. What do customers still get?
 
-*Lab 2.4 · retrieval outage*
+*First fault: no retrieval*
 
 |  | Tracking answered | Help answered | Silent failures |
 | --- | --- | --- | --- |
 | cache on | 100% | 64.8% | 0 |
 | cache off | 100% | 0% | 2,377 |
 
-4,000 simulated requests. Unanswered help questions get a plain "not available now" message.
+With the cache, the outage costs answers, not errors: the other help questions get a plain "not available now".
 
-#### [day2#timeout-length] The client timeout decides whether the fallback is in time
+#### [day2#timeout-length] How long should a client wait before the fallback?
 
-*Lab 2.4 · provider timeout*
+*Second fault: a silent provider*
+
+Minimum service: p95 within 5 s.
 
 | Item | Value |
 | --- | --- |
@@ -460,36 +470,35 @@ Chaos Mesh (in a cluster) or Toxiproxy (on a connection) inject faults; the lab'
 | 6 s timeout | 6.9 s p95 |
 | 10 s timeout | 10.9 s p95 |
 
-Every request waits the full timeout before the fallback starts. Only 3 s keeps the 5 s minimum service.
+Every request waits the full timeout before the fallback starts. Only 3 s keeps the minimum service.
 
-#### [day2#retry-storm] Client retries can outlive the fault; AE-204 owns the cure
+#### [day2#retry-storm] A slow service, and clients that try again: what happens?
 
-*Recall · AE-203 and AE-204*
+*Clients ask again*
 
-- A request that times out and is sent again adds load when the service has least
-- AE-203 teaches retries on one model call; AE-204 retry budgets and backoff between services
+- Each retry adds load when the service has least to give: a retry storm can outlive the fault
 - In a chaos experiment, keep clients as they really behave, or the result is kinder than production
 
 #### [day2#zone-loss-hypothesis] The best chaos experiment tests the design you just made
 
-*Testing your own design*
+*Third fault: a lost zone*
 
 - **Hypothesis.** With three zones of two, losing any one zone at the busiest hour keeps 95% of tracking within 1.5 s.
 - **Abort if.** Tracking within 1.5 s falls below 90% for one minute, in the real service behind a flag.
 
-Blast radius: the part of the service exposed to the fault. Start with one replica's share, not a whole zone.
+Blast radius: start with one replica's share, not a whole zone.
 
-#### [day2#zone-loss-results] Three zones keep tracking only with shedding in front
+#### [day2#zone-loss-results] Does the hypothesis hold?
 
-*Lab 2.4 · a lost zone*
+*After losing zone-a*
 
-| After losing zone-a | Tracking within 1.5 s | Help within 1.5 s | Help shed |
+| Placement | Tracking within 1.5 s | Help within 1.5 s | Help shed |
 | --- | --- | --- | --- |
 | today, 3 + 2, gateway | 81.1% | 33.5% | 66.5% |
 | 2 + 2 + 2, no gateway | 94.4% | 95.0% | 0% |
 | 2 + 2 + 2, gateway | 98.2% | 93.3% | 6.7% |
 
-The hypothesis holds for the last row: the gateway is part of the capacity design, and help questions pay for it.
+Yes, with the gateway: it is part of the capacity design, and help questions pay for it.
 
 #### [day2#minimum-service] Write the minimum service as numbers a test can check
 
@@ -542,4 +551,4 @@ Inject a retrieval outage and a provider timeout into the simulated service, the
 *Next*
 
 - Session 2 is a game day without AI: incident lead, operator and scribe
-- Optional reading: the Site Reliability Engineering (SRE) workbook chapters on alerting on service level objectives and its example error budget policy
+- Optional reading: the Site Reliability Engineering (SRE) workbook chapters on alerting on service level objectives and its example policy for releases

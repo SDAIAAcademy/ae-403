@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.3.1"
+version: "2027.4.0"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -48,13 +48,17 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - **Session 3 · Objectives and error budgets**: Objectives tied to what users need, the budget they leave, and how much of it a normal month spends
 - **Session 4 · Objectives for multi-step tasks**: A booking flow succeeds per task, not per call: completion, cost per completed task and escalation
 
+#### [day1#course-map] The course at a glance
+
+*Reliability Engineering for AI Services*
+
 #### [day1#setup-check] One notebook proves the setup: run it before Session 1
 
 *Before the first lab*
 
 - **Colab:** open `00_setup_check.ipynb` from the course page and run all cells
 - **Laptop:** `uv sync` in `labs/`, then the same notebook
-- It imports every library, reads one data file per day and runs the engine simulator once
+- It imports every library, reads one data file per day and runs the simulator once
 - No model is downloaded and no key is needed
 
 - **What every lab starts from.** A supplied file in `labs/data/`. No lab needs the result of another lab: if you fall behind, the next lab still starts level.
@@ -71,11 +75,20 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 Course map: Day 1 of 4, session 1 of 4
 
+#### [day1#course-assumes] Four ideas this course uses from the first hour
+
+*Before we start*
+
+- A token is a piece of text the model reads or writes as one unit. Answers arrive token by token.
+- The engine is the server that runs the model and works on many requests at once, in a batch.
+- Retrieval searches an index of documents and puts the best passages into the prompt.
+- The p95 is the time within which 95% of requests finish. The slowest 5% take longer.
+
 #### [day1#meet-assistant] A national postal and parcels operator answers parcel questions with an assistant, in Arabic and English
 
 *The case*
 
-1. **Gateway** admission, priorities, rate limits
+1. **Gateway** the front door: who comes in, and in what order
 2. **Retrieval** 3,000 help articles, Arabic and English
 3. **Self-hosted model** an open-weight model on the operator's own engine
 4. **Tracking API** the parcel's status for a parcel number
@@ -85,18 +98,20 @@ Course map: Day 1 of 4, session 1 of 4
 
 #### [day1#up-but-wrong] An AI service can be up and still fail its users
 
-*Four new failure modes*
+*Four failure modes*
 
 - **Wrong.** Fluent answers that are false, often in one language only.
 - **Slow to start.** Long prompts wait in the queue; the first token takes seconds.
 - **Slow to stream.** The answer arrives word by word, slower than reading speed.
-- **Empty or cut.** A 200 with nothing useful: the output limit cut the answer.
+- **Empty or cut.** Nothing useful arrives: the output limit cut the answer.
 
-> **All four return HTTP 200.** A status-code dashboard counts them as success.
+> **All four return HTTP 200, the code for success.** A status-code dashboard counts them as good.
 
-#### [day1#probe-blind] A probe measures the probe, not the users
+#### [day1#probe-blind] How close is an uptime check to a real request?
 
-*Why the uptime check is green*
+*The uptime check*
+
+An uptime check sends a probe: one small fixed request. Any answer counts as "up".
 
 | The probe | A real parcel-assistant request |
 | --- | --- |
@@ -105,9 +120,11 @@ Course map: Day 1 of 4, session 1 of 4
 | four output tokens | 60 to 300 tokens, streamed |
 | never graded | right or wrong, in Arabic or English |
 
+> **A probe measures the probe, not the users.**
+
 #### [day1#week-telemetry] A week of telemetry, per minute and per language
 
-*Lab 1.1 · the data*
+*The telemetry*
 
 ```
 # file: data/telemetry_week.csv
@@ -116,13 +133,14 @@ minute,day,lang,requests,errors,ttft_p95_ms,tpot_p95_ms,empty_answers,graded,pas
 0,0,en,11,0,783,33.4,0,0,0
 ```
 
-- **ttft**: time to first token; **tpot**: time per output token after it
-- **graded / passed**: about 5% of answers are checked by the quality team
-- Minutes count from the start of the week: no clock times, every cohort reads the same data
+- **ttft**: time to first token, the wait before the answer starts
+- **tpot**: time per output token, the pace of the text after that
+- **graded, passed**: the quality team checks about 5% of answers
+- Minutes count from the start of the week, so every cohort reads the same data
 
-#### [day1#what-users-felt] Five incidents in one week; the probe saw one
+#### [day1#what-users-felt] How much of the bad time did the probe see?
 
-*Lab 1.1 · the result*
+*One week, five incidents*
 
 | Day | Minutes | Signal | Probe |
 | --- | --- | --- | --- |
@@ -132,15 +150,16 @@ minute,day,lang,requests,errors,ttft_p95_ms,tpot_p95_ms,empty_answers,graded,pas
 | 4 | 40 | empty answers over 5% | green |
 | 5 | 17 | server errors: the engine restarted | red |
 
-#### [day1#small-numbers] At night, small numbers look like incidents
+One incident in five, and the shortest: 17 bad minutes of 282.
 
-*What goes wrong in the lab*
+#### [day1#small-numbers] Eight answers graded, two failed: is that an incident?
 
-- Two failed answers out of eight graded is a 75% pass rate
-- One empty answer out of ten requests is 10%
+*Night traffic*
+
+- On paper, yes: a 75% pass rate. But one empty answer out of ten requests is also 10%
 - Require a minimum sample (40 graded answers in 30 minutes) and a minimum duration (15 minutes)
 
-- **The rule behind it.** An indicator without a sample size is an opinion. Every quality number this week comes with its count or its interval.
+- **The rule behind it.** A rate without a sample size is an opinion. Every quality number this week comes with its count.
 
 #### [day1#check-probe] Which incident turns the probe red?
 
@@ -179,9 +198,9 @@ Read a week of parcel-assistant telemetry and list the incidents an uptime check
 
 Course map: Day 1 of 4, session 2 of 4
 
-#### [day1#good-over-valid] An indicator is good events divided by valid events
+#### [day1#good-over-valid] A service level indicator (SLI) is good events divided by valid events
 
-*Recall · AE-205*
+*From log to number*
 
 1. **All events** every row in the log
 2. **Valid** remove what the service owed nobody
@@ -190,9 +209,11 @@ Course map: Day 1 of 4, session 2 of 4
 
 > **Write every exclusion down with its reason.** The exclusions are where an indicator is made to look better than the service, so a reviewer reads them first.
 
-#### [day1#exclusions-move-numbers] The same day gives three availabilities
+#### [day1#exclusions-move-numbers] The same day, counted three ways
 
-*Lab 1.2 · one day of requests*
+*One day of requests*
+
+Availability is the share of valid requests that were served.
 
 | Item | Value |
 | --- | --- |
@@ -200,20 +221,20 @@ Course map: Day 1 of 4, session 2 of 4
 | Probe and cancels excluded | 98.95% |
 | Probe counted as a user | 99.06% |
 
-A 499 is a user who closed the chat; a 429 is the parcel assistant refusing a user. Only one of them is the service's fault.
+In the log, a 499 is a user who closed the chat; a 429 is the parcel assistant refusing a user. Only the 429 is the service's fault.
 
 #### [day1#two-latencies] First-token time and per-token time fail for different reasons
 
 *Latency is two numbers*
 
-- **Time to first token.** Queueing plus prefill of the whole prompt. Grows with load and with prompt length. Users feel it as "is it working?"
-- **Time per output token.** One decode step of the batch. Grows with the batch size. Users feel it as reading slower than the text appears.
+- **Time to first token.** Waiting in the queue, plus reading the whole prompt. Grows with load and with prompt length. Users feel it as "is it working?"
+- **Time per output token.** One step of the engine writes one token for every request in the batch. Grows with the batch size. Users feel it as text slower than they read.
 
 The parcel assistant's thresholds: first token within **1,500 ms**, then within **100 ms** a token. On the lab day 94.2% and 98.9% of served requests met them.
 
-#### [day1#quality-is-sampled] Answer quality is a sampled indicator: report its interval
+#### [day1#quality-is-sampled] Is Arabic quality really lower, or is it the sample?
 
-*Quality*
+*Quality from a sample*
 
 | Language | Graded | Pass rate | 95% interval |
 | --- | --- | --- | --- |
@@ -222,15 +243,20 @@ The parcel assistant's thresholds: first token within **1,500 ms**, then within 
 
 Graders follow a written rubric; the sample is random, not the answers someone complained about.
 
-#### [day1#slice-by-language] Every quality objective is sliced by language
+The 95% interval is the range in which the true rate plausibly lies, given the sample size.
+
+> **Very likely lower.** The gap is 3 points; with samples this size, chance alone rarely makes one above 2.7. Report a sampled number with its interval.
+
+#### [day1#slice-by-language] Every quality number is read one language at a time
 
 *Responsible use*
 
+- A slice is the same number for one group of users
 - The parcel assistant's traffic is 60% Arabic: an average lets English mask an Arabic failure
-- Degraded modes and model updates fail one language more often than the other
-- The slice is part of the objective, not a dashboard filter
+- A change often fails one language more than the other
+- The slice is part of the indicator, not a dashboard filter
 
-- **The question for any review.** "Show me this number for Arabic users only." If the team cannot, the objective is not defined yet.
+- **The question for any review.** "Show me this number for Arabic users only." If the team cannot, the indicator is not defined yet.
 
 #### [day1#indicator-spec] An indicator specification fits on five lines
 
@@ -283,18 +309,18 @@ Define first-token time, per-token time, availability and a sampled quality grad
 
 Course map: Day 1 of 4, session 3 of 4
 
-#### [day1#objective-from-task] Set the objective from the user's task, then check it against history
+#### [day1#objective-from-task] A service level objective (SLO) is the level an indicator must keep
 
-*An objective*
+*A level to keep*
 
-- **From the task.** A customer waiting at the door needs the parcel status before the courier leaves: a first token within 1.5 s, an answer that is right.
-- **Not from last month.** "We had 99.82%, so the objective is 99.8%" makes every bad month a target and every good one a waste.
+- **Set it from the task.** A customer waiting at the door needs the parcel status before the courier leaves: a first token within 1.5 s, an answer that is right.
+- **Not from last month.** "We had 99.82%, so the objective is 99.8%." That describes the service, not what users need, and one bad day breaks it.
 
-> **The parcel assistant's four:** availability 99.5%; first token within 1,500 ms for 95%; quality 95% for Arabic and 95% for English; all over a rolling 30 days.
+> **The parcel assistant's four:** availability 99.5%; first token within 1,500 ms for 95%; quality 95% for Arabic and 95% for English; all over a rolling 30 days, that is, the last 30 days on any day.
 
 #### [day1#budget-arithmetic] The error budget is the bad events the objective allows
 
-*Budget arithmetic*
+*What may fail*
 
 - **0.5%** of valid requests may fail at 99.5%
 - **0.18%** failed in the month (99.82%)
@@ -302,19 +328,19 @@ Course map: Day 1 of 4, session 3 of 4
 
 Burned = bad events / (1 - target) / valid events. It is a count of users, not of minutes.
 
-#### [day1#budget-in-minutes] A budget can be read as minutes of full outage, if traffic is even
+#### [day1#budget-in-minutes] How long a full outage does the budget allow?
 
-*Budget arithmetic*
+*The budget as time*
 
 - **43,200** minutes in 30 days
 - **0.5%** may fail at 99.5%
-- **216** minutes of full outage allowed
+- **216** minutes of full outage, if traffic is even
 
-Why only a guide: traffic is not even. One hour down at the busiest evening, with twice the average traffic, spends the budget of two average hours.
+Only a guide: traffic is not even. One hour down at the busiest evening, with twice the average traffic, spends the budget of two average hours.
 
-#### [day1#month-budgets] Arabic quality has spent four fifths of its budget
+#### [day1#month-budgets] Which budget has the least left?
 
-*Lab 1.3 · the month*
+*Four budgets, one month*
 
 | Item | Value |
 | --- | --- |
@@ -323,13 +349,15 @@ Why only a guide: traffic is not even. One hour down at the busiest evening, wit
 | Quality, English | 43% |
 | Quality, Arabic | 81% |
 
-Ordinary Arabic days (about 97.1% pass) already burn more than half; a 48-hour drop to 80% spent most of the rest.
+Share of each budget burned in the 30 days.
 
-#### [day1#normal-burn] A normal burn rate shows the budget spent when nothing is wrong
+A 48-hour drop to 80% spent part of the Arabic budget. What spent the rest?
 
-*Lab 1.3 · normal burn*
+#### [day1#normal-burn] How fast does an ordinary day spend the budget?
 
-Normal burn rate = bad share of a typical day / budget share (1 - target). At 1.0, ordinary days spend the whole budget.
+*Days without an incident*
+
+Burn rate = bad share / budget share (1 - target). At 1.0, a month spends the whole budget. A typical day gives the **normal** burn rate.
 
 | Objective | Typical day, bad | Budget share | Normal burn |
 | --- | --- | --- | --- |
@@ -340,7 +368,7 @@ Normal burn rate = bad share of a typical day / budget share (1 - target). At 1.
 
 #### [day1#tight-objective] An objective just below normal leaves no room to work
 
-*What goes wrong*
+*Normal and objective*
 
 - Arabic passes about 97.1% on a typical day; the objective is 95%
 - So 58% of the budget goes on days when nothing is wrong, and 42% is left for incidents and changes
@@ -395,14 +423,14 @@ Set objectives for the parcel assistant, compute the budget burned over a suppli
 
 Course map: Day 1 of 4, session 4 of 4
 
-#### [day1#per-call-hides] Per-call success says 98.9%; one booking in five never happened
+#### [day1#per-call-hides] Almost every call succeeds. How many customers get a booking?
 
-*Multi-step tasks*
+*2,000 redelivery sessions*
 
 - **98.9%** of model and tool calls succeeded
 - **79.5%** of redelivery sessions booked a slot
 
-2,000 sessions of the redelivery flow (Lab 1.4). Retried tool errors succeed; sessions fail on calls that worked.
+One in five never got a booking. Retried tool errors succeed; sessions fail on calls that worked.
 
 #### [day1#chain-of-steps] The parcel assistant's address change runs five steps, each needing the one before
 
@@ -418,15 +446,15 @@ Course map: Day 1 of 4, session 4 of 4
 
 Objectives for the flow: 95% of changes completed; the whole flow within 8 s for 95% of them.
 
-#### [day1#chain-arithmetic] Success multiplies and time adds: the flow misses both objectives
+#### [day1#chain-arithmetic] Does the flow complete 95%, within 8 s?
 
-*Joint reliability · from AE-302*
+*The whole flow*
 
 - **94.2%** completed: the product of the five, below the weakest step
 - **5.9 s** mean time: the sum of the step means
 - **8.8 s** p95 of the whole flow, measured end to end
 
-0.996 × 0.998 × 0.960 × 0.992 × 0.995 = 0.942. Adding the five step p95s gives 10.9 s: percentiles do not add.
+> **Both missed: success multiplies and time adds.** 0.996 × 0.998 × 0.960 × 0.992 × 0.995 = 0.942. Adding the five step p95s gives 10.9 s: percentiles do not add.
 
 #### [day1#chain-which-step] Improve the step that moves the objective you miss
 
@@ -442,17 +470,17 @@ Objectives for the flow: 95% of changes completed; the whole flow within 8 s for
 
 Two objectives missed, two different steps: check_address for completion, reroute for time.
 
-#### [day1#task-indicators] Three indicators describe a flow: completion, cost and escalation
+#### [day1#task-indicators] Three indicators describe a flow: completion, cost and hand-overs
 
 *Indicators for a flow*
 
 - **Completion.** Sessions that reached the goal, per language. 78.2% Arabic, 81.3% English.
 - **Cost per completed task.** All tokens, including failed sessions, over completed ones: SAR 0.0133 a booking.
-- **Escalation.** Handed to a person: 8.1% Arabic, 7.2% English. A signal, not a failure.
+- **Escalation.** The session is handed over to a person: 8.1% Arabic, 7.2% English.
 
-#### [day1#loops-cost] 3% of sessions loop on slot offers and spend 10% of the tokens
+#### [day1#loops-cost] "Not that one either": how does this session end?
 
-*Lab 1.4 · the loops*
+*One session*
 
 - customer: Not that slot.
 - tool call: `offer_slots(parcel, after=slot_3)`
@@ -460,14 +488,16 @@ Two objectives missed, two different steps: check_address for completion, rerout
 - tool call: `offer_slots(parcel, after=slot_4)`
 - after 6 to 12 offers: 70% of looping sessions are abandoned
 
-#### [day1#escalation-signal] Escalation is the right answer for some parcels; the hand-over is the objective
+3% of sessions loop on slot offers and spend 10% of the tokens.
 
-*Escalation*
+#### [day1#escalation-signal] Should the objective push escalations to zero?
 
-- A parcel held by customs cannot be rebooked online: escalating it is correct
+*Handed to a person*
+
+- No. A parcel held by customs cannot be rebooked online: escalating it is correct
 - Measure the hand-over: every escalated session reaches a person, in its language, with the conversation attached
 
-#### [day1#flow-objectives] Objectives for a flow say what is fixable and what is not
+#### [day1#flow-objectives] An objective for a flow comes with its reason
 
 *Objectives for the flow*
 
@@ -561,30 +591,32 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 Course map: Day 2 of 4, session 1 of 4
 
-#### [day2#busiest-hour] The fleet was sized for the busiest hour: five replicas
+#### [day2#busiest-hour] How many copies of the engine does the busiest hour need?
 
-*Recall · AE-205*
+*Today's fleet*
 
-- **2.13** good requests a second per replica, at 16 in flight
-- **7.64** requests a second at the busiest hour
+> **Recap.** A replica is one running copy of the engine. Its goodput counts only requests that met both latency thresholds, measured at its operating point: here 16 requests in flight, that is, being served at once.
+
+- **2.13** good requests a second per replica
+- **7.64** requests a second at the busiest hour; the team adds 25% headroom
 - **5** replicas: 7.64 x 1.25 / 2.13, rounded up
 
-Goodput counts only requests that met both latency thresholds. With every replica up, the busiest hour leaves a 39% margin.
+With every replica up, the busiest hour leaves a 39% margin.
 
-#### [day2#failure-domain] A failure domain is everything that fails together
+#### [day2#failure-domain] A failure domain is everything that one fault takes down
 
-*Failure domains*
+*What fails together*
 
 - **A node.** One machine and its accelerators: a disk, driver or power supply fails.
-- **A zone.** A part of a data centre with its own power, cooling and network.
+- **A zone.** Part of a data centre with its own power, cooling and network.
 - **A pool.** Nodes sharing one accelerator model or driver version: one bad update hits all.
 - **A shared part.** An index, a database or a provider that every replica needs.
 
 Headroom is real only if it survives the largest domain you can lose.
 
-#### [day2#zone-loss-arithmetic] Today's fleet loses 60% of its capacity with one zone
+#### [day2#zone-loss-arithmetic] Can the busiest hour lose a zone?
 
-*Losing a zone*
+*Five replicas in two zones*
 
 | Zone lost | Replicas left | Capacity left | Share of the busiest hour |
 | --- | --- | --- | --- |
@@ -592,11 +624,11 @@ Headroom is real only if it survives the largest domain you can lose.
 | zone-b (2 replicas) | 3 | 3 x 2.13 = 6.39 | 84% |
 | zone-a (3 replicas) | 2 | 2 x 2.13 = 4.26 | 56% |
 
-Capacity left = replicas left x goodput per replica. Below 100%, the busiest hour does not fit.
+Below 100%, the busiest hour does not fit: neither zone can be lost.
 
-#### [day2#zone-loss-replay] After losing zone-a, 2% of tracking requests get a first token in time
+#### [day2#zone-loss-replay] With 84% of the capacity needed, how many requests are in time?
 
-*Lab 2.1 · replay on the survivors*
+*The busiest hour, replayed on the survivors*
 
 | Zone lost | Requests a second per replica | Tracking within 1.5 s |
 | --- | --- | --- |
@@ -610,14 +642,14 @@ Past its goodput a replica's queue grows without end, so nearly every request mi
 
 *Sizing for a loss*
 
-- Survivors needed: 7.64 / 2.13 = 3.6, so 4 replicas must remain after any zone is lost
-- With every zone up, the busiest hour uses at most 80% of goodput: 5 or more
+- 7.64 / 2.13 = 3.6, so 4 replicas must remain after any zone is lost
 - Two zones: each must hold 4, so 8 replicas. Three zones: each holds 2, so 6
-- Four equal zones: 2 each (6 left after a loss), so 8: more zones do not always cost less
+- Four equal zones: 2 each, so 8: more zones do not always cost less
+- A second rule for normal days: with every zone up, use at most 80% of goodput. All three pass
 
-#### [day2#zones-cost] Three zones of two cost one replica more than today
+#### [day2#zones-cost] What does surviving a zone cost?
 
-*Lab 2.1 · the price of surviving a zone*
+*The price*
 
 | Placement | Replicas | Load after a loss | SAR a month |
 | --- | --- | --- | --- |
@@ -628,18 +660,20 @@ Past its goodput a replica's queue grows without end, so nearly every request mi
 
 A replica-hour costs SAR 45 (course figure); a month is 720 hours. Load after a loss = busiest hour / survivors' goodput.
 
-#### [day2#queue-tail] At 90% of goodput the survivors already sit at the knee
+#### [day2#queue-tail] The survivors run at 90% of goodput. Is the objective safe?
 
-*Why a margin after a loss*
+*Three zones of two, one lost*
 
-- With 2 + 2 + 2, losing a zone leaves 4 replicas at 1.91 requests a second each
-- The replay without admission: 94.4% of tracking within 1.5 s, just under the 95% objective
+- Not quite: 94.4% of tracking within 1.5 s, against an objective of 95%
 - Goodput was measured at a steady 16 in flight; real arrivals come in bursts
-- So the design holds only with the shedding of Session 2 in front, or with more replicas
+- Near 100% lies the knee: the load beyond which waiting grows much faster than traffic
+- So the design holds only if the gateway refuses some requests (Session 2), or with more replicas
 
 #### [day2#spread-replicas] Spread is a scheduling rule, checked, not a hope
 
 *Spreading replicas*
+
+With no rule, a scheduler may place four of six replicas in one zone after a restart, and the sizing is gone.
 
 ```
 # file: part of the engine's deployment
@@ -650,16 +684,14 @@ topologySpreadConstraints:
     labelSelector: {matchLabels: {app: assistant-engine}}
 ```
 
-Without the rule, a scheduler may place four of six replicas in one zone after a restart, and the sizing is gone.
-
 #### [day2#hidden-domain] A part in one zone is a failure domain that every replica shares
 
-*Lab 2.1 · shared parts*
+*Shared parts*
 
 | Part | Zone | Needed for | If its zone is lost |
 | --- | --- | --- | --- |
-| retrieval index | zone-a | help | cached answers for part of the help questions |
-| tracking database primary | zone-b | tracking | tracking stops until a failover |
+| retrieval index | zone-a | help | saved answers only, for part of the help questions |
+| tracking database primary | zone-b | tracking | tracking stops until a copy takes over (a failover) |
 | quality grading queue | zone-c | monitoring | users unaffected; the quality indicator goes blind |
 
 Spreading replicas does not spread the index: losing zone-a breaks help answers on every replica.
@@ -671,10 +703,10 @@ Spreading replicas does not spread the index: losing zone-a breaks help answers 
 ```
 # file: Capacity standard
 measure:       load test per replica, real language mix, every engine or model change
-operate:       16 in flight per replica (the admission cap of Session 2)
+operate:       16 in flight per replica, never more
 size:          survivors of the largest zone carry the busiest hour; all zones up <= 80% of goodput
 spread:        replicas across three zones, at most one replica of difference
-dependencies:  every part on the request path in two zones, or a tested degraded mode
+dependencies:  every part on the request path in two zones, or a tested way to do without it
 review:        monthly, and before any planned sale or campaign
 ```
 
@@ -715,29 +747,31 @@ Replay the busiest hour on the replicas that survive the loss of a zone, size an
 
 Course map: Day 2 of 4, session 2 of 4
 
-#### [day2#no-admission] Without admission, overload fails every class at once
+#### [day2#no-admission] A surge hits one replica, and every request is let in
 
-*Lab 2.2 · no admission control*
+*Nobody is refused*
 
-- **3.4%** of P1 tracking requests within 1.5 s
-- **7 min** first-token p95, for every class
+Twenty minutes; the ten-minute spike reaches about 1.5 times its goodput.
 
-One replica, a 10-minute spike to about 1.7 times its goodput. The engine admits everything, its cache overflows, and requests are computed twice.
+- **3.4%** of tracking requests within 1.5 s
+- **7 min** first-token p95, for every kind of traffic
 
-#### [day2#admission-first] Admit only what the engine can serve; decide what waits
+The engine admits everything, its memory overflows, and requests are computed twice.
 
-*Admission control*
+#### [day2#admission-first] Admission control lets in only what the engine can serve
 
-1. **Arrive** with a class
-2. **Queue** bounded, per class
-3. **Release** highest class first, up to the cap
-4. **Shed** a full queue answers at once
+*In front of the engine*
 
-> **The cap is the operating point:** 16 in flight per replica, from the capacity standard.
+1. **Arrive** with a priority
+2. **Queue** short, one per priority
+3. **Release** highest priority first, as a place frees
+4. **Shed** a full queue refuses at once
 
-#### [day2#priority-classes] Classes come from what the user is doing, not from who shouts
+> **The cap** is how many requests may be in flight: the operating point, 16 per replica.
 
-*Priority classes*
+#### [day2#priority-classes] Priority classes come from what the user is doing, not from who shouts
+
+*Who goes first*
 
 | Class | Traffic | Promise |
 | --- | --- | --- |
@@ -745,9 +779,9 @@ One replica, a 10-minute spike to about 1.7 times its goodput. The engine admits
 | P2 | general help questions | 1.5 s for 95%, or a clear "try shortly" |
 | P3 | staff summaries of complaint threads | within 30 s, deferrable in a surge |
 
-#### [day2#cap-not-enough] A cap protects the engine; priorities protect the customers
+#### [day2#cap-not-enough] What does a cap of 16 do for tracking?
 
-*Lab 2.2 · three configurations*
+*The surge, replayed*
 
 | Configuration | P1 met | P2 met | P2 shed | P3 shed |
 | --- | --- | --- | --- | --- |
@@ -755,32 +789,34 @@ One replica, a 10-minute spike to about 1.7 times its goodput. The engine admits
 | cap of 16, equal queues | 80.4% | 8.3% | 18% | 65% |
 | cap, P3 limited to 2, short P2 queue, 1 s P2 deadline | 96.3% | 70.7% | 29% | 67% |
 
+A cap protects the engine; priorities protect the customers.
+
 #### [day2#shed-early] Shed early and cheaply, with a message the user understands
 
-*Shedding*
+*How to refuse*
 
 - A request shed at the gateway costs microseconds and returns at once
 - A request that times out in the engine used capacity and still failed
 - Tell the user in their language: "The parcel assistant is busy; try again in a minute"
 
-#### [day2#queue-bound] A queue longer than the objective allows only stores failures
+#### [day2#queue-bound] The promise is 1.5 s. How many may wait?
 
-*How long a queue*
+*Waiting in line*
 
 - At its cap, a replica starts one request as another ends: about 2.13 a second
 - The third in line waits about 3 / 2.13 = 1.4 s, plus 0.21 s to its first token: 1.6 s
-- So a P1 or P2 request third in line or later fails anyway
+- So the third fails anyway: a longer queue only stores failures
 
-> **Size each queue from its class's promise.** Lab 2.2 drops P2 after 1 s, with margin; P3 may wait 30 s.
+> **Size each queue from its class's promise.** Lab 2.2 drops P2 after 1 s; P3 may wait 30 s.
 
-#### [day2#shed-counts] A shed request is a bad event: shedding spends budget too
+#### [day2#shed-counts] A shed request is a bad event. What did one surge cost?
 
-*Shedding and the budget*
+*The bill*
 
-- Day 1's indicator counts a 429 as a failure: a shed P2 request is a bad event
-- Lab 2.2's 20-minute surge shed 480 P2 requests on one replica
-- On all five replicas: 5 x 480 = 2,400, or 14% of a month's availability budget (17,211)
-- Deferred P3 work is not bad while it meets its 30 s promise
+- Day 1's indicator counts a refusal as a failure. The month's availability budget is 17,211 requests
+- On one replica, the 20-minute surge shed 480 P2 and 322 P3 requests
+- P2 on all five replicas: 5 x 480 = 2,400, or 14% of the month's budget
+- With P3: 5 x 802 = 4,010, or 23%. Deferring P3 is free only if it still meets 30 s
 
 > **Shedding chooses whose budget to spend.** It does not make overload free.
 
@@ -821,18 +857,20 @@ Add a concurrency cap and three priority classes in front of the engine, then re
 
 Course map: Day 2 of 4, session 3 of 4
 
-#### [day2#degraded-ladder] A ladder of modes keeps a minimum service when parts fail
+#### [day2#degraded-ladder] A degraded mode keeps a smaller service alive when a part fails
 
-*Degraded modes*
+*When a part fails*
 
 1. **Full**: model and retrieval (normal)
 2. **Fallback**: a smaller model (engine overloaded or down)
-3. **Cache**: saved answers (retrieval or model down)
+3. **Cache**: answers saved earlier (retrieval or model down)
 4. **Template**: tracking API only (no model at all)
 
-#### [day2#fallback-fails-arabic] The smaller model keeps English and fails Arabic
+#### [day2#fallback-fails-arabic] Can the smaller model stand in for the full one?
 
-*Lab 2.3 · quality per mode*
+*Quality per mode*
+
+The minimum service here: at least 85% of answers pass, in each language.
 
 | Item | Value |
 | --- | --- |
@@ -841,15 +879,15 @@ Course map: Day 2 of 4, session 3 of 4
 | Fallback, English | 87.1% |
 | Fallback, Arabic | 72.6% |
 
-Averaged, the fallback passes 79.6%: the number that would have been reported.
+In English only. Averaged, it passes 79.6%: the number that would have been reported.
 
-#### [day2#cache-rules] A cache serves what is general, fresh and nobody's personal data
+#### [day2#cache-rules] Which saved answers may the cache serve?
 
-*The cached-answer mode*
+*137 saved answers*
 
-- **Never personal.** 9 of 137 saved answers named a customer, a parcel and a street. Refused.
+- **Never personal.** 9 of 137 named a customer, a parcel and a street. Refused.
 - **Never stale.** 7 were older than their help article. Refused.
-- **The rest is right.** Every answer served from the cache passed: 63% of Arabic and 58% of English help questions hit.
+- **The rest is right.** Every answer served passed. 63% of Arabic and 58% of English help questions found one.
 
 #### [day2#route-by-language] Route degraded traffic by language when the modes differ by language
 
@@ -887,15 +925,15 @@ template  enter: engine and fallback both down;   leave: either healthy for 10 m
 
 Modes that switch every minute confuse users and hide the cause.
 
-#### [day2#degraded-budget] A degraded mode spends the quality budget slowly; an outage spends availability fast
+#### [day2#degraded-budget] The engine is down: how long does the budget last?
 
 *Modes and the budget*
 
-- **200×** availability burn with the engine down and no mode: 100% fail ÷ 0.5%
+- **200×** availability burn with no mode: 100% fail ÷ 0.5%
 - **3×** the most quality burn of a mode that keeps the 85% minimum: 15% ÷ 5%
 - **3.6 h · 10 d** how long a 30-day budget lasts at 200× and at 3×
 
-720 hours / 200 = 3.6 hours; 30 days / 3 = 10 days.
+A degraded mode spends the quality budget slowly; an outage spends availability fast.
 
 #### [day2#check-mode] The fallback passes overall
 
@@ -934,31 +972,33 @@ Configure a smaller fallback model and a cached-answer mode, route by health sig
 
 Course map: Day 2 of 4, session 4 of 4
 
-#### [day2#chaos-method] A chaos experiment is a hypothesis that could be false
+#### [day2#chaos-method] A chaos experiment tests a hypothesis that could be false
 
-*Chaos experiments*
+*Breaking things on purpose*
 
-1. **Steady state** measured
+1. **Steady state** normal service, measured
 2. **Hypothesis** the minimum service holds
-3. **Inject** one fault, small radius
-4. **Compare** or abort
+3. **Inject** one fault, on a small share of traffic: the blast radius
+4. **Compare** or stop, on an abort condition
 
 Chaos Mesh (in a cluster) or Toxiproxy (on a connection) inject faults; the lab's simulator follows the same method.
 
-#### [day2#retrieval-outage] With the cache, a retrieval outage costs answers, not errors
+#### [day2#retrieval-outage] Retrieval is down. What do customers still get?
 
-*Lab 2.4 · retrieval outage*
+*First fault: no retrieval*
 
 |  | Tracking answered | Help answered | Silent failures |
 | --- | --- | --- | --- |
 | cache on | 100% | 64.8% | 0 |
 | cache off | 100% | 0% | 2,377 |
 
-4,000 simulated requests. Unanswered help questions get a plain "not available now" message.
+With the cache, the outage costs answers, not errors: the other help questions get a plain "not available now".
 
-#### [day2#timeout-length] The client timeout decides whether the fallback is in time
+#### [day2#timeout-length] How long should a client wait before the fallback?
 
-*Lab 2.4 · provider timeout*
+*Second fault: a silent provider*
+
+Minimum service: p95 within 5 s.
 
 | Item | Value |
 | --- | --- |
@@ -966,36 +1006,35 @@ Chaos Mesh (in a cluster) or Toxiproxy (on a connection) inject faults; the lab'
 | 6 s timeout | 6.9 s p95 |
 | 10 s timeout | 10.9 s p95 |
 
-Every request waits the full timeout before the fallback starts. Only 3 s keeps the 5 s minimum service.
+Every request waits the full timeout before the fallback starts. Only 3 s keeps the minimum service.
 
-#### [day2#retry-storm] Client retries can outlive the fault; AE-204 owns the cure
+#### [day2#retry-storm] A slow service, and clients that try again: what happens?
 
-*Recall · AE-203 and AE-204*
+*Clients ask again*
 
-- A request that times out and is sent again adds load when the service has least
-- AE-203 teaches retries on one model call; AE-204 retry budgets and backoff between services
+- Each retry adds load when the service has least to give: a retry storm can outlive the fault
 - In a chaos experiment, keep clients as they really behave, or the result is kinder than production
 
 #### [day2#zone-loss-hypothesis] The best chaos experiment tests the design you just made
 
-*Testing your own design*
+*Third fault: a lost zone*
 
 - **Hypothesis.** With three zones of two, losing any one zone at the busiest hour keeps 95% of tracking within 1.5 s.
 - **Abort if.** Tracking within 1.5 s falls below 90% for one minute, in the real service behind a flag.
 
-Blast radius: the part of the service exposed to the fault. Start with one replica's share, not a whole zone.
+Blast radius: start with one replica's share, not a whole zone.
 
-#### [day2#zone-loss-results] Three zones keep tracking only with shedding in front
+#### [day2#zone-loss-results] Does the hypothesis hold?
 
-*Lab 2.4 · a lost zone*
+*After losing zone-a*
 
-| After losing zone-a | Tracking within 1.5 s | Help within 1.5 s | Help shed |
+| Placement | Tracking within 1.5 s | Help within 1.5 s | Help shed |
 | --- | --- | --- | --- |
 | today, 3 + 2, gateway | 81.1% | 33.5% | 66.5% |
 | 2 + 2 + 2, no gateway | 94.4% | 95.0% | 0% |
 | 2 + 2 + 2, gateway | 98.2% | 93.3% | 6.7% |
 
-The hypothesis holds for the last row: the gateway is part of the capacity design, and help questions pay for it.
+Yes, with the gateway: it is part of the capacity design, and help questions pay for it.
 
 #### [day2#minimum-service] Write the minimum service as numbers a test can check
 
@@ -1048,7 +1087,7 @@ Inject a retrieval outage and a provider timeout into the simulated service, the
 *Next*
 
 - Session 2 is a game day without AI: incident lead, operator and scribe
-- Optional reading: the Site Reliability Engineering (SRE) workbook chapters on alerting on service level objectives and its example error budget policy
+- Optional reading: the Site Reliability Engineering (SRE) workbook chapters on alerting on service level objectives and its example policy for releases
 
 ## Day 3: Incidents and release policy
 
@@ -1096,27 +1135,31 @@ Course map: Day 3 of 4, session 1 of 4
 
 #### [day3#silent-regression] A model update can fail one language without a single error
 
-*Silent regressions*
+*The day after an update*
 
 - Every request returns 200, latency is normal, the probe is green
-- Arabic answers fail 38% of the time; English is unchanged
+- About 40% of Arabic answers fail; English is unchanged: a silent regression
 - Only the sampled quality indicator moves, and only in its Arabic slice
 
 - **The replayed day.** `replay_day.csv`: 288 five-minute slots. Version 2.4 of the parcel assistant goes out at slot 130.
 
-#### [day3#burn-rate] Burn rate is how fast the budget is being spent
+#### [day3#burn-rate] How much of a month's budget goes in one hour?
 
 *Burn rate*
+
+Burn rate = error rate in the window ÷ (1 − objective).
 
 - **1×** spends the 30-day budget in 30 days
 - **6×** spends 5% of it in 6 hours
 - **14.4×** spends 2% of it in one hour
 
-Burn rate = error rate in the window ÷ (1 − objective). With a 95% quality objective, 14.4× means 72% of answers failing.
+With a 95% quality objective, 14.4× means 72% of answers failing.
 
-#### [day3#two-windows] Two windows: one proves it matters, one proves it is still happening
+#### [day3#two-windows] A multi-window alert fires only when a long and a short window both burn
 
-*Multi-window alerts*
+*When to wake somebody*
+
+> **Recap.** A paging alert wakes the engineer on call; a ticket waits for working hours.
 
 ```
 # file: Lab 3.1
@@ -1126,13 +1169,14 @@ def fires(g, long, short, rate):
     return (lw > rate) & (sw > rate)
 ```
 
-Without the short window, the alert keeps firing for hours after the fix; without the long one, a single bad five minutes pages someone.
+- Without the short window, the alert keeps firing for hours after the fix
+- Without the long one, a single bad five minutes pages someone
 
-#### [day3#when-it-fires] The averaged alert never fires; the Arabic one fires in 35 minutes
+#### [day3#when-it-fires] Which alert fires, and how soon?
 
-*Lab 3.1 · the replay*
+*The day, replayed*
 
-| Tier | All traffic | Arabic slice |
+| Alert | All traffic | Arabic slice |
 | --- | --- | --- |
 | fast page: 1 h and 5 min at 14.4× | never | never |
 | slow page: 6 h and 30 min at 6× | never | after 255 min |
@@ -1140,7 +1184,7 @@ Without the short window, the alert keeps firing for hours after the fix; withou
 
 After the update Arabic burns at about 8×, English at about 0.6×, all traffic at about 5×.
 
-#### [day3#locate-regression] Put the change log next to the slice: slot 131 against a deploy at 130
+#### [day3#locate-regression] Put the change log next to the slice
 
 *Locating it*
 
@@ -1148,9 +1192,9 @@ After the update Arabic burns at about 8×, English at about 0.6×, all traffic 
 - slot 130: model update: assistant-v2.4
 - slot 210: gateway configuration
 
-- Arabic 30-minute error rate above 10% from slot 131, for the rest of the day
-- The English slice did not move: the change is language-specific
+- Arabic 30-minute error rate above 10% from slot 131 on
 - A step change right after a release points at the release
+- The English slice did not move: the change is language-specific
 
 #### [day3#alert-as-code] The alert is code in the repository, reviewed like code
 
@@ -1169,7 +1213,7 @@ After the update Arabic burns at about 8×, English at about 0.6×, all traffic 
 
 *Checkpoint*
 
-**Question:** After v2.4, 38% of Arabic answers fail and English is unchanged. Arabic is 60% of traffic. The 6× quality alert on all traffic never fires. Why?
+**Question:** After v2.4, about 40% of Arabic answers fail and English is unchanged. Arabic is 60% of traffic. The 6× quality alert on all traffic never fires. Why?
 
 - A. Too few answers are graded to see it
 - B. The English slice keeps the combined burn rate near 5×, below the threshold
@@ -1208,25 +1252,27 @@ Course map: Day 3 of 4, session 2 of 4
 
 - Declare when a paging alert fires on an objective's indicator
 - Declare when users can see the fault, or personal data may be exposed
-- Declare when a second team must help, or an hour of analysis has not solved it
-- Declaring names a lead and opens the log; it does not say the service is down
+- Declare when a second team must help, or an hour has not solved it
+- Declaring names a lead and opens the log
 
 #### [day3#three-roles] Three roles keep deciding, doing and recording apart
 
 *Incident roles*
 
 - **Incident lead.** Decides and sets priorities. Talks to the service owner. Does not type commands.
-- **Operator.** Runs the mitigation and reports what the system shows.
+- **Operator.** Carries out the decision and reports what the system shows.
 - **Scribe.** Keeps the decision log: minute, role, decision, reason.
 
-#### [day3#mitigate-first] Mitigate first; diagnose on a copy
+#### [day3#mitigate-first] What does it cost to look for the cause first?
 
 *The first rule*
+
+> **Recap.** To mitigate is to stop the harm, cause known or not. A rollback returns to the version before.
 
 - **5 min** to mitigate when the lead rolls back first: 32 exposed answers
 - **35 min** when the team diagnoses first: 56 exposed answers
 
-Lab 3.2's simulator. A rollback is reversible; the minutes customers spend receiving wrong answers are not.
+Mitigate first; diagnose on a copy. A rollback can be undone; a wrong answer already received cannot.
 
 #### [day3#mitigation-options] Choose the reversible step that stops the harm with the fewest side effects
 
@@ -1234,44 +1280,47 @@ Lab 3.2's simulator. A rollback is reversible; the minutes customers spend recei
 
 - Roll back the last change: the first choice when a change came just before the alert
 - Move one slice to a degraded mode of Day 2, such as Arabic to the fallback
-- Turn off one feature, or drain one zone, when the fault is local
+- Turn off one feature, or drain one zone, for a local fault
 - Add capacity only when the cause is load: it does not fix a bad model
 
 #### [day3#decision-log] Every decision gets a minute, an owner and a reason
 
-*The decision log*
+*The log of one incident*
 
 | T+ | Role | Decision | Reason |
 | --- | --- | --- | --- |
 | 1 | lead | declare | quality alert; release 35 minutes earlier |
 | 5 | lead | roll back v2.4 | complaints confirm impact; only recent change; reversible |
-| 10 | lead | page the DPO | a customer saw another customer's address |
+| 10 | lead | page the data protection officer (DPO) | a customer saw another customer's address |
 | 40 | lead | notify SDAIA | names and addresses exposed: harm likely |
 
-#### [day3#status-updates] Updates go out on a fixed rhythm, in both languages
+#### [day3#status-updates] What do people outside the room hear?
 
 *Communication*
 
 - One owner sends the updates, so the lead keeps deciding
 - Each update says what users see, what is being done and when the next update comes
-- Customer services need words for callers in Arabic and English: Lab 3.2 sends them at T+6
+- Customer services need words for callers, in Arabic and English
 - Keep the promised rhythm, even when there is no news
 
-#### [day3#breach-procedure] Personal data in answers is a breach: follow the procedure
+#### [day3#breach-procedure] A customer read somebody else's address. What now?
 
-*Recall · FN-106*
+*Personal data in an answer*
+
+> **Recap.** Personal data that reaches the wrong person is a personal data breach. Handling it takes four steps.
 
 1. **Contain** stop the exposure: the rollback
-2. **Assess** data, people, likely harm, with the DPO
+2. **Assess** which data, how many people, likely harm, with the DPO
 3. **Notify** SDAIA within 72 hours of awareness, if harm is expected
 4. **Document** the notice, the actions, the lessons
 
-#### [day3#awareness-clock] The 72 hours start at awareness, not at the root cause
+#### [day3#awareness-clock] At which minute does the clock start?
 
-*What goes wrong*
+*The 72-hour clock*
 
-- Awareness came at T+9, when a customer reported another person's address
-- Waiting for the root cause before assessing spends the clock on the wrong question
+- Release 35 minutes before the page; page at T+0; a customer's report at T+9; root cause later
+- At T+9: awareness came when a customer reported another person's address
+- Waiting for the root cause spends the clock on the wrong question
 - Preserve the evidence before the rollback overwrites the logs you will need
 
 #### [day3#lead-hand-over] Hand over the lead out loud, and log it
@@ -1279,8 +1328,8 @@ Lab 3.2's simulator. A rollback is reversible; the minutes customers spend recei
 *Hand-over*
 
 - A long incident outlasts a shift, so the lead changes at least once
-- The outgoing lead states the impact, the mitigation, the open decisions and the next update time
-- The new lead says so out loud; the scribe logs the minute and the new lead
+- The outgoing lead states the impact, the mitigation, open decisions and the next update time
+- The new lead accepts out loud; the scribe logs it
 
 #### [day3#incident-over] An incident ends on written conditions, not when the room goes quiet
 
@@ -1331,33 +1380,37 @@ Run a game day on a model-update regression as incident lead, operator and scrib
 
 Course map: Day 3 of 4, session 3 of 4
 
-#### [day3#release-policy] The policy decides from the remaining budget of what the change touches
+#### [day3#release-policy] An error budget policy decides each release from what is left
 
-*The policy*
+*May this release go?*
+
+> **Recap.** A canary gives a release to a small share of users first, and watches it.
 
 | Lowest remaining budget among the objectives the change touches | Decision |
 | --- | --- |
 | 50% or more | go |
-| 25% to 50% | go behind a canary (the canary gate of AE-305) |
+| 25% to 50% | go behind a canary |
 | below 25% | freeze: only security and reliability fixes go |
 
-Remaining budget = 1 - bad events / allowed events, over the 30 days before the decision. Day 1 computed it once; a policy computes it every day.
+Remaining budget = 1 - bad events / allowed events, over the 30 days before the decision.
 
 #### [day3#change-classes] Each class of change is charged to the objectives it can harm
 
 *Change classes*
 
-| Class | Charged to | Example |
+| Class | Example | Charged to |
 | --- | --- | --- |
-| prompt, index | quality of its language | a new English greeting; an Arabic index refresh |
-| model | quality, both languages; first token | model v2.6 for all languages |
-| engine | first token; availability | a larger batch, a scheduler upgrade |
-| config | availability | new gateway rate limits |
-| security, reliability fix | none: they go during a freeze | a gateway patch; the fix for an incident |
+| prompt, index | a new English greeting; an Arabic index refresh | quality of its language |
+| model | model v2.6 for all languages | quality, both languages; first token |
+| engine | a larger batch, a scheduler upgrade | first token; availability |
+| config | new gateway rate limits | availability |
+| security, reliability fix | a gateway patch; the fix for an incident | none: they go during a freeze |
 
-#### [day3#five-requests] The policy freezes the change most likely to fix Arabic
+#### [day3#five-requests] Apply the policy: which of these may go?
 
-*Day 1's month · five pending releases*
+*Day 1's month, five requests*
+
+Budget left: availability 64%, first token 54%, English quality 57%, Arabic quality 19%.
 
 | Request | Touches | Decision |
 | --- | --- | --- |
@@ -1367,19 +1420,21 @@ Remaining budget = 1 - bad events / allowed events, over the 30 days before the 
 | RR-4 gateway security patch | availability | go (exempt) |
 | RR-5 Arabic index refresh | quality ar | freeze (19%) |
 
-#### [day3#freeze-thaw] A freeze ends when enough bad days leave the 30-day window
+The policy has frozen the change most likely to fix Arabic.
 
-*Lab 3.3 · Arabic quality over the quarter*
+#### [day3#freeze-thaw] Who lifts the freeze, and when?
+
+*Arabic quality over the quarter*
 
 - **44%** left on day 74, when R-05 breaks Arabic digits
-- **21%** on day 76: frozen until day 104
-- **26%** on day 105: thawed, behind a canary
+- **21%** on day 76: frozen
+- **26%** on day 105: open again, behind a canary
 
-Nobody lifts the freeze. Day 74 leaves the window on day 105 and the budget is back above 25%, so a freeze after a large incident lasts about a month.
+Nobody lifts it: day 74 leaves the 30-day window on day 105. A freeze after a large incident lasts about a month.
 
 #### [day3#quarter-log] The same model update was asked for three times
 
-*Lab 3.3 · the quarter's requests*
+*Five of the quarter's requests*
 
 | Request | Day | Class | Decision and reason |
 | --- | --- | --- | --- |
@@ -1395,17 +1450,19 @@ Nobody lifts the freeze. Day 74 leaves the window on day 105 and the budget is b
 
 - **Security fixes** go during a freeze: the risk of waiting is larger
 - **Reliability fixes** go when they name the incident they fix and bring a test that failed before
-- **Burn caused by a dependency** does not freeze your releases when its owning team froze its own
-- **Anything else** is escalated to the executive named in the policy, with evidence, not argued in a meeting
+- **Burn caused by a dependency** has a rule of its own (next slide)
+- **Anything else** goes to the executive named in the policy, with evidence
 
-#### [day3#dependency-burn] Dependency burn still counts; it does not freeze your changes
+#### [day3#dependency-burn] Another team's database spent our budget. Are we frozen?
 
-*Lab 3.3 · burn caused by a dependency*
+*A failover on day 61*
 
-- **20%** availability left on day 63, counting the tracking database failover of day 61
+- **20%** availability left on day 63, counting the tracking database failover
 - **84%** left for the parcel assistant's own changes, without that failover
 
-Users felt the failover, so the objective and its review keep it. R-03, a gateway change, is judged on the 84% and goes.
+Not frozen, because the owning team froze its own releases. R-03, a gateway change, is judged on the 84% and goes.
+
+Users felt the failover, so it still counts in the objective.
 
 #### [day3#big-incident-review] An incident that spends over 20% of a budget gets a review with a first-priority action
 
@@ -1417,9 +1474,7 @@ Users felt the failover, so the objective and its review keep it. R-03, a gatewa
 | INC-0815 Arabic index refresh | quality, Arabic | 30% | yes |
 | INC-0838 two campaign evenings | first token | 17% | no |
 
-The workbook's example uses 20% over four weeks for one incident, and 20% over a quarter for a class of outage.
-
-#### [day3#gate-as-policy] The release gate is the error budget policy, automated
+#### [day3#gate-as-policy] A release gate is the policy, run by the pipeline
 
 *The standard you set*
 
@@ -1476,22 +1531,22 @@ Course map: Day 3 of 4, session 4 of 4
 *When to write a review*
 
 - User-visible harm above a threshold, such as 20% of one budget
-- Any loss or exposure of data, as in INC-0731
+- Any loss or exposure of data, as in the game day's incident, INC-0731
 - Any on-call intervention: a rollback, a drained zone or a mode switch
 - A fault that a person reported before monitoring did
 
 #### [day3#blameless] A blameless review asks what made the error easy, not who made it
 
-*Blameless reviews*
+*Writing without blame*
 
-- **Not a factor.** "The engineer did not test Arabic."
-- **A factor.** "The evaluation set had no Arabic tracking questions and no Eastern Arabic digits."
+- **Blame.** "The engineer did not test Arabic."
+- **A contributing factor.** "The evaluation set had no Arabic tracking questions and no Eastern Arabic digits."
 
-The Site Reliability Engineering (SRE) book: a blameless postmortem focuses on the contributing causes without indicting any individual or team.
+A factor is a condition of the system that somebody can change.
 
 #### [day3#contributing-factors] Five conditions made the incident possible
 
-*Lab 3.4 · INC-0731*
+*INC-0731*
 
 1. The offline evaluation set had no Arabic tracking questions
 2. The v2.4 prompt template dropped digit normalisation
@@ -1501,7 +1556,7 @@ The Site Reliability Engineering (SRE) book: a blameless postmortem focuses on t
 
 #### [day3#impact-in-numbers] State the impact in counts and minutes, not adjectives
 
-*Lab 3.4 · the impact section*
+*The impact section*
 
 - **1,900** wrong Arabic answers between release and rollback
 - **40** answers exposed another customer's name and address; 37 customers affected
@@ -1509,9 +1564,9 @@ The Site Reliability Engineering (SRE) book: a blameless postmortem focuses on t
 
 Add the share of each budget spent, from the month's valid events: the number the release policy reads.
 
-#### [day3#owned-actions] An action has an owning role, a date and a check
+#### [day3#owned-actions] A corrective action has an owning role, a date and a check
 
-*Corrective actions*
+*What changes now*
 
 | Action | Owner | Days | Done when |
 | --- | --- | --- | --- |
@@ -1524,11 +1579,11 @@ Add the share of each budget spent, from the month's valid events: the number th
 *Following through*
 
 - Each action becomes a ticket in the owning team's queue, linked from the review
-- The reliability lead checks open actions weekly and reports late ones at the service review
-- An action closes only when its check passes, such as the regression test running in CI
-- A repeat incident with an open action is a finding about the process, not the team
+- The reliability lead checks open actions weekly and reports late ones
+- An action closes only when its check passes
+- A repeat with an open action is a finding about the process
 
-#### [day3#case-to-test] The incident's cases become a test that failed before the fix
+#### [day3#case-to-test] The incident's cases become a regression test
 
 *From case to test*
 
@@ -1544,7 +1599,7 @@ def check_case(answer, case):
     return problems
 ```
 
-v2.4 passes 0 of 12 cases; v2.4.1 passes 12 of 12.
+v2.4 passes 0 of 12 cases; v2.4.1 passes 12 of 12. It must fail on the broken version, or it proves nothing.
 
 #### [day3#review-template] Every review has the same five parts
 
@@ -1595,7 +1650,7 @@ Write a blameless review of a supplied incident and turn its failing cases into 
 *Next*
 
 - Where model files come from, how to prove they were not changed, and how to admit only verified models
-- The last session starts the capstone: a readiness review of another team's service
+- The last session starts the capstone: you judge whether another team's service is ready to launch
 
 ## Day 4: Integrity and readiness
 
@@ -1643,36 +1698,36 @@ Course map: Day 4 of 4, session 1 of 4
 
 #### [day4#model-is-files] A model is a folder of files from somewhere
 
-*The model supply chain*
+*From publisher to engine*
 
 1. **Publisher** trains and releases
 2. **Hub or mirror** stores and serves copies
 3. **Your registry** what the pipeline pulls
 4. **Engine** loads it for users
 
-Each hop is a place where a file can be swapped: weights, tokenizer, configuration, even the licence.
+A file can be swapped at each hop: the weights, the configuration, even the licence.
 
-#### [day4#what-can-change] Every file in the folder changes behaviour, not only the weights
+#### [day4#what-can-change] Every file in the folder can change behaviour
 
-*Where tampering hides*
+*Inside the folder*
 
-- **Weights.** A changed shard plants a behaviour that only some inputs trigger.
-- **Tokenizer and config.** A changed vocabulary or setting silently changes every answer.
-- **Loadable code.** Pickled formats can run code when loaded; safetensors stores tensors only.
+- **Weights.** One changed shard (a part of the weights) plants a behaviour that only some inputs trigger.
+- **Tokenizer and config.** The tokenizer cuts text into tokens. A changed vocabulary or setting silently changes every answer.
+- **Loadable code.** Pickled formats (saved Python objects) can run code when loaded; safetensors stores numbers only.
 
 #### [day4#hash-explained] A hash is a fingerprint of a file's bytes
 
-*Hashes*
+*A fingerprint*
 
-- **Same bytes, same hash.** On any computer, every time: so two parties can compare files without sending them.
+- **Same bytes, same hash.** On any computer: two parties can compare files without sending them.
 - **One byte changed.** A completely different hash, with no pattern that shows where the change is.
 - **One way only.** Nobody can rebuild the file from its hash, or in practice make another file with the same hash.
 
-SHA-256 gives 64 hexadecimal characters per file. Lab 4.1 computes one for every file and compares it with the publisher's list.
+SHA-256, the method used here, gives 64 characters per file. A hash is also called a digest.
 
-#### [day4#provenance-record] Three candidate fallback models, three provenance records
+#### [day4#provenance-record] Provenance is the record of where a file came from
 
-*Lab 4.1 · provenance*
+*Three candidate fallback models*
 
 | Artefact | Publisher | Obtained from | Licence |
 | --- | --- | --- | --- |
@@ -1680,9 +1735,9 @@ SHA-256 gives 64 hexadecimal characters per file. Lab 4.1 computes one for every
 | `assistant-small-v1-mirror` | the operator's ML platform team | a third-party mirror | Apache-2.0 |
 | `assistant-tiny-q4` | an external research group | the publisher | research use only |
 
-#### [day4#hash-finding] One shard of the mirrored copy is not what the publisher released
+#### [day4#hash-finding] Do the files match the publisher's list?
 
-*Lab 4.1 · the finding*
+*Every file of the three, hashed*
 
 ```
 # file: Lab 4.1 finding
@@ -1695,12 +1750,12 @@ decision   do not admit; obtain from the publisher and verify its signature
 
 64 bytes of 24,576 differ. A hash proves the bytes differ, not who changed them or why.
 
-#### [day4#pin-revision] Pin a model by its exact revision, never by its name
+#### [day4#pin-revision] A colleague pulls this model next year. Do the same files arrive?
 
-*Pinning*
+*One model, asked for twice*
 
-- A name or a branch such as "main" can point to different files tomorrow
-- The provenance record holds the source, the exact revision and every file's hash
+- Not by name: a name or a branch such as "main" can point to different files tomorrow
+- Pin the model: record its source, its exact revision and every file's hash
 - The pipeline downloads that revision only; a new revision needs a new review
 
 #### [day4#verify-at-load] Check the bytes at every hop, not only at download
@@ -1710,14 +1765,16 @@ decision   do not admit; obtain from the publisher and verify its signature
 - At download: hashes against the publisher's list, as in Lab 4.1
 - At admission: the release gate of Session 3
 - At load: the serving start-up checks the folder before the engine reads it
-- A copy changed between two hops fails at the next check
 
-#### [day4#hash-list-limit] A hash list from the same place as the files proves nothing
+A copy changed between two hops fails at the next check.
 
-*What goes wrong*
+#### [day4#hash-list-limit] The list sits beside the files on the mirror. Does it help?
 
-- Whoever can change a shard on a mirror can change the list beside it
-- The list must be signed by the publisher, and the key must reach you another way
+*Files and their list*
+
+- No: whoever can change a shard on a mirror can change the list beside it
+- The publisher must sign the list
+- The key to check it must reach you another way, not from the mirror
 - Then a change to any file, or to the list, fails verification
 
 #### [day4#check-hash] The hashes match; is the model safe to admit?
@@ -1757,14 +1814,16 @@ Trace the provenance of three model artefacts and find the tampered file by its 
 
 Course map: Day 4 of 4, session 2 of 4
 
-#### [day4#signed-manifest] Sign a manifest of every file's hash, not one archive
+#### [day4#signed-manifest] A signature on one list covers every file in the folder
 
 *Model signing*
 
 1. **Hash** every file in the folder
-2. **Statement** an in-toto list of files and digests
-3. **Sign** the statement, in a signing envelope
-4. **Bundle** a Sigstore bundle beside the model
+2. **List** the manifest: each file and its digest
+3. **Sign** the list, with the publisher's private key
+4. **Bundle** list and signature, in one file beside the model
+
+Anyone with the matching public key can check the list, and nobody without the private key can make a new one.
 
 #### [day4#signing-terms] Each name is one layer around the list of hashes
 
@@ -1777,18 +1836,16 @@ Course map: Day 4 of 4, session 2 of 4
 | Sigstore bundle | one file with the envelope and what a verifier needs to check it |
 | OpenSSF Model Signing | the library and format that sign a whole model folder this way |
 
-Why a manifest and not one archive: the engine loads the folder, so each file it loads must be checked.
-
 #### [day4#key-or-keyless] Sign with a key you guard, or keylessly with an identity
 
 *Two ways to sign*
 
-- **A key.** An elliptic-curve key pair. Verification needs the public key from a trusted channel. The lab uses this: no account, no network.
-- **Keyless (Sigstore).** A short-lived certificate for a sign-in identity, recorded in a public transparency log. Verification names the identity and its provider.
+- **A key.** A private and a public key. Verification needs the public key from a trusted channel. The lab uses this: no account, no network.
+- **Keyless (Sigstore).** A short-lived certificate for a sign-in identity, recorded in a public log. Verification names the identity and its provider.
 
-#### [day4#sign-code] Three lines sign; three lines verify
+#### [day4#sign-code] Two lines sign; two lines verify
 
-*Lab 4.2*
+*In code*
 
 ```
 # file: Lab 4.2
@@ -1799,9 +1856,9 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
     public_key="key.pub").verify(model, "model.sig")   # raises on failure
 ```
 
-#### [day4#verify-results] Change one character, or use another key, and verification fails
+#### [day4#verify-results] What does the verifier say?
 
-*Lab 4.2 · results*
+*Three checks*
 
 | Check | Result |
 | --- | --- |
@@ -1822,17 +1879,17 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
 *Losing a key*
 
 - The pipeline trusts a short list of public keys, each with a start and an end date
-- Rotate on a schedule: new releases are signed with the new key
+- Rotate on a schedule: new releases are signed with a new key
 - If a key leaks, remove it from the list at once
 - Then re-sign every model still in service, after checking its files against their recorded hashes
 
-#### [day4#what-signature-proves] A signature proves who signed which bytes, nothing more
+#### [day4#what-signature-proves] The signature is valid. What has been proved?
 
 *Limits*
 
-- **Proves:** every file is what the key holder signed
-- **Does not prove:** that the model is good, safe or free of planted behaviour
-- **Does not prove:** that you may use it: licences are a separate rule
+- **Proved:** every file is what the key holder signed
+- **Not proved:** that the model is good, safe or free of planted behaviour
+- **Not proved:** that you may use it: licences are a separate rule
 
 - **Where the key comes from.** The pipeline holds the trusted public key. A key shipped beside the model can be replaced with the model.
 
@@ -1874,9 +1931,9 @@ Sign a manifest of model files with a key, verify it, and show that a changed fi
 
 Course map: Day 4 of 4, session 3 of 4
 
-#### [day4#ml-bom] A machine learning bill of materials says what the release contains
+#### [day4#ml-bom] A bill of materials (BOM) says what the release contains
 
-*Bills of materials*
+*What is inside?*
 
 ```
 # file: assistant-small-v1.cdx.json (Lab 4.3)
@@ -1890,15 +1947,17 @@ Course map: Day 4 of 4, session 3 of 4
 }]
 ```
 
-CycloneDX is an open standard for a bill of materials (BOM); its machine learning profile adds the model card. Each file hash in the BOM must equal the digest in the signed manifest.
+The format is CycloneDX, an open standard; its machine learning profile (ML-BOM) adds the model card.
 
-#### [day4#admission-rules] Four rules, all of which must pass, each logged with its reason
+Each file hash in the BOM must equal the digest in the signed manifest.
 
-*The admission gate*
+#### [day4#admission-rules] The admission gate has four rules, and all must pass
+
+*Who may enter production*
 
 1. The signature verifies with the release key the pipeline holds
 2. The bill of materials validates, and its hashes equal the signed digests
-3. The licence is on the allow list (Apache-2.0, MIT)
+3. The licence is on the allow list: the licences your organisation accepts (here Apache-2.0, MIT)
 4. No file format that runs code when loaded
 
 #### [day4#licence-gate] A licence is a rule the gate checks, not a note in a document
@@ -1909,11 +1968,11 @@ CycloneDX is an open standard for a bill of materials (BOM); its machine learnin
 - Apache-2.0 and MIT allow commercial use with notice; other model licences limit the use or the users
 - Legal decides the allow list once; the gate reads the licence from the bill of materials on every release
 
-Why at the gate: a licence breach found after launch means withdrawing the model, not fixing it.
+A licence breach found after launch means withdrawing the model, not fixing it.
 
-#### [day4#gate-run] The gate admits one artefact and rejects two, for different reasons
+#### [day4#gate-run] Which rule stops which candidate?
 
-*Lab 4.3 · the pipeline run*
+*The pipeline run*
 
 | Artefact | Signature | Bill of materials | Licence | Decision |
 | --- | --- | --- | --- | --- |
@@ -1944,11 +2003,11 @@ validate:
 - An incident review can then say which files were serving at each minute
 - When a component turns out faulty, or its licence changes, search the BOMs for every release that uses it
 
-#### [day4#gate-fails-closed] The gate fails closed: no verdict means no admission
+#### [day4#gate-fails-closed] The verifier crashes during a release. Admit or reject?
 
 *When the gate breaks*
 
-- If the verifier crashes, times out or cannot read the BOM, the decision is reject, with that reason
+- Reject, with that reason: the gate fails closed, so no verdict means no admission
 - An emergency override needs two roles to approve, and is logged and reviewed
 - Start in audit mode: log what the gate would refuse for a week, then enforce
 
@@ -1999,7 +2058,7 @@ Course map: Day 4 of 4, session 4 of 4
 
 #### [day4#readiness-review] A readiness review decides whether another team's service may launch
 
-*Readiness reviews*
+*Before launch*
 
 - **Evidence.** Measured results, not claims: curves, logs, replays, drills.
 - **Ranking.** Findings ordered by risk to users and to the organisation.
@@ -2018,15 +2077,17 @@ Course map: Day 4 of 4, session 4 of 4
 | Release | Releases decided on the remaining budget; a canary with a quality gate; a tested rollback? |
 | Integrity | A verified signature and a bill of materials? |
 
-#### [day4#read-the-claim] Read every claim: "met" is the team's word, not the review's
+#### [day4#read-the-claim] How would you mark this claim?
 
-*Lab 4.4 · Delivery-estimate assistant*
+*Delivery-estimate assistant*
 
 **Delivery-estimate team:** Objectives for availability and first-token time: **met**. 95% under 2 s to first token.
 
 **Reviewer:** The postal operator's standard is 1.5 s. Partial.
 
-#### [day4#risk-arithmetic] Score every finding the same way, then sort
+Read every claim: "met" is the team's word, not the review's.
+
+#### [day4#risk-arithmetic] Risk = likelihood × impact × gap
 
 *Scoring findings*
 
@@ -2035,26 +2096,30 @@ Course map: Day 4 of 4, session 4 of 4
 | Load test only at the average hour | 4 | 4 | 1 (missing) | 16 |
 | Quality objective on English only | 4 | 5 | 0.5 (partial) | 10 |
 
-Likelihood and impact run from 1 to 5; the gap is 1 when missing, 0.5 when partial, 0 when met. Any missing item with impact 5 blocks the launch; risk 8 or more becomes a dated condition.
+Likelihood and impact run from 1 to 5; the gap is 1 when missing, 0.5 when partial, 0 when met.
 
-#### [day4#ranked-findings] Risk = likelihood × impact × gap; the top three decide the review
+> **The rule.** A missing item with impact 5 blocks the launch; any other with risk 8 or more becomes a dated condition.
 
-*Lab 4.4 · ranked*
+#### [day4#ranked-findings] Which finding decides the launch?
 
-| Finding | Status | Risk |
-| --- | --- | --- |
-| Load test only at the average hour (2.1 a second; the busiest was 6.4) | missing | 16 |
-| Weights from a third-party mirror, unsigned | missing | 15 |
-| Quality objective on English samples only | partial | 10 |
-| Runbook without roles or a decision log | missing | 9 |
-| Quality alert on a daily average | partial | 8 |
+*The five largest, ranked*
+
+| Finding | Status | Impact | Risk |
+| --- | --- | --- | --- |
+| Load test only at the average hour (2.1 a second; the busiest was 6.4) | missing | 4 | 16 |
+| Weights from a third-party mirror, unsigned | missing | 5 | 15 |
+| Quality objective on English samples only | partial | 5 | 10 |
+| Runbook (the on-call instructions) without roles or a decision log | missing | 3 | 9 |
+| Quality alert on a daily average | partial | 4 | 8 |
+
+The unsigned weights: the only missing item with impact 5, although not the highest score.
 
 #### [day4#launch-decision] Not yet: an unsigned model blocks the launch
 
 *The decision*
 
-- **Blocking.** Missing with impact 5: the model signature. Nobody can show the weights are the publisher's, and Lab 4.1 found a tampered mirror.
-- **Conditions.** Busiest-hour load test and per-language quality within 14 days; runbook and quality alerts within 30, each with its proof.
+- **Blocking.** The model signature. Nobody can show the weights are the publisher's, and Lab 4.1 found a tampered mirror.
+- **Launch conditions.** Busiest-hour load test and per-language quality within 14 days; runbook and quality alerts within 30, each with its proof.
 
 #### [day4#capstone-kickoff] Your capstone is this review, on a real or supplied service, with measured evidence
 
@@ -2219,7 +2284,7 @@ Rehearse once, record a backup, open your service or the simulator on this scree
 
 - **The follow-up task:** within 30 days, apply one standard from the course to a service in your team or an open-source deployment, and send the evidence
 - **Your review stays yours:** keep it reproducible and act on the first condition you named today
-- **The AE Expert badge:** this course is one of the AE-400 courses that help prepare for it
+- **The AE Expert badge:** this course helps you prepare for it
 
 #### [capstone#thanks] Thank you
 

@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.3.1"
+version: "2027.4.0"
 deck: "day4"
 day: 4
 language: "en"
@@ -57,36 +57,36 @@ Course map: Day 4 of 4, session 1 of 4
 
 #### [day4#model-is-files] A model is a folder of files from somewhere
 
-*The model supply chain*
+*From publisher to engine*
 
 1. **Publisher** trains and releases
 2. **Hub or mirror** stores and serves copies
 3. **Your registry** what the pipeline pulls
 4. **Engine** loads it for users
 
-Each hop is a place where a file can be swapped: weights, tokenizer, configuration, even the licence.
+A file can be swapped at each hop: the weights, the configuration, even the licence.
 
-#### [day4#what-can-change] Every file in the folder changes behaviour, not only the weights
+#### [day4#what-can-change] Every file in the folder can change behaviour
 
-*Where tampering hides*
+*Inside the folder*
 
-- **Weights.** A changed shard plants a behaviour that only some inputs trigger.
-- **Tokenizer and config.** A changed vocabulary or setting silently changes every answer.
-- **Loadable code.** Pickled formats can run code when loaded; safetensors stores tensors only.
+- **Weights.** One changed shard (a part of the weights) plants a behaviour that only some inputs trigger.
+- **Tokenizer and config.** The tokenizer cuts text into tokens. A changed vocabulary or setting silently changes every answer.
+- **Loadable code.** Pickled formats (saved Python objects) can run code when loaded; safetensors stores numbers only.
 
 #### [day4#hash-explained] A hash is a fingerprint of a file's bytes
 
-*Hashes*
+*A fingerprint*
 
-- **Same bytes, same hash.** On any computer, every time: so two parties can compare files without sending them.
+- **Same bytes, same hash.** On any computer: two parties can compare files without sending them.
 - **One byte changed.** A completely different hash, with no pattern that shows where the change is.
 - **One way only.** Nobody can rebuild the file from its hash, or in practice make another file with the same hash.
 
-SHA-256 gives 64 hexadecimal characters per file. Lab 4.1 computes one for every file and compares it with the publisher's list.
+SHA-256, the method used here, gives 64 characters per file. A hash is also called a digest.
 
-#### [day4#provenance-record] Three candidate fallback models, three provenance records
+#### [day4#provenance-record] Provenance is the record of where a file came from
 
-*Lab 4.1 · provenance*
+*Three candidate fallback models*
 
 | Artefact | Publisher | Obtained from | Licence |
 | --- | --- | --- | --- |
@@ -94,9 +94,9 @@ SHA-256 gives 64 hexadecimal characters per file. Lab 4.1 computes one for every
 | `assistant-small-v1-mirror` | the operator's ML platform team | a third-party mirror | Apache-2.0 |
 | `assistant-tiny-q4` | an external research group | the publisher | research use only |
 
-#### [day4#hash-finding] One shard of the mirrored copy is not what the publisher released
+#### [day4#hash-finding] Do the files match the publisher's list?
 
-*Lab 4.1 · the finding*
+*Every file of the three, hashed*
 
 ```
 # file: Lab 4.1 finding
@@ -109,12 +109,12 @@ decision   do not admit; obtain from the publisher and verify its signature
 
 64 bytes of 24,576 differ. A hash proves the bytes differ, not who changed them or why.
 
-#### [day4#pin-revision] Pin a model by its exact revision, never by its name
+#### [day4#pin-revision] A colleague pulls this model next year. Do the same files arrive?
 
-*Pinning*
+*One model, asked for twice*
 
-- A name or a branch such as "main" can point to different files tomorrow
-- The provenance record holds the source, the exact revision and every file's hash
+- Not by name: a name or a branch such as "main" can point to different files tomorrow
+- Pin the model: record its source, its exact revision and every file's hash
 - The pipeline downloads that revision only; a new revision needs a new review
 
 #### [day4#verify-at-load] Check the bytes at every hop, not only at download
@@ -124,14 +124,16 @@ decision   do not admit; obtain from the publisher and verify its signature
 - At download: hashes against the publisher's list, as in Lab 4.1
 - At admission: the release gate of Session 3
 - At load: the serving start-up checks the folder before the engine reads it
-- A copy changed between two hops fails at the next check
 
-#### [day4#hash-list-limit] A hash list from the same place as the files proves nothing
+A copy changed between two hops fails at the next check.
 
-*What goes wrong*
+#### [day4#hash-list-limit] The list sits beside the files on the mirror. Does it help?
 
-- Whoever can change a shard on a mirror can change the list beside it
-- The list must be signed by the publisher, and the key must reach you another way
+*Files and their list*
+
+- No: whoever can change a shard on a mirror can change the list beside it
+- The publisher must sign the list
+- The key to check it must reach you another way, not from the mirror
 - Then a change to any file, or to the list, fails verification
 
 #### [day4#check-hash] The hashes match; is the model safe to admit?
@@ -171,14 +173,16 @@ Trace the provenance of three model artefacts and find the tampered file by its 
 
 Course map: Day 4 of 4, session 2 of 4
 
-#### [day4#signed-manifest] Sign a manifest of every file's hash, not one archive
+#### [day4#signed-manifest] A signature on one list covers every file in the folder
 
 *Model signing*
 
 1. **Hash** every file in the folder
-2. **Statement** an in-toto list of files and digests
-3. **Sign** the statement, in a signing envelope
-4. **Bundle** a Sigstore bundle beside the model
+2. **List** the manifest: each file and its digest
+3. **Sign** the list, with the publisher's private key
+4. **Bundle** list and signature, in one file beside the model
+
+Anyone with the matching public key can check the list, and nobody without the private key can make a new one.
 
 #### [day4#signing-terms] Each name is one layer around the list of hashes
 
@@ -191,18 +195,16 @@ Course map: Day 4 of 4, session 2 of 4
 | Sigstore bundle | one file with the envelope and what a verifier needs to check it |
 | OpenSSF Model Signing | the library and format that sign a whole model folder this way |
 
-Why a manifest and not one archive: the engine loads the folder, so each file it loads must be checked.
-
 #### [day4#key-or-keyless] Sign with a key you guard, or keylessly with an identity
 
 *Two ways to sign*
 
-- **A key.** An elliptic-curve key pair. Verification needs the public key from a trusted channel. The lab uses this: no account, no network.
-- **Keyless (Sigstore).** A short-lived certificate for a sign-in identity, recorded in a public transparency log. Verification names the identity and its provider.
+- **A key.** A private and a public key. Verification needs the public key from a trusted channel. The lab uses this: no account, no network.
+- **Keyless (Sigstore).** A short-lived certificate for a sign-in identity, recorded in a public log. Verification names the identity and its provider.
 
-#### [day4#sign-code] Three lines sign; three lines verify
+#### [day4#sign-code] Two lines sign; two lines verify
 
-*Lab 4.2*
+*In code*
 
 ```
 # file: Lab 4.2
@@ -213,9 +215,9 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
     public_key="key.pub").verify(model, "model.sig")   # raises on failure
 ```
 
-#### [day4#verify-results] Change one character, or use another key, and verification fails
+#### [day4#verify-results] What does the verifier say?
 
-*Lab 4.2 · results*
+*Three checks*
 
 | Check | Result |
 | --- | --- |
@@ -236,17 +238,17 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
 *Losing a key*
 
 - The pipeline trusts a short list of public keys, each with a start and an end date
-- Rotate on a schedule: new releases are signed with the new key
+- Rotate on a schedule: new releases are signed with a new key
 - If a key leaks, remove it from the list at once
 - Then re-sign every model still in service, after checking its files against their recorded hashes
 
-#### [day4#what-signature-proves] A signature proves who signed which bytes, nothing more
+#### [day4#what-signature-proves] The signature is valid. What has been proved?
 
 *Limits*
 
-- **Proves:** every file is what the key holder signed
-- **Does not prove:** that the model is good, safe or free of planted behaviour
-- **Does not prove:** that you may use it: licences are a separate rule
+- **Proved:** every file is what the key holder signed
+- **Not proved:** that the model is good, safe or free of planted behaviour
+- **Not proved:** that you may use it: licences are a separate rule
 
 - **Where the key comes from.** The pipeline holds the trusted public key. A key shipped beside the model can be replaced with the model.
 
@@ -288,9 +290,9 @@ Sign a manifest of model files with a key, verify it, and show that a changed fi
 
 Course map: Day 4 of 4, session 3 of 4
 
-#### [day4#ml-bom] A machine learning bill of materials says what the release contains
+#### [day4#ml-bom] A bill of materials (BOM) says what the release contains
 
-*Bills of materials*
+*What is inside?*
 
 ```
 # file: assistant-small-v1.cdx.json (Lab 4.3)
@@ -304,15 +306,17 @@ Course map: Day 4 of 4, session 3 of 4
 }]
 ```
 
-CycloneDX is an open standard for a bill of materials (BOM); its machine learning profile adds the model card. Each file hash in the BOM must equal the digest in the signed manifest.
+The format is CycloneDX, an open standard; its machine learning profile (ML-BOM) adds the model card.
 
-#### [day4#admission-rules] Four rules, all of which must pass, each logged with its reason
+Each file hash in the BOM must equal the digest in the signed manifest.
 
-*The admission gate*
+#### [day4#admission-rules] The admission gate has four rules, and all must pass
+
+*Who may enter production*
 
 1. The signature verifies with the release key the pipeline holds
 2. The bill of materials validates, and its hashes equal the signed digests
-3. The licence is on the allow list (Apache-2.0, MIT)
+3. The licence is on the allow list: the licences your organisation accepts (here Apache-2.0, MIT)
 4. No file format that runs code when loaded
 
 #### [day4#licence-gate] A licence is a rule the gate checks, not a note in a document
@@ -323,11 +327,11 @@ CycloneDX is an open standard for a bill of materials (BOM); its machine learnin
 - Apache-2.0 and MIT allow commercial use with notice; other model licences limit the use or the users
 - Legal decides the allow list once; the gate reads the licence from the bill of materials on every release
 
-Why at the gate: a licence breach found after launch means withdrawing the model, not fixing it.
+A licence breach found after launch means withdrawing the model, not fixing it.
 
-#### [day4#gate-run] The gate admits one artefact and rejects two, for different reasons
+#### [day4#gate-run] Which rule stops which candidate?
 
-*Lab 4.3 · the pipeline run*
+*The pipeline run*
 
 | Artefact | Signature | Bill of materials | Licence | Decision |
 | --- | --- | --- | --- | --- |
@@ -358,11 +362,11 @@ validate:
 - An incident review can then say which files were serving at each minute
 - When a component turns out faulty, or its licence changes, search the BOMs for every release that uses it
 
-#### [day4#gate-fails-closed] The gate fails closed: no verdict means no admission
+#### [day4#gate-fails-closed] The verifier crashes during a release. Admit or reject?
 
 *When the gate breaks*
 
-- If the verifier crashes, times out or cannot read the BOM, the decision is reject, with that reason
+- Reject, with that reason: the gate fails closed, so no verdict means no admission
 - An emergency override needs two roles to approve, and is logged and reviewed
 - Start in audit mode: log what the gate would refuse for a week, then enforce
 
@@ -413,7 +417,7 @@ Course map: Day 4 of 4, session 4 of 4
 
 #### [day4#readiness-review] A readiness review decides whether another team's service may launch
 
-*Readiness reviews*
+*Before launch*
 
 - **Evidence.** Measured results, not claims: curves, logs, replays, drills.
 - **Ranking.** Findings ordered by risk to users and to the organisation.
@@ -432,15 +436,17 @@ Course map: Day 4 of 4, session 4 of 4
 | Release | Releases decided on the remaining budget; a canary with a quality gate; a tested rollback? |
 | Integrity | A verified signature and a bill of materials? |
 
-#### [day4#read-the-claim] Read every claim: "met" is the team's word, not the review's
+#### [day4#read-the-claim] How would you mark this claim?
 
-*Lab 4.4 · Delivery-estimate assistant*
+*Delivery-estimate assistant*
 
 **Delivery-estimate team:** Objectives for availability and first-token time: **met**. 95% under 2 s to first token.
 
 **Reviewer:** The postal operator's standard is 1.5 s. Partial.
 
-#### [day4#risk-arithmetic] Score every finding the same way, then sort
+Read every claim: "met" is the team's word, not the review's.
+
+#### [day4#risk-arithmetic] Risk = likelihood × impact × gap
 
 *Scoring findings*
 
@@ -449,26 +455,30 @@ Course map: Day 4 of 4, session 4 of 4
 | Load test only at the average hour | 4 | 4 | 1 (missing) | 16 |
 | Quality objective on English only | 4 | 5 | 0.5 (partial) | 10 |
 
-Likelihood and impact run from 1 to 5; the gap is 1 when missing, 0.5 when partial, 0 when met. Any missing item with impact 5 blocks the launch; risk 8 or more becomes a dated condition.
+Likelihood and impact run from 1 to 5; the gap is 1 when missing, 0.5 when partial, 0 when met.
 
-#### [day4#ranked-findings] Risk = likelihood × impact × gap; the top three decide the review
+> **The rule.** A missing item with impact 5 blocks the launch; any other with risk 8 or more becomes a dated condition.
 
-*Lab 4.4 · ranked*
+#### [day4#ranked-findings] Which finding decides the launch?
 
-| Finding | Status | Risk |
-| --- | --- | --- |
-| Load test only at the average hour (2.1 a second; the busiest was 6.4) | missing | 16 |
-| Weights from a third-party mirror, unsigned | missing | 15 |
-| Quality objective on English samples only | partial | 10 |
-| Runbook without roles or a decision log | missing | 9 |
-| Quality alert on a daily average | partial | 8 |
+*The five largest, ranked*
+
+| Finding | Status | Impact | Risk |
+| --- | --- | --- | --- |
+| Load test only at the average hour (2.1 a second; the busiest was 6.4) | missing | 4 | 16 |
+| Weights from a third-party mirror, unsigned | missing | 5 | 15 |
+| Quality objective on English samples only | partial | 5 | 10 |
+| Runbook (the on-call instructions) without roles or a decision log | missing | 3 | 9 |
+| Quality alert on a daily average | partial | 4 | 8 |
+
+The unsigned weights: the only missing item with impact 5, although not the highest score.
 
 #### [day4#launch-decision] Not yet: an unsigned model blocks the launch
 
 *The decision*
 
-- **Blocking.** Missing with impact 5: the model signature. Nobody can show the weights are the publisher's, and Lab 4.1 found a tampered mirror.
-- **Conditions.** Busiest-hour load test and per-language quality within 14 days; runbook and quality alerts within 30, each with its proof.
+- **Blocking.** The model signature. Nobody can show the weights are the publisher's, and Lab 4.1 found a tampered mirror.
+- **Launch conditions.** Busiest-hour load test and per-language quality within 14 days; runbook and quality alerts within 30, each with its proof.
 
 #### [day4#capstone-kickoff] Your capstone is this review, on a real or supplied service, with measured evidence
 

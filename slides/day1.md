@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.3.1"
+version: "2027.4.0"
 deck: "day1"
 day: 1
 language: "en"
@@ -32,13 +32,17 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - **Session 3 · Objectives and error budgets**: Objectives tied to what users need, the budget they leave, and how much of it a normal month spends
 - **Session 4 · Objectives for multi-step tasks**: A booking flow succeeds per task, not per call: completion, cost per completed task and escalation
 
+#### [day1#course-map] The course at a glance
+
+*Reliability Engineering for AI Services*
+
 #### [day1#setup-check] One notebook proves the setup: run it before Session 1
 
 *Before the first lab*
 
 - **Colab:** open `00_setup_check.ipynb` from the course page and run all cells
 - **Laptop:** `uv sync` in `labs/`, then the same notebook
-- It imports every library, reads one data file per day and runs the engine simulator once
+- It imports every library, reads one data file per day and runs the simulator once
 - No model is downloaded and no key is needed
 
 - **What every lab starts from.** A supplied file in `labs/data/`. No lab needs the result of another lab: if you fall behind, the next lab still starts level.
@@ -55,11 +59,20 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 Course map: Day 1 of 4, session 1 of 4
 
+#### [day1#course-assumes] Four ideas this course uses from the first hour
+
+*Before we start*
+
+- A token is a piece of text the model reads or writes as one unit. Answers arrive token by token.
+- The engine is the server that runs the model and works on many requests at once, in a batch.
+- Retrieval searches an index of documents and puts the best passages into the prompt.
+- The p95 is the time within which 95% of requests finish. The slowest 5% take longer.
+
 #### [day1#meet-assistant] A national postal and parcels operator answers parcel questions with an assistant, in Arabic and English
 
 *The case*
 
-1. **Gateway** admission, priorities, rate limits
+1. **Gateway** the front door: who comes in, and in what order
 2. **Retrieval** 3,000 help articles, Arabic and English
 3. **Self-hosted model** an open-weight model on the operator's own engine
 4. **Tracking API** the parcel's status for a parcel number
@@ -69,18 +82,20 @@ Course map: Day 1 of 4, session 1 of 4
 
 #### [day1#up-but-wrong] An AI service can be up and still fail its users
 
-*Four new failure modes*
+*Four failure modes*
 
 - **Wrong.** Fluent answers that are false, often in one language only.
 - **Slow to start.** Long prompts wait in the queue; the first token takes seconds.
 - **Slow to stream.** The answer arrives word by word, slower than reading speed.
-- **Empty or cut.** A 200 with nothing useful: the output limit cut the answer.
+- **Empty or cut.** Nothing useful arrives: the output limit cut the answer.
 
-> **All four return HTTP 200.** A status-code dashboard counts them as success.
+> **All four return HTTP 200, the code for success.** A status-code dashboard counts them as good.
 
-#### [day1#probe-blind] A probe measures the probe, not the users
+#### [day1#probe-blind] How close is an uptime check to a real request?
 
-*Why the uptime check is green*
+*The uptime check*
+
+An uptime check sends a probe: one small fixed request. Any answer counts as "up".
 
 | The probe | A real parcel-assistant request |
 | --- | --- |
@@ -89,9 +104,11 @@ Course map: Day 1 of 4, session 1 of 4
 | four output tokens | 60 to 300 tokens, streamed |
 | never graded | right or wrong, in Arabic or English |
 
+> **A probe measures the probe, not the users.**
+
 #### [day1#week-telemetry] A week of telemetry, per minute and per language
 
-*Lab 1.1 · the data*
+*The telemetry*
 
 ```
 # file: data/telemetry_week.csv
@@ -100,13 +117,14 @@ minute,day,lang,requests,errors,ttft_p95_ms,tpot_p95_ms,empty_answers,graded,pas
 0,0,en,11,0,783,33.4,0,0,0
 ```
 
-- **ttft**: time to first token; **tpot**: time per output token after it
-- **graded / passed**: about 5% of answers are checked by the quality team
-- Minutes count from the start of the week: no clock times, every cohort reads the same data
+- **ttft**: time to first token, the wait before the answer starts
+- **tpot**: time per output token, the pace of the text after that
+- **graded, passed**: the quality team checks about 5% of answers
+- Minutes count from the start of the week, so every cohort reads the same data
 
-#### [day1#what-users-felt] Five incidents in one week; the probe saw one
+#### [day1#what-users-felt] How much of the bad time did the probe see?
 
-*Lab 1.1 · the result*
+*One week, five incidents*
 
 | Day | Minutes | Signal | Probe |
 | --- | --- | --- | --- |
@@ -116,15 +134,16 @@ minute,day,lang,requests,errors,ttft_p95_ms,tpot_p95_ms,empty_answers,graded,pas
 | 4 | 40 | empty answers over 5% | green |
 | 5 | 17 | server errors: the engine restarted | red |
 
-#### [day1#small-numbers] At night, small numbers look like incidents
+One incident in five, and the shortest: 17 bad minutes of 282.
 
-*What goes wrong in the lab*
+#### [day1#small-numbers] Eight answers graded, two failed: is that an incident?
 
-- Two failed answers out of eight graded is a 75% pass rate
-- One empty answer out of ten requests is 10%
+*Night traffic*
+
+- On paper, yes: a 75% pass rate. But one empty answer out of ten requests is also 10%
 - Require a minimum sample (40 graded answers in 30 minutes) and a minimum duration (15 minutes)
 
-- **The rule behind it.** An indicator without a sample size is an opinion. Every quality number this week comes with its count or its interval.
+- **The rule behind it.** A rate without a sample size is an opinion. Every quality number this week comes with its count.
 
 #### [day1#check-probe] Which incident turns the probe red?
 
@@ -163,9 +182,9 @@ Read a week of parcel-assistant telemetry and list the incidents an uptime check
 
 Course map: Day 1 of 4, session 2 of 4
 
-#### [day1#good-over-valid] An indicator is good events divided by valid events
+#### [day1#good-over-valid] A service level indicator (SLI) is good events divided by valid events
 
-*Recall · AE-205*
+*From log to number*
 
 1. **All events** every row in the log
 2. **Valid** remove what the service owed nobody
@@ -174,9 +193,11 @@ Course map: Day 1 of 4, session 2 of 4
 
 > **Write every exclusion down with its reason.** The exclusions are where an indicator is made to look better than the service, so a reviewer reads them first.
 
-#### [day1#exclusions-move-numbers] The same day gives three availabilities
+#### [day1#exclusions-move-numbers] The same day, counted three ways
 
-*Lab 1.2 · one day of requests*
+*One day of requests*
+
+Availability is the share of valid requests that were served.
 
 | Item | Value |
 | --- | --- |
@@ -184,20 +205,20 @@ Course map: Day 1 of 4, session 2 of 4
 | Probe and cancels excluded | 98.95% |
 | Probe counted as a user | 99.06% |
 
-A 499 is a user who closed the chat; a 429 is the parcel assistant refusing a user. Only one of them is the service's fault.
+In the log, a 499 is a user who closed the chat; a 429 is the parcel assistant refusing a user. Only the 429 is the service's fault.
 
 #### [day1#two-latencies] First-token time and per-token time fail for different reasons
 
 *Latency is two numbers*
 
-- **Time to first token.** Queueing plus prefill of the whole prompt. Grows with load and with prompt length. Users feel it as "is it working?"
-- **Time per output token.** One decode step of the batch. Grows with the batch size. Users feel it as reading slower than the text appears.
+- **Time to first token.** Waiting in the queue, plus reading the whole prompt. Grows with load and with prompt length. Users feel it as "is it working?"
+- **Time per output token.** One step of the engine writes one token for every request in the batch. Grows with the batch size. Users feel it as text slower than they read.
 
 The parcel assistant's thresholds: first token within **1,500 ms**, then within **100 ms** a token. On the lab day 94.2% and 98.9% of served requests met them.
 
-#### [day1#quality-is-sampled] Answer quality is a sampled indicator: report its interval
+#### [day1#quality-is-sampled] Is Arabic quality really lower, or is it the sample?
 
-*Quality*
+*Quality from a sample*
 
 | Language | Graded | Pass rate | 95% interval |
 | --- | --- | --- | --- |
@@ -206,15 +227,20 @@ The parcel assistant's thresholds: first token within **1,500 ms**, then within 
 
 Graders follow a written rubric; the sample is random, not the answers someone complained about.
 
-#### [day1#slice-by-language] Every quality objective is sliced by language
+The 95% interval is the range in which the true rate plausibly lies, given the sample size.
+
+> **Very likely lower.** The gap is 3 points; with samples this size, chance alone rarely makes one above 2.7. Report a sampled number with its interval.
+
+#### [day1#slice-by-language] Every quality number is read one language at a time
 
 *Responsible use*
 
+- A slice is the same number for one group of users
 - The parcel assistant's traffic is 60% Arabic: an average lets English mask an Arabic failure
-- Degraded modes and model updates fail one language more often than the other
-- The slice is part of the objective, not a dashboard filter
+- A change often fails one language more than the other
+- The slice is part of the indicator, not a dashboard filter
 
-- **The question for any review.** "Show me this number for Arabic users only." If the team cannot, the objective is not defined yet.
+- **The question for any review.** "Show me this number for Arabic users only." If the team cannot, the indicator is not defined yet.
 
 #### [day1#indicator-spec] An indicator specification fits on five lines
 
@@ -267,18 +293,18 @@ Define first-token time, per-token time, availability and a sampled quality grad
 
 Course map: Day 1 of 4, session 3 of 4
 
-#### [day1#objective-from-task] Set the objective from the user's task, then check it against history
+#### [day1#objective-from-task] A service level objective (SLO) is the level an indicator must keep
 
-*An objective*
+*A level to keep*
 
-- **From the task.** A customer waiting at the door needs the parcel status before the courier leaves: a first token within 1.5 s, an answer that is right.
-- **Not from last month.** "We had 99.82%, so the objective is 99.8%" makes every bad month a target and every good one a waste.
+- **Set it from the task.** A customer waiting at the door needs the parcel status before the courier leaves: a first token within 1.5 s, an answer that is right.
+- **Not from last month.** "We had 99.82%, so the objective is 99.8%." That describes the service, not what users need, and one bad day breaks it.
 
-> **The parcel assistant's four:** availability 99.5%; first token within 1,500 ms for 95%; quality 95% for Arabic and 95% for English; all over a rolling 30 days.
+> **The parcel assistant's four:** availability 99.5%; first token within 1,500 ms for 95%; quality 95% for Arabic and 95% for English; all over a rolling 30 days, that is, the last 30 days on any day.
 
 #### [day1#budget-arithmetic] The error budget is the bad events the objective allows
 
-*Budget arithmetic*
+*What may fail*
 
 - **0.5%** of valid requests may fail at 99.5%
 - **0.18%** failed in the month (99.82%)
@@ -286,19 +312,19 @@ Course map: Day 1 of 4, session 3 of 4
 
 Burned = bad events / (1 - target) / valid events. It is a count of users, not of minutes.
 
-#### [day1#budget-in-minutes] A budget can be read as minutes of full outage, if traffic is even
+#### [day1#budget-in-minutes] How long a full outage does the budget allow?
 
-*Budget arithmetic*
+*The budget as time*
 
 - **43,200** minutes in 30 days
 - **0.5%** may fail at 99.5%
-- **216** minutes of full outage allowed
+- **216** minutes of full outage, if traffic is even
 
-Why only a guide: traffic is not even. One hour down at the busiest evening, with twice the average traffic, spends the budget of two average hours.
+Only a guide: traffic is not even. One hour down at the busiest evening, with twice the average traffic, spends the budget of two average hours.
 
-#### [day1#month-budgets] Arabic quality has spent four fifths of its budget
+#### [day1#month-budgets] Which budget has the least left?
 
-*Lab 1.3 · the month*
+*Four budgets, one month*
 
 | Item | Value |
 | --- | --- |
@@ -307,13 +333,15 @@ Why only a guide: traffic is not even. One hour down at the busiest evening, wit
 | Quality, English | 43% |
 | Quality, Arabic | 81% |
 
-Ordinary Arabic days (about 97.1% pass) already burn more than half; a 48-hour drop to 80% spent most of the rest.
+Share of each budget burned in the 30 days.
 
-#### [day1#normal-burn] A normal burn rate shows the budget spent when nothing is wrong
+A 48-hour drop to 80% spent part of the Arabic budget. What spent the rest?
 
-*Lab 1.3 · normal burn*
+#### [day1#normal-burn] How fast does an ordinary day spend the budget?
 
-Normal burn rate = bad share of a typical day / budget share (1 - target). At 1.0, ordinary days spend the whole budget.
+*Days without an incident*
+
+Burn rate = bad share / budget share (1 - target). At 1.0, a month spends the whole budget. A typical day gives the **normal** burn rate.
 
 | Objective | Typical day, bad | Budget share | Normal burn |
 | --- | --- | --- | --- |
@@ -324,7 +352,7 @@ Normal burn rate = bad share of a typical day / budget share (1 - target). At 1.
 
 #### [day1#tight-objective] An objective just below normal leaves no room to work
 
-*What goes wrong*
+*Normal and objective*
 
 - Arabic passes about 97.1% on a typical day; the objective is 95%
 - So 58% of the budget goes on days when nothing is wrong, and 42% is left for incidents and changes
@@ -379,14 +407,14 @@ Set objectives for the parcel assistant, compute the budget burned over a suppli
 
 Course map: Day 1 of 4, session 4 of 4
 
-#### [day1#per-call-hides] Per-call success says 98.9%; one booking in five never happened
+#### [day1#per-call-hides] Almost every call succeeds. How many customers get a booking?
 
-*Multi-step tasks*
+*2,000 redelivery sessions*
 
 - **98.9%** of model and tool calls succeeded
 - **79.5%** of redelivery sessions booked a slot
 
-2,000 sessions of the redelivery flow (Lab 1.4). Retried tool errors succeed; sessions fail on calls that worked.
+One in five never got a booking. Retried tool errors succeed; sessions fail on calls that worked.
 
 #### [day1#chain-of-steps] The parcel assistant's address change runs five steps, each needing the one before
 
@@ -402,15 +430,15 @@ Course map: Day 1 of 4, session 4 of 4
 
 Objectives for the flow: 95% of changes completed; the whole flow within 8 s for 95% of them.
 
-#### [day1#chain-arithmetic] Success multiplies and time adds: the flow misses both objectives
+#### [day1#chain-arithmetic] Does the flow complete 95%, within 8 s?
 
-*Joint reliability · from AE-302*
+*The whole flow*
 
 - **94.2%** completed: the product of the five, below the weakest step
 - **5.9 s** mean time: the sum of the step means
 - **8.8 s** p95 of the whole flow, measured end to end
 
-0.996 × 0.998 × 0.960 × 0.992 × 0.995 = 0.942. Adding the five step p95s gives 10.9 s: percentiles do not add.
+> **Both missed: success multiplies and time adds.** 0.996 × 0.998 × 0.960 × 0.992 × 0.995 = 0.942. Adding the five step p95s gives 10.9 s: percentiles do not add.
 
 #### [day1#chain-which-step] Improve the step that moves the objective you miss
 
@@ -426,17 +454,17 @@ Objectives for the flow: 95% of changes completed; the whole flow within 8 s for
 
 Two objectives missed, two different steps: check_address for completion, reroute for time.
 
-#### [day1#task-indicators] Three indicators describe a flow: completion, cost and escalation
+#### [day1#task-indicators] Three indicators describe a flow: completion, cost and hand-overs
 
 *Indicators for a flow*
 
 - **Completion.** Sessions that reached the goal, per language. 78.2% Arabic, 81.3% English.
 - **Cost per completed task.** All tokens, including failed sessions, over completed ones: SAR 0.0133 a booking.
-- **Escalation.** Handed to a person: 8.1% Arabic, 7.2% English. A signal, not a failure.
+- **Escalation.** The session is handed over to a person: 8.1% Arabic, 7.2% English.
 
-#### [day1#loops-cost] 3% of sessions loop on slot offers and spend 10% of the tokens
+#### [day1#loops-cost] "Not that one either": how does this session end?
 
-*Lab 1.4 · the loops*
+*One session*
 
 - customer: Not that slot.
 - tool call: `offer_slots(parcel, after=slot_3)`
@@ -444,14 +472,16 @@ Two objectives missed, two different steps: check_address for completion, rerout
 - tool call: `offer_slots(parcel, after=slot_4)`
 - after 6 to 12 offers: 70% of looping sessions are abandoned
 
-#### [day1#escalation-signal] Escalation is the right answer for some parcels; the hand-over is the objective
+3% of sessions loop on slot offers and spend 10% of the tokens.
 
-*Escalation*
+#### [day1#escalation-signal] Should the objective push escalations to zero?
 
-- A parcel held by customs cannot be rebooked online: escalating it is correct
+*Handed to a person*
+
+- No. A parcel held by customs cannot be rebooked online: escalating it is correct
 - Measure the hand-over: every escalated session reaches a person, in its language, with the conversation attached
 
-#### [day1#flow-objectives] Objectives for a flow say what is fixable and what is not
+#### [day1#flow-objectives] An objective for a flow comes with its reason
 
 *Objectives for the flow*
 

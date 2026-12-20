@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.1",
   "build": {
-    "at": "2026-12-15T13:37:29Z",
-    "version": "2027.3.1",
-    "commit": "b033f9d"
+    "at": "2026-12-20T01:40:11Z",
+    "version": "2027.4.0",
+    "commit": "62ea305"
   },
   "lang": "en",
   "dir": "ltr",
@@ -29,17 +29,26 @@
     },
     {
       "deck": "day1",
-      "id": "setup-check",
+      "id": "course-map",
       "n": 3,
       "session": 0,
+      "title": "The course at a glance",
+      "text": "Reliability Engineering for AI Services The course at a glance Day 1 You are here Objectives that match what users need AI services fail differently Lab 1.1 Indicators for latency and quality Lab 1.2 Objectives and error budgets Lab 1.3 Objectives for multi-step tasks Lab 1.4 Day 2 Capacity and failure Headroom and failure domains Lab 2.1 Admission control and shedding Lab 2.2 Degraded modes Lab 2.3 Chaos experiments Lab 2.4 Day 3 Incidents and release policy Finding silent regressions Lab 3.1 Running an incident Lab 3.2 Error-budget policy for releases Lab 3.3 Learning from incidents Lab 3.4 Day 4 Integrity and readiness The model supply chain Lab 4.1 Signing and verification Lab 4.2 Bills of materials and admission Lab 4.3 Production readiness reviews Lab 4.4 Capstone Readiness review defences",
+      "href": "../slides/day1.html#course-map"
+    },
+    {
+      "deck": "day1",
+      "id": "setup-check",
+      "n": 4,
+      "session": 0,
       "title": "One notebook proves the setup: run it before Session 1",
-      "text": "Before the first lab One notebook proves the setup: run it before Session 1 Colab: open 00_setup_check.ipynb from the course page and run all cells Laptop: uv sync in labs/, then the same notebook It imports every library, reads one data file per day and runs the engine simulator once No model is downloaded and no key is needed What every lab starts from A supplied file in labs/data/. No lab needs the result of another lab: if you fall behind, the next lab still starts level.",
+      "text": "Before the first lab One notebook proves the setup: run it before Session 1 Colab: open 00_setup_check.ipynb from the course page and run all cells Laptop: uv sync in labs/, then the same notebook It imports every library, reads one data file per day and runs the simulator once No model is downloaded and no key is needed What every lab starts from A supplied file in labs/data/. No lab needs the result of another lab: if you fall behind, the next lab still starts level.",
       "href": "../slides/day1.html#setup-check"
     },
     {
       "deck": "day1",
       "id": "s1",
-      "n": 4,
+      "n": 5,
       "session": 1,
       "title": "AI services fail differently",
       "text": "Session 1 AI services fail differently Name four ways an AI service fails while an uptime check stays green Read per-minute telemetry by language and by mode Separate what users felt from what the probe measured 01 Day 1 Objectives that match what users need You are here Day 2 Capacity and failure Day 3 Incidents and release policy Day 4 Integrity and readiness Capstone Readiness…",
@@ -47,62 +56,71 @@
     },
     {
       "deck": "day1",
+      "id": "course-assumes",
+      "n": 6,
+      "session": 1,
+      "title": "Four ideas this course uses from the first hour",
+      "text": "Before we start Four ideas this course uses from the first hour A token is a piece of text the model reads or writes as one unit. Answers arrive token by token. The engine is the server that runs the model and works on many requests at once, in a batch. Retrieval searches an index of documents and puts the best passages into the prompt. The p95 is the time within which 95% of requests finish. The slowest 5% take longer.",
+      "href": "../slides/day1.html#course-assumes"
+    },
+    {
+      "deck": "day1",
       "id": "meet-assistant",
-      "n": 5,
+      "n": 7,
       "session": 1,
       "title": "A national postal and parcels operator answers parcel questions with an assistant, in Arabic and English",
-      "text": "The case A national postal and parcels operator answers parcel questions with an assistant, in Arabic and English Gateway admission, priorities, rate limits ↓ Retrieval 3,000 help articles, Arabic and English ↓ Self-hosted model an open-weight model on the operator's own engine ↓ Tracking API the parcel's status for a parcel number Your role The reliability lead who sets the standards other teams must meet, and defends them. Data All synthetic, fixed seed: telemetry, traffic, answers, incidents, model files.",
+      "text": "The case A national postal and parcels operator answers parcel questions with an assistant, in Arabic and English Gateway the front door: who comes in, and in what order ↓ Retrieval 3,000 help articles, Arabic and English ↓ Self-hosted model an open-weight model on the operator's own engine ↓ Tracking API the parcel's status for a parcel number Your role The reliability lead who sets the standards other teams must meet, and defends them. Data All synthetic, fixed seed: telemetry, traffic, answers, incidents, model files.",
       "href": "../slides/day1.html#meet-assistant"
     },
     {
       "deck": "day1",
       "id": "up-but-wrong",
-      "n": 6,
+      "n": 8,
       "session": 1,
       "title": "An AI service can be up and still fail its users",
-      "text": "Four new failure modes An AI service can be up and still fail its users Wrong Fluent answers that are false, often in one language only. Slow to start Long prompts wait in the queue; the first token takes seconds. Slow to stream The answer arrives word by word, slower than reading speed. Empty or cut A 200 with nothing useful: the output limit cut the answer. All four return HTTP 200. A status-code dashboard counts them as success.",
+      "text": "Four failure modes An AI service can be up and still fail its users Wrong Fluent answers that are false, often in one language only. Slow to start Long prompts wait in the queue; the first token takes seconds. Slow to stream The answer arrives word by word, slower than reading speed. Empty or cut Nothing useful arrives: the output limit cut the answer. All four return HTTP 200, the code for success. A status-code dashboard counts them as good.",
       "href": "../slides/day1.html#up-but-wrong"
     },
     {
       "deck": "day1",
       "id": "probe-blind",
-      "n": 7,
+      "n": 9,
       "session": 1,
-      "title": "A probe measures the probe, not the users",
-      "text": "Why the uptime check is green A probe measures the probe, not the users The probe A real parcel-assistant request one tiny English prompt a minute a question plus 1,000 to 3,000 tokens of retrieved articles needs no retrieval fails when the index is wrong or down four output tokens 60 to 300 tokens, streamed never graded right or wrong, in Arabic or English",
+      "title": "How close is an uptime check to a real request?",
+      "text": "The uptime check How close is an uptime check to a real request? An uptime check sends a probe: one small fixed request. Any answer counts as \"up\". The probe A real parcel-assistant request one tiny English prompt a minute a question plus 1,000 to 3,000 tokens of retrieved articles needs no retrieval fails when the index is wrong or down four output tokens 60 to 300 tokens, streamed never graded right or wrong, in Arabic or English A probe measures the probe, not the users.",
       "href": "../slides/day1.html#probe-blind"
     },
     {
       "deck": "day1",
       "id": "week-telemetry",
-      "n": 8,
+      "n": 10,
       "session": 1,
       "title": "A week of telemetry, per minute and per language",
-      "text": "Lab 1.1 · the data A week of telemetry, per minute and per language minute,day,lang,requests,errors,ttft_p95_ms,tpot_p95_ms,empty_answers,graded,passed 0,0,ar,22,0,914,41.1,0,1,1 0,0,en,11,0,783,33.4,0,0,0 ttft : time to first token; tpot: time per output token after it graded / passed : about 5% of answers are checked by the quality team Minutes count from the start of the week: no clock times, every cohort reads the same data",
+      "text": "The telemetry A week of telemetry, per minute and per language minute,day,lang,requests,errors,ttft_p95_ms,tpot_p95_ms,empty_answers,graded,passed 0,0,ar,22,0,914,41.1,0,1,1 0,0,en,11,0,783,33.4,0,0,0 ttft : time to first token, the wait before the answer starts tpot : time per output token, the pace of the text after that graded, passed : the quality team checks about 5% of answers Minutes count from the start of the week, so every cohort reads the same data",
       "href": "../slides/day1.html#week-telemetry"
     },
     {
       "deck": "day1",
       "id": "what-users-felt",
-      "n": 9,
+      "n": 11,
       "session": 1,
-      "title": "Five incidents in one week; the probe saw one",
-      "text": "Lab 1.1 · the result Five incidents in one week; the probe saw one Day Minutes Signal Probe 1 105 Arabic quality below 85% green 2 70 first token over 2 s at the evening peak green 3 50 streaming over 120 ms a token green 4 40 empty answers over 5% green 5 17 server errors: the engine restarted red",
+      "title": "How much of the bad time did the probe see?",
+      "text": "One week, five incidents How much of the bad time did the probe see? Day Minutes Signal Probe 1 105 Arabic quality below 85% green 2 70 first token over 2 s at the evening peak green 3 50 streaming over 120 ms a token green 4 40 empty answers over 5% green 5 17 server errors: the engine restarted red One incident in five, and the shortest: 17 bad minutes of 282.",
       "href": "../slides/day1.html#what-users-felt"
     },
     {
       "deck": "day1",
       "id": "small-numbers",
-      "n": 10,
+      "n": 12,
       "session": 1,
-      "title": "At night, small numbers look like incidents",
-      "text": "What goes wrong in the lab At night, small numbers look like incidents Two failed answers out of eight graded is a 75% pass rate One empty answer out of ten requests is 10% Require a minimum sample (40 graded answers in 30 minutes) and a minimum duration (15 minutes) The rule behind it An indicator without a sample size is an opinion. Every quality number this week comes with its count or its interval.",
+      "title": "Eight answers graded, two failed: is that an incident?",
+      "text": "Night traffic Eight answers graded, two failed: is that an incident? On paper, yes: a 75% pass rate. But one empty answer out of ten requests is also 10% Require a minimum sample (40 graded answers in 30 minutes) and a minimum duration (15 minutes) The rule behind it A rate without a sample size is an opinion. Every quality number this week comes with its count.",
       "href": "../slides/day1.html#small-numbers"
     },
     {
       "deck": "day1",
       "id": "check-probe",
-      "n": 11,
+      "n": 13,
       "session": 1,
       "title": "Which incident turns the probe red?",
       "text": "Checkpoint Which incident turns the probe red? The parcel assistant's uptime check sends one short English prompt a minute. Which of these incidents does it detect? Arabic answers wrong after an index refresh First token over four seconds at the evening peak The engine pods restart and refuse every request Answers cut short at the output limit",
@@ -111,7 +129,7 @@
     {
       "deck": "day1",
       "id": "lab-1-1",
-      "n": 12,
+      "n": 14,
       "session": 1,
       "title": "What the uptime check missed",
       "text": "Lab 1.1 · 25 min What the uptime check missed Read a week of parcel-assistant telemetry and list the incidents an uptime check would miss, with their duration and the indicator that shows each one. Open in Colab Load the week and plot requests, probe and errors 4 min Find the minutes where the probe was green and users were not 7 min Group them into incidents with a start, a duration and a signal 7 min Name the indicator that would have caught each one 7 min ✱ Stretch: Repeat the search for Arabic and English separately and compare",
@@ -120,7 +138,7 @@
     {
       "deck": "day1",
       "id": "s2",
-      "n": 13,
+      "n": 15,
       "session": 2,
       "title": "Indicators for latency and quality",
       "text": "Session 2 Indicators for latency and quality Define availability, first-token and per-token indicators over valid events Exclude probes and client cancellations with a written reason Estimate a sampled quality rate with its interval, by language 02 Day 1 Objectives that match what users need You are here Day 2 Capacity and failure Day 3 Incidents and release policy Day 4 Integrity and readiness Capstone Readiness…",
@@ -129,52 +147,52 @@
     {
       "deck": "day1",
       "id": "good-over-valid",
-      "n": 14,
+      "n": 16,
       "session": 2,
-      "title": "An indicator is good events divided by valid events",
-      "text": "Recall · AE-205 An indicator is good events divided by valid events All events every row in the log → Valid remove what the service owed nobody → Good met the threshold → Indicator good / valid Write every exclusion down with its reason. The exclusions are where an indicator is made to look better than the service, so a reviewer reads them first.",
+      "title": "A service level indicator (SLI) is good events divided by valid events",
+      "text": "From log to number A service level indicator (SLI) is good events divided by valid events All events every row in the log → Valid remove what the service owed nobody → Good met the threshold → Indicator good / valid Write every exclusion down with its reason. The exclusions are where an indicator is made to look better than the service, so a reviewer reads them first.",
       "href": "../slides/day1.html#good-over-valid"
     },
     {
       "deck": "day1",
       "id": "exclusions-move-numbers",
-      "n": 15,
+      "n": 17,
       "session": 2,
-      "title": "The same day gives three availabilities",
-      "text": "Lab 1.2 · one day of requests The same day gives three availabilities Cancels counted as failures 96.58% Probe and cancels excluded 98.95% Probe counted as a user 99.06% A 499 is a user who closed the chat; a 429 is the parcel assistant refusing a user. Only one of them is the service's fault.",
+      "title": "The same day, counted three ways",
+      "text": "One day of requests The same day, counted three ways Availability is the share of valid requests that were served. Cancels counted as failures 96.58% Probe and cancels excluded 98.95% Probe counted as a user 99.06% In the log, a 499 is a user who closed the chat; a 429 is the parcel assistant refusing a user. Only the 429 is the service's fault.",
       "href": "../slides/day1.html#exclusions-move-numbers"
     },
     {
       "deck": "day1",
       "id": "two-latencies",
-      "n": 16,
+      "n": 18,
       "session": 2,
       "title": "First-token time and per-token time fail for different reasons",
-      "text": "Latency is two numbers First-token time and per-token time fail for different reasons Time to first token Queueing plus prefill of the whole prompt. Grows with load and with prompt length. Users feel it as \"is it working?\" Time per output token One decode step of the batch. Grows with the batch size. Users feel it as reading slower than the text appears. The parcel assistant's thresholds: first token within 1,500 ms, then within 100 ms a token. On the lab day 94.2% and 98.9% of served requests met them.",
+      "text": "Latency is two numbers First-token time and per-token time fail for different reasons Time to first token Waiting in the queue, plus reading the whole prompt. Grows with load and with prompt length. Users feel it as \"is it working?\" Time per output token One step of the engine writes one token for every request in the batch. Grows with the batch size. Users feel it as text slower than they read. The parcel assistant's thresholds: first token within 1,500 ms, then within 100 ms a token. On the lab day 94.2% and 98.9% of served requests met them.",
       "href": "../slides/day1.html#two-latencies"
     },
     {
       "deck": "day1",
       "id": "quality-is-sampled",
-      "n": 17,
+      "n": 19,
       "session": 2,
-      "title": "Answer quality is a sampled indicator: report its interval",
-      "text": "Quality Answer quality is a sampled indicator: report its interval Language Graded Pass rate 95% interval Arabic 395 94.9% 92.3% to 96.7% English 297 98.0% 95.7% to 99.1% Graders follow a written rubric; the sample is random, not the answers someone complained about.",
+      "title": "Is Arabic quality really lower, or is it the sample?",
+      "text": "Quality from a sample Is Arabic quality really lower, or is it the sample? Language Graded Pass rate 95% interval Arabic 395 94.9% 92.3% to 96.7% English 297 98.0% 95.7% to 99.1% Graders follow a written rubric; the sample is random, not the answers someone complained about. The 95% interval is the range in which the true rate plausibly lies, given the sample size. Very likely lower. The gap is 3 points; with samples this size, chance alone rarely makes one above 2.7. Report a sampled number with its interval.",
       "href": "../slides/day1.html#quality-is-sampled"
     },
     {
       "deck": "day1",
       "id": "slice-by-language",
-      "n": 18,
+      "n": 20,
       "session": 2,
-      "title": "Every quality objective is sliced by language",
-      "text": "Responsible use Every quality objective is sliced by language The parcel assistant's traffic is 60% Arabic: an average lets English mask an Arabic failure Degraded modes and model updates fail one language more often than the other The slice is part of the objective, not a dashboard filter The question for any review \"Show me this number for Arabic users only.\" If the team cannot, the objective is not defined yet.",
+      "title": "Every quality number is read one language at a time",
+      "text": "Responsible use Every quality number is read one language at a time A slice is the same number for one group of users The parcel assistant's traffic is 60% Arabic: an average lets English mask an Arabic failure A change often fails one language more than the other The slice is part of the indicator, not a dashboard filter The question for any review \"Show me this number for Arabic users only.\" If the team cannot, the indicator is not defined yet.",
       "href": "../slides/day1.html#slice-by-language"
     },
     {
       "deck": "day1",
       "id": "indicator-spec",
-      "n": 19,
+      "n": 21,
       "session": 2,
       "title": "An indicator specification fits on five lines",
       "text": "Write it down An indicator specification fits on five lines availability: good = status 200; valid = users (not probe), not 499 first_token: good = ttft_ms <= 1500 among served user requests per_token: good = tpot_ms <= 100 among served user requests quality_ar: good = passed; valid = graded Arabic answers (random 6%) quality_en: good = passed; valid = graded English answers (random 6%)",
@@ -183,7 +201,7 @@
     {
       "deck": "day1",
       "id": "check-cancel",
-      "n": 20,
+      "n": 22,
       "session": 2,
       "title": "Is this request a bad event?",
       "text": "Checkpoint Is this request a bad event? A customer closes the chat after two seconds, before the parcel assistant's first token. The gateway logs a 499. How should the availability indicator count it? As a bad event As a good event As half a bad event Excluded from valid events, and counted in its own abandonment signal",
@@ -192,7 +210,7 @@
     {
       "deck": "day1",
       "id": "lab-1-2",
-      "n": 21,
+      "n": 23,
       "session": 2,
       "title": "Four indicators from one day",
       "text": "Lab 1.2 · 25 min Four indicators from one day Define first-token time, per-token time, availability and a sampled quality grade on a day of request logs, with the exclusions written down and quality sliced by language with an interval. Open in Colab Read the request log and its fields 3 min Write the valid-event filter and its exclusions 6 min Latency indicators: first token and per token 6 min Availability as good over valid requests 4 min Quality grade by language, with a 95% interval 6 min ✱ Stretch: How many graded samples per day would narrow the Arabic interval to two points?",
@@ -201,7 +219,7 @@
     {
       "deck": "day1",
       "id": "s3",
-      "n": 22,
+      "n": 24,
       "session": 3,
       "title": "Objectives and error budgets",
       "text": "Session 3 Objectives and error budgets Set an objective from a user task, not from last month Compute budget burn over a month and per week Find the objective whose budget a normal month already spends 03 Day 1 Objectives that match what users need You are here Day 2 Capacity and failure Day 3 Incidents and release policy Day 4 Integrity and readiness Capstone Readiness…",
@@ -210,61 +228,61 @@
     {
       "deck": "day1",
       "id": "objective-from-task",
-      "n": 23,
+      "n": 25,
       "session": 3,
-      "title": "Set the objective from the user's task, then check it against history",
-      "text": "An objective Set the objective from the user's task, then check it against history From the task A customer waiting at the door needs the parcel status before the courier leaves: a first token within 1.5 s, an answer that is right. Not from last month \"We had 99.82%, so the objective is 99.8%\" makes every bad month a target and every good one a waste. The parcel assistant's four: availability 99.5%; first token within 1,500 ms for 95%; quality 95% for Arabic and 95% for English; all over a rolling 30 days.",
+      "title": "A service level objective (SLO) is the level an indicator must keep",
+      "text": "A level to keep A service level objective (SLO) is the level an indicator must keep Set it from the task A customer waiting at the door needs the parcel status before the courier leaves: a first token within 1.5 s, an answer that is right. Not from last month \"We had 99.82%, so the objective is 99.8%.\" That describes the service, not what users need, and one bad day breaks it. The parcel assistant's four: availability 99.5%; first token within 1,500 ms for 95%; quality 95% for Arabic and 95% for English; all over a rolling 30 days, that is, the last 30 days on any day.",
       "href": "../slides/day1.html#objective-from-task"
     },
     {
       "deck": "day1",
       "id": "budget-arithmetic",
-      "n": 24,
+      "n": 26,
       "session": 3,
       "title": "The error budget is the bad events the objective allows",
-      "text": "Budget arithmetic The error budget is the bad events the objective allows 0.5% of valid requests may fail at 99.5% 0.18% failed in the month (99.82%) 36% of the availability budget burned Burned = bad events / (1 - target) / valid events. It is a count of users, not of minutes.",
+      "text": "What may fail The error budget is the bad events the objective allows 0.5% of valid requests may fail at 99.5% 0.18% failed in the month (99.82%) 36% of the availability budget burned Burned = bad events / (1 - target) / valid events. It is a count of users, not of minutes.",
       "href": "../slides/day1.html#budget-arithmetic"
     },
     {
       "deck": "day1",
       "id": "budget-in-minutes",
-      "n": 25,
+      "n": 27,
       "session": 3,
-      "title": "A budget can be read as minutes of full outage, if traffic is even",
-      "text": "Budget arithmetic A budget can be read as minutes of full outage, if traffic is even 43,200 minutes in 30 days 0.5% may fail at 99.5% 216 minutes of full outage allowed Why only a guide: traffic is not even. One hour down at the busiest evening, with twice the average traffic, spends the budget of two average hours.",
+      "title": "How long a full outage does the budget allow?",
+      "text": "The budget as time How long a full outage does the budget allow? 43,200 minutes in 30 days 0.5% may fail at 99.5% 216 minutes of full outage, if traffic is even Only a guide: traffic is not even. One hour down at the busiest evening, with twice the average traffic, spends the budget of two average hours.",
       "href": "../slides/day1.html#budget-in-minutes"
     },
     {
       "deck": "day1",
       "id": "month-budgets",
-      "n": 26,
+      "n": 28,
       "session": 3,
-      "title": "Arabic quality has spent four fifths of its budget",
-      "text": "Lab 1.3 · the month Arabic quality has spent four fifths of its budget Availability 36% First token 46% Quality, English 43% Quality, Arabic 81% Ordinary Arabic days (about 97.1% pass) already burn more than half; a 48-hour drop to 80% spent most of the rest.",
+      "title": "Which budget has the least left?",
+      "text": "Four budgets, one month Which budget has the least left? Availability 36% First token 46% Quality, English 43% Quality, Arabic 81% Share of each budget burned in the 30 days. A 48-hour drop to 80% spent part of the Arabic budget. What spent the rest?",
       "href": "../slides/day1.html#month-budgets"
     },
     {
       "deck": "day1",
       "id": "normal-burn",
-      "n": 27,
+      "n": 29,
       "session": 3,
-      "title": "A normal burn rate shows the budget spent when nothing is wrong",
-      "text": "Lab 1.3 · normal burn A normal burn rate shows the budget spent when nothing is wrong Normal burn rate = bad share of a typical day / budget share (1 - target). At 1.0, ordinary days spend the whole budget. Objective Typical day, bad Budget share Normal burn Availability, 99.5% 0.06% 0.5% 0.13 First token, 95% 1.52% 5% 0.30 Quality, English, 95% 2.11% 5% 0.42 Quality, Arabic, 95% 2.92% 5% 0.58",
+      "title": "How fast does an ordinary day spend the budget?",
+      "text": "Days without an incident How fast does an ordinary day spend the budget? Burn rate = bad share / budget share (1 - target). At 1.0, a month spends the whole budget. A typical day gives the normal burn rate. Objective Typical day, bad Budget share Normal burn Availability, 99.5% 0.06% 0.5% 0.13 First token, 95% 1.52% 5% 0.30 Quality, English, 95% 2.11% 5% 0.42 Quality, Arabic, 95% 2.92% 5% 0.58",
       "href": "../slides/day1.html#normal-burn"
     },
     {
       "deck": "day1",
       "id": "tight-objective",
-      "n": 28,
+      "n": 30,
       "session": 3,
       "title": "An objective just below normal leaves no room to work",
-      "text": "What goes wrong An objective just below normal leaves no room to work Arabic passes about 97.1% on a typical day; the objective is 95% So 58% of the budget goes on days when nothing is wrong, and 42% is left for incidents and changes Either improve normal Arabic quality, or accept that every Arabic incident stops Arabic releases Both are decisions for the service owner, made with the numbers, before the incident",
+      "text": "Normal and objective An objective just below normal leaves no room to work Arabic passes about 97.1% on a typical day; the objective is 95% So 58% of the budget goes on days when nothing is wrong, and 42% is left for incidents and changes Either improve normal Arabic quality, or accept that every Arabic incident stops Arabic releases Both are decisions for the service owner, made with the numbers, before the incident",
       "href": "../slides/day1.html#tight-objective"
     },
     {
       "deck": "day1",
       "id": "budget-spenders",
-      "n": 29,
+      "n": 31,
       "session": 3,
       "title": "Four things spend a budget; only one of them is planned",
       "text": "Who spends the budget Four things spend a budget; only one of them is planned Ordinary days The normal burn: Arabic quality loses 58% before anything goes wrong. Incidents A two-day Arabic drop spent most of what was left this month. Releases Every change risks some budget. This is the spending a team can choose. Dependencies A database or a provider fails, and your users still feel it. Today you measure what is left. Day 3 writes the policy that decides releases from it.",
@@ -273,7 +291,7 @@
     {
       "deck": "day1",
       "id": "check-budget",
-      "n": 30,
+      "n": 32,
       "session": 3,
       "title": "How much budget is left?",
       "text": "Checkpoint How much budget is left? Over 30 days the parcel assistant served 2,000,000 valid requests and 6,000 failed. The availability objective is 99.5%. What share of the error budget remains? 99.7% 0.3% 40% 167%",
@@ -282,7 +300,7 @@
     {
       "deck": "day1",
       "id": "lab-1-3",
-      "n": 31,
+      "n": 33,
       "session": 3,
       "title": "Objectives and their budgets",
       "text": "Lab 1.3 · 25 min Objectives and their budgets Set objectives for the parcel assistant, compute the budget burned over a supplied month, find the worst week and measure how much of each budget an ordinary day spends. Open in Colab Write the four objectives with their windows 5 min Compute the budget and what the month burned 7 min Find the week that burned most and why 5 min Measure the normal burn of each budget 8 min ✱ Stretch: Convert the availability budget into minutes of full outage and say why the minutes are only a guide",
@@ -291,7 +309,7 @@
     {
       "deck": "day1",
       "id": "s4",
-      "n": 32,
+      "n": 34,
       "session": 4,
       "title": "Objectives for multi-step tasks",
       "text": "Session 4 Objectives for multi-step tasks Explain why per-call success hides failed tasks Define completion, cost and escalation indicators for a flow Set objectives a flow can be held to 04 Day 1 Objectives that match what users need You are here Day 2 Capacity and failure Day 3 Incidents and release policy Day 4 Integrity and readiness Capstone Readiness…",
@@ -300,16 +318,16 @@
     {
       "deck": "day1",
       "id": "per-call-hides",
-      "n": 33,
+      "n": 35,
       "session": 4,
-      "title": "Per-call success says 98.9%; one booking in five never happened",
-      "text": "Multi-step tasks Per-call success says 98.9%; one booking in five never happened 98.9% of model and tool calls succeeded 79.5% of redelivery sessions booked a slot 2,000 sessions of the redelivery flow (Lab 1.4). Retried tool errors succeed; sessions fail on calls that worked.",
+      "title": "Almost every call succeeds. How many customers get a booking?",
+      "text": "2,000 redelivery sessions Almost every call succeeds. How many customers get a booking? 98.9% of model and tool calls succeeded 79.5% of redelivery sessions booked a slot One in five never got a booking. Retried tool errors succeed; sessions fail on calls that worked.",
       "href": "../slides/day1.html#per-call-hides"
     },
     {
       "deck": "day1",
       "id": "chain-of-steps",
-      "n": 34,
+      "n": 36,
       "session": 4,
       "title": "The parcel assistant's address change runs five steps, each needing the one before",
       "text": "A chain of steps The parcel assistant's address change runs five steps, each needing the one before Step Success Mean time verify_caller 99.6% 0.8 s find_parcel 99.8% 0.4 s check_address 96.0% 1.2 s reroute 99.2% 2.9 s confirm_change 99.5% 0.6 s Objectives for the flow: 95% of changes completed; the whole flow within 8 s for 95% of them.",
@@ -318,16 +336,16 @@
     {
       "deck": "day1",
       "id": "chain-arithmetic",
-      "n": 35,
+      "n": 37,
       "session": 4,
-      "title": "Success multiplies and time adds: the flow misses both objectives",
-      "text": "Joint reliability · from AE-302 Success multiplies and time adds: the flow misses both objectives 94.2% completed: the product of the five, below the weakest step 5.9 s mean time: the sum of the step means 8.8 s p95 of the whole flow, measured end to end 0.996 × 0.998 × 0.960 × 0.992 × 0.995 = 0.942. Adding the five step p95s gives 10.9 s: percentiles do not add.",
+      "title": "Does the flow complete 95%, within 8 s?",
+      "text": "The whole flow Does the flow complete 95%, within 8 s? 94.2% completed: the product of the five, below the weakest step 5.9 s mean time: the sum of the step means 8.8 s p95 of the whole flow, measured end to end Both missed: success multiplies and time adds. 0.996 × 0.998 × 0.960 × 0.992 × 0.995 = 0.942. Adding the five step p95s gives 10.9 s: percentiles do not add.",
       "href": "../slides/day1.html#chain-arithmetic"
     },
     {
       "deck": "day1",
       "id": "chain-which-step",
-      "n": 36,
+      "n": 38,
       "session": 4,
       "title": "Improve the step that moves the objective you miss",
       "text": "Which step to improve Improve the step that moves the objective you miss Change Completed p95, whole flow Today 94.2% 8.8 s check_address from 96% to 99% 97.1% 8.8 s check_address retried once 98.0% 8.9 s find_parcel from 99.8% to 100% 94.4% 8.8 s reroute from 2.9 s to 1.5 s mean 94.2% 6.4 s Two objectives missed, two different steps: check_address for completion, reroute for time.",
@@ -336,43 +354,43 @@
     {
       "deck": "day1",
       "id": "task-indicators",
-      "n": 37,
+      "n": 39,
       "session": 4,
-      "title": "Three indicators describe a flow: completion, cost and escalation",
-      "text": "Indicators for a flow Three indicators describe a flow: completion, cost and escalation Completion Sessions that reached the goal, per language. 78.2% Arabic, 81.3% English. Cost per completed task All tokens, including failed sessions, over completed ones: SAR 0.0133 a booking. Escalation Handed to a person: 8.1% Arabic, 7.2% English. A signal, not a failure.",
+      "title": "Three indicators describe a flow: completion, cost and hand-overs",
+      "text": "Indicators for a flow Three indicators describe a flow: completion, cost and hand-overs Completion Sessions that reached the goal, per language. 78.2% Arabic, 81.3% English. Cost per completed task All tokens, including failed sessions, over completed ones: SAR 0.0133 a booking. Escalation The session is handed over to a person: 8.1% Arabic, 7.2% English.",
       "href": "../slides/day1.html#task-indicators"
     },
     {
       "deck": "day1",
       "id": "loops-cost",
-      "n": 38,
+      "n": 40,
       "session": 4,
-      "title": "3% of sessions loop on slot offers and spend 10% of the tokens",
-      "text": "Lab 1.4 · the loops 3% of sessions loop on slot offers and spend 10% of the tokens customer Not that slot. tool call offer_slots(parcel, after=slot_3) customer Not that one either. tool call offer_slots(parcel, after=slot_4) after 6 to 12 offers 70% of looping sessions are abandoned",
+      "title": "\"Not that one either\": how does this session end?",
+      "text": "One session \"Not that one either\": how does this session end? customer Not that slot. tool call offer_slots(parcel, after=slot_3) customer Not that one either. tool call offer_slots(parcel, after=slot_4) after 6 to 12 offers 70% of looping sessions are abandoned 3% of sessions loop on slot offers and spend 10% of the tokens.",
       "href": "../slides/day1.html#loops-cost"
     },
     {
       "deck": "day1",
       "id": "escalation-signal",
-      "n": 39,
+      "n": 41,
       "session": 4,
-      "title": "Escalation is the right answer for some parcels; the hand-over is the objective",
-      "text": "Escalation Escalation is the right answer for some parcels; the hand-over is the objective A parcel held by customs cannot be rebooked online: escalating it is correct Measure the hand-over: every escalated session reaches a person, in its language, with the conversation attached",
+      "title": "Should the objective push escalations to zero?",
+      "text": "Handed to a person Should the objective push escalations to zero? No. A parcel held by customs cannot be rebooked online: escalating it is correct Measure the hand-over: every escalated session reaches a person, in its language, with the conversation attached",
       "href": "../slides/day1.html#escalation-signal"
     },
     {
       "deck": "day1",
       "id": "flow-objectives",
-      "n": 40,
+      "n": 42,
       "session": 4,
-      "title": "Objectives for a flow say what is fixable and what is not",
-      "text": "Objectives for the flow Objectives for a flow say what is fixable and what is not Indicator Objective Reason Completion 85% per language, 30 days loops and timed-out confirmations are fixable; ineligible parcels are not Cost per booking SAR 0.012 or less ending the loop removes most of the excess Escalation 9% or less, all handed over the right answer for some parcels",
+      "title": "An objective for a flow comes with its reason",
+      "text": "Objectives for the flow An objective for a flow comes with its reason Indicator Objective Reason Completion 85% per language, 30 days loops and timed-out confirmations are fixable; ineligible parcels are not Cost per booking SAR 0.012 or less ending the loop removes most of the excess Escalation 9% or less, all handed over the right answer for some parcels",
       "href": "../slides/day1.html#flow-objectives"
     },
     {
       "deck": "day1",
       "id": "check-flow",
-      "n": 41,
+      "n": 43,
       "session": 4,
       "title": "Which indicator for the redelivery flow?",
       "text": "Checkpoint Which indicator for the redelivery flow? The head of digital customer services asks for one headline indicator for the redelivery booking flow on the monthly service review. Which do you propose? Share of successful model and tool calls Share of sessions that booked a slot, per language Share of sessions not escalated to a person Median session duration",
@@ -381,7 +399,7 @@
     {
       "deck": "day1",
       "id": "lab-1-4",
-      "n": 42,
+      "n": 44,
       "session": 4,
       "title": "Indicators for the redelivery flow",
       "text": "Lab 1.4 · 25 min Indicators for the redelivery flow Define completion, cost and escalation indicators for the redelivery booking flow from 2,000 recorded sessions, and show what per-call success hides. Open in Colab Read the sessions and their steps 3 min Per-call success against per-task completion 7 min Cost per completed booking, with the loops 7 min Escalation rate and objectives for the flow 8 min ✱ Stretch: Find the step where most abandoned sessions stop, then compute the flow's completion and time as a chain of steps and name the step to improve",
@@ -390,7 +408,7 @@
     {
       "deck": "day1",
       "id": "wrap-up",
-      "n": 43,
+      "n": 45,
       "session": 4,
       "title": "Three things to keep",
       "text": "Day 1 · wrap-up Three things to keep Users, not probes Four of five incidents were invisible to the uptime check. Every number has a slice and a sample Quality per language, with its interval. Know the budget before you spend it Per objective: what is left, and how much an ordinary month spends.",
@@ -399,7 +417,7 @@
     {
       "deck": "day1",
       "id": "next",
-      "n": 44,
+      "n": 46,
       "session": 4,
       "title": "Day 2: capacity and failure",
       "text": "Next Day 2: capacity and failure Bring your objectives from Lab 1.3: Day 2 sizes the service to meet them at the busiest hour Optional reading: the Site Reliability Engineering (SRE) book chapters on handling overload and cascading failures",
@@ -446,8 +464,8 @@
       "id": "busiest-hour",
       "n": 5,
       "session": 1,
-      "title": "The fleet was sized for the busiest hour: five replicas",
-      "text": "Recall · AE-205 The fleet was sized for the busiest hour: five replicas 2.13 good requests a second per replica, at 16 in flight 7.64 requests a second at the busiest hour 5 replicas: 7.64 x 1.25 / 2.13, rounded up Goodput counts only requests that met both latency thresholds. With every replica up, the busiest hour leaves a 39% margin.",
+      "title": "How many copies of the engine does the busiest hour need?",
+      "text": "Today's fleet How many copies of the engine does the busiest hour need? Recap. A replica is one running copy of the engine. Its goodput counts only requests that met both latency thresholds, measured at its operating point: here 16 requests in flight, that is, being served at once. 2.13 good requests a second per replica 7.64 requests a second at the busiest hour; the team adds 25% headroom 5 replicas: 7.64 x 1.25 / 2.13, rounded up With every replica up, the busiest hour leaves a 39% margin.",
       "href": "../slides/day2.html#busiest-hour"
     },
     {
@@ -455,8 +473,8 @@
       "id": "failure-domain",
       "n": 6,
       "session": 1,
-      "title": "A failure domain is everything that fails together",
-      "text": "Failure domains A failure domain is everything that fails together A node One machine and its accelerators: a disk, driver or power supply fails. A zone A part of a data centre with its own power, cooling and network. A pool Nodes sharing one accelerator model or driver version: one bad update hits all. A shared part An index, a database or a provider that every replica needs. Headroom is real only if it survives the largest domain you can lose.",
+      "title": "A failure domain is everything that one fault takes down",
+      "text": "What fails together A failure domain is everything that one fault takes down A node One machine and its accelerators: a disk, driver or power supply fails. A zone Part of a data centre with its own power, cooling and network. A pool Nodes sharing one accelerator model or driver version: one bad update hits all. A shared part An index, a database or a provider that every replica needs. Headroom is real only if it survives the largest domain you can lose.",
       "href": "../slides/day2.html#failure-domain"
     },
     {
@@ -464,8 +482,8 @@
       "id": "zone-loss-arithmetic",
       "n": 7,
       "session": 1,
-      "title": "Today's fleet loses 60% of its capacity with one zone",
-      "text": "Losing a zone Today's fleet loses 60% of its capacity with one zone Zone lost Replicas left Capacity left Share of the busiest hour none 5 5 x 2.13 = 10.65 139% zone-b (2 replicas) 3 3 x 2.13 = 6.39 84% zone-a (3 replicas) 2 2 x 2.13 = 4.26 56% Capacity left = replicas left x goodput per replica. Below 100%, the busiest hour does not fit.",
+      "title": "Can the busiest hour lose a zone?",
+      "text": "Five replicas in two zones Can the busiest hour lose a zone? Zone lost Replicas left Capacity left Share of the busiest hour none 5 5 x 2.13 = 10.65 139% zone-b (2 replicas) 3 3 x 2.13 = 6.39 84% zone-a (3 replicas) 2 2 x 2.13 = 4.26 56% Below 100%, the busiest hour does not fit: neither zone can be lost.",
       "href": "../slides/day2.html#zone-loss-arithmetic"
     },
     {
@@ -473,8 +491,8 @@
       "id": "zone-loss-replay",
       "n": 8,
       "session": 1,
-      "title": "After losing zone-a, 2% of tracking requests get a first token in time",
-      "text": "Lab 2.1 · replay on the survivors After losing zone-a, 2% of tracking requests get a first token in time Zone lost Requests a second per replica Tracking within 1.5 s none 1.53 99.6% zone-b 2.55 7.6% zone-a 3.82 2.0% Past its goodput a replica's queue grows without end, so nearly every request misses, not only the extra ones.",
+      "title": "With 84% of the capacity needed, how many requests are in time?",
+      "text": "The busiest hour, replayed on the survivors With 84% of the capacity needed, how many requests are in time? Zone lost Requests a second per replica Tracking within 1.5 s none 1.53 99.6% zone-b 2.55 7.6% zone-a 3.82 2.0% Past its goodput a replica's queue grows without end, so nearly every request misses, not only the extra ones.",
       "href": "../slides/day2.html#zone-loss-replay"
     },
     {
@@ -483,7 +501,7 @@
       "n": 9,
       "session": 1,
       "title": "Size so the survivors of the largest loss carry the busiest hour",
-      "text": "Sizing for a loss Size so the survivors of the largest loss carry the busiest hour Survivors needed: 7.64 / 2.13 = 3.6, so 4 replicas must remain after any zone is lost With every zone up, the busiest hour uses at most 80% of goodput: 5 or more Two zones: each must hold 4, so 8 replicas. Three zones: each holds 2, so 6 Four equal zones: 2 each (6 left after a loss), so 8: more zones do not always cost less",
+      "text": "Sizing for a loss Size so the survivors of the largest loss carry the busiest hour 7.64 / 2.13 = 3.6, so 4 replicas must remain after any zone is lost Two zones: each must hold 4, so 8 replicas. Three zones: each holds 2, so 6 Four equal zones: 2 each, so 8: more zones do not always cost less A second rule for normal days: with every zone up, use at most 80% of goodput. All three pass",
       "href": "../slides/day2.html#n-minus-one"
     },
     {
@@ -491,8 +509,8 @@
       "id": "zones-cost",
       "n": 10,
       "session": 1,
-      "title": "Three zones of two cost one replica more than today",
-      "text": "Lab 2.1 · the price of surviving a zone Three zones of two cost one replica more than today Placement Replicas Load after a loss SAR a month today: 3 + 2 5 179% 162,000 2 + 2 + 2 6 90% 194,400 4 + 4 8 90% 259,200 3 + 3 + 3 9 60% 291,600 A replica-hour costs SAR 45 (course figure); a month is 720 hours. Load after a loss = busiest hour / survivors' goodput.",
+      "title": "What does surviving a zone cost?",
+      "text": "The price What does surviving a zone cost? Placement Replicas Load after a loss SAR a month today: 3 + 2 5 179% 162,000 2 + 2 + 2 6 90% 194,400 4 + 4 8 90% 259,200 3 + 3 + 3 9 60% 291,600 A replica-hour costs SAR 45 (course figure); a month is 720 hours. Load after a loss = busiest hour / survivors' goodput.",
       "href": "../slides/day2.html#zones-cost"
     },
     {
@@ -500,8 +518,8 @@
       "id": "queue-tail",
       "n": 11,
       "session": 1,
-      "title": "At 90% of goodput the survivors already sit at the knee",
-      "text": "Why a margin after a loss At 90% of goodput the survivors already sit at the knee With 2 + 2 + 2, losing a zone leaves 4 replicas at 1.91 requests a second each The replay without admission: 94.4% of tracking within 1.5 s, just under the 95% objective Goodput was measured at a steady 16 in flight; real arrivals come in bursts So the design holds only with the shedding of Session 2 in front, or with more replicas",
+      "title": "The survivors run at 90% of goodput. Is the objective safe?",
+      "text": "Three zones of two, one lost The survivors run at 90% of goodput. Is the objective safe? Not quite: 94.4% of tracking within 1.5 s, against an objective of 95% Goodput was measured at a steady 16 in flight; real arrivals come in bursts Near 100% lies the knee: the load beyond which waiting grows much faster than traffic So the design holds only if the gateway refuses some requests (Session 2), or with more replicas",
       "href": "../slides/day2.html#queue-tail"
     },
     {
@@ -510,7 +528,7 @@
       "n": 12,
       "session": 1,
       "title": "Spread is a scheduling rule, checked, not a hope",
-      "text": "Spreading replicas Spread is a scheduling rule, checked, not a hope topologySpreadConstraints: - maxSkew: 1 # zones differ by at most one replica topologyKey: topology.kubernetes.io/zone whenUnsatisfiable: DoNotSchedule # refuse a placement that breaks the spread labelSelector: {matchLabels: {app: assistant-engine}} Without the rule, a scheduler may place four of six replicas in one zone after a restart, and the sizing is gone.",
+      "text": "Spreading replicas Spread is a scheduling rule, checked, not a hope With no rule, a scheduler may place four of six replicas in one zone after a restart, and the sizing is gone. topologySpreadConstraints: - maxSkew: 1 # zones differ by at most one replica topologyKey: topology.kubernetes.io/zone whenUnsatisfiable: DoNotSchedule # refuse a placement that breaks the spread labelSelector: {matchLabels: {app: assistant-engine}}",
       "href": "../slides/day2.html#spread-replicas"
     },
     {
@@ -519,7 +537,7 @@
       "n": 13,
       "session": 1,
       "title": "A part in one zone is a failure domain that every replica shares",
-      "text": "Lab 2.1 · shared parts A part in one zone is a failure domain that every replica shares Part Zone Needed for If its zone is lost retrieval index zone-a help cached answers for part of the help questions tracking database primary zone-b tracking tracking stops until a failover quality grading queue zone-c monitoring users unaffected; the quality indicator goes blind Spreading replicas does not spread the index: losing zone-a breaks help answers on every replica.",
+      "text": "Shared parts A part in one zone is a failure domain that every replica shares Part Zone Needed for If its zone is lost retrieval index zone-a help saved answers only, for part of the help questions tracking database primary zone-b tracking tracking stops until a copy takes over (a failover) quality grading queue zone-c monitoring users unaffected; the quality indicator goes blind Spreading replicas does not spread the index: losing zone-a breaks help answers on every replica.",
       "href": "../slides/day2.html#hidden-domain"
     },
     {
@@ -528,7 +546,7 @@
       "n": 14,
       "session": 1,
       "title": "A capacity standard names the loss it survives",
-      "text": "The standard you set A capacity standard names the loss it survives measure: load test per replica, real language mix, every engine or model change operate: 16 in flight per replica (the admission cap of Session 2) size: survivors of the largest zone carry the busiest hour; all zones up <= 80% of goodput spread: replicas across three zones, at most one replica of difference dependencies: every part on the request path in two zones, or a tested degraded mode review: monthly, and before any planned sale or campaign",
+      "text": "The standard you set A capacity standard names the loss it survives measure: load test per replica, real language mix, every engine or model change operate: 16 in flight per replica, never more size: survivors of the largest zone carry the busiest hour; all zones up <= 80% of goodput spread: replicas across three zones, at most one replica of difference dependencies: every part on the request path in two zones, or a tested way to do without it review: monthly, and before any planned sale or campaign",
       "href": "../slides/day2.html#capacity-standard"
     },
     {
@@ -563,8 +581,8 @@
       "id": "no-admission",
       "n": 18,
       "session": 2,
-      "title": "Without admission, overload fails every class at once",
-      "text": "Lab 2.2 · no admission control Without admission, overload fails every class at once 3.4% of P1 tracking requests within 1.5 s 7 min first-token p95, for every class One replica, a 10-minute spike to about 1.7 times its goodput. The engine admits everything, its cache overflows, and requests are computed twice.",
+      "title": "A surge hits one replica, and every request is let in",
+      "text": "Nobody is refused A surge hits one replica, and every request is let in Twenty minutes; the ten-minute spike reaches about 1.5 times its goodput. 3.4% of tracking requests within 1.5 s 7 min first-token p95, for every kind of traffic The engine admits everything, its memory overflows, and requests are computed twice.",
       "href": "../slides/day2.html#no-admission"
     },
     {
@@ -572,8 +590,8 @@
       "id": "admission-first",
       "n": 19,
       "session": 2,
-      "title": "Admit only what the engine can serve; decide what waits",
-      "text": "Admission control Admit only what the engine can serve; decide what waits Arrive with a class → Queue bounded, per class → Release highest class first, up to the cap → Shed a full queue answers at once The cap is the operating point: 16 in flight per replica, from the capacity standard.",
+      "title": "Admission control lets in only what the engine can serve",
+      "text": "In front of the engine Admission control lets in only what the engine can serve Arrive with a priority → Queue short, one per priority → Release highest priority first, as a place frees → Shed a full queue refuses at once The cap is how many requests may be in flight: the operating point, 16 per replica.",
       "href": "../slides/day2.html#admission-first"
     },
     {
@@ -581,8 +599,8 @@
       "id": "priority-classes",
       "n": 20,
       "session": 2,
-      "title": "Classes come from what the user is doing, not from who shouts",
-      "text": "Priority classes Classes come from what the user is doing, not from who shouts Class Traffic Promise P1 tracking a parcel out for delivery first token within 1.5 s for 95% P2 general help questions 1.5 s for 95%, or a clear \"try shortly\" P3 staff summaries of complaint threads within 30 s, deferrable in a surge",
+      "title": "Priority classes come from what the user is doing, not from who shouts",
+      "text": "Who goes first Priority classes come from what the user is doing, not from who shouts Class Traffic Promise P1 tracking a parcel out for delivery first token within 1.5 s for 95% P2 general help questions 1.5 s for 95%, or a clear \"try shortly\" P3 staff summaries of complaint threads within 30 s, deferrable in a surge",
       "href": "../slides/day2.html#priority-classes"
     },
     {
@@ -590,8 +608,8 @@
       "id": "cap-not-enough",
       "n": 21,
       "session": 2,
-      "title": "A cap protects the engine; priorities protect the customers",
-      "text": "Lab 2.2 · three configurations A cap protects the engine; priorities protect the customers Configuration P1 met P2 met P2 shed P3 shed none 3.4% 4.5% 0% 0% cap of 16, equal queues 80.4% 8.3% 18% 65% cap, P3 limited to 2, short P2 queue, 1 s P2 deadline 96.3% 70.7% 29% 67%",
+      "title": "What does a cap of 16 do for tracking?",
+      "text": "The surge, replayed What does a cap of 16 do for tracking? Configuration P1 met P2 met P2 shed P3 shed none 3.4% 4.5% 0% 0% cap of 16, equal queues 80.4% 8.3% 18% 65% cap, P3 limited to 2, short P2 queue, 1 s P2 deadline 96.3% 70.7% 29% 67% A cap protects the engine; priorities protect the customers.",
       "href": "../slides/day2.html#cap-not-enough"
     },
     {
@@ -600,7 +618,7 @@
       "n": 22,
       "session": 2,
       "title": "Shed early and cheaply, with a message the user understands",
-      "text": "Shedding Shed early and cheaply, with a message the user understands A request shed at the gateway costs microseconds and returns at once A request that times out in the engine used capacity and still failed Tell the user in their language: \"The parcel assistant is busy; try again in a minute\"",
+      "text": "How to refuse Shed early and cheaply, with a message the user understands A request shed at the gateway costs microseconds and returns at once A request that times out in the engine used capacity and still failed Tell the user in their language: \"The parcel assistant is busy; try again in a minute\"",
       "href": "../slides/day2.html#shed-early"
     },
     {
@@ -608,8 +626,8 @@
       "id": "queue-bound",
       "n": 23,
       "session": 2,
-      "title": "A queue longer than the objective allows only stores failures",
-      "text": "How long a queue A queue longer than the objective allows only stores failures At its cap, a replica starts one request as another ends: about 2.13 a second The third in line waits about 3 / 2.13 = 1.4 s, plus 0.21 s to its first token: 1.6 s So a P1 or P2 request third in line or later fails anyway Size each queue from its class's promise. Lab 2.2 drops P2 after 1 s, with margin; P3 may wait 30 s.",
+      "title": "The promise is 1.5 s. How many may wait?",
+      "text": "Waiting in line The promise is 1.5 s. How many may wait? At its cap, a replica starts one request as another ends: about 2.13 a second The third in line waits about 3 / 2.13 = 1.4 s, plus 0.21 s to its first token: 1.6 s So the third fails anyway: a longer queue only stores failures Size each queue from its class's promise. Lab 2.2 drops P2 after 1 s; P3 may wait 30 s.",
       "href": "../slides/day2.html#queue-bound"
     },
     {
@@ -617,8 +635,8 @@
       "id": "shed-counts",
       "n": 24,
       "session": 2,
-      "title": "A shed request is a bad event: shedding spends budget too",
-      "text": "Shedding and the budget A shed request is a bad event: shedding spends budget too Day 1's indicator counts a 429 as a failure: a shed P2 request is a bad event Lab 2.2's 20-minute surge shed 480 P2 requests on one replica On all five replicas: 5 x 480 = 2,400, or 14% of a month's availability budget (17,211) Deferred P3 work is not bad while it meets its 30 s promise Shedding chooses whose budget to spend. It does not make overload free.",
+      "title": "A shed request is a bad event. What did one surge cost?",
+      "text": "The bill A shed request is a bad event. What did one surge cost? Day 1's indicator counts a refusal as a failure. The month's availability budget is 17,211 requests On one replica, the 20-minute surge shed 480 P2 and 322 P3 requests P2 on all five replicas: 5 x 480 = 2,400, or 14% of the month's budget With P3: 5 x 802 = 4,010, or 23%. Deferring P3 is free only if it still meets 30 s Shedding chooses whose budget to spend. It does not make overload free.",
       "href": "../slides/day2.html#shed-counts"
     },
     {
@@ -653,8 +671,8 @@
       "id": "degraded-ladder",
       "n": 28,
       "session": 3,
-      "title": "A ladder of modes keeps a minimum service when parts fail",
-      "text": "Degraded modes A ladder of modes keeps a minimum service when parts fail Full model and retrieval normal Fallback a smaller model engine overloaded or down Cache saved answers retrieval or model down Template tracking API only no model at all",
+      "title": "A degraded mode keeps a smaller service alive when a part fails",
+      "text": "When a part fails A degraded mode keeps a smaller service alive when a part fails Full model and retrieval normal Fallback a smaller model engine overloaded or down Cache answers saved earlier retrieval or model down Template tracking API only no model at all",
       "href": "../slides/day2.html#degraded-ladder"
     },
     {
@@ -662,8 +680,8 @@
       "id": "fallback-fails-arabic",
       "n": 29,
       "session": 3,
-      "title": "The smaller model keeps English and fails Arabic",
-      "text": "Lab 2.3 · quality per mode The smaller model keeps English and fails Arabic Full, English 98.3% Full, Arabic 89.5% Fallback, English 87.1% Fallback, Arabic 72.6% Averaged, the fallback passes 79.6%: the number that would have been reported.",
+      "title": "Can the smaller model stand in for the full one?",
+      "text": "Quality per mode Can the smaller model stand in for the full one? The minimum service here: at least 85% of answers pass, in each language. Full, English 98.3% Full, Arabic 89.5% Fallback, English 87.1% Fallback, Arabic 72.6% In English only. Averaged, it passes 79.6%: the number that would have been reported.",
       "href": "../slides/day2.html#fallback-fails-arabic"
     },
     {
@@ -671,8 +689,8 @@
       "id": "cache-rules",
       "n": 30,
       "session": 3,
-      "title": "A cache serves what is general, fresh and nobody's personal data",
-      "text": "The cached-answer mode A cache serves what is general, fresh and nobody's personal data Never personal 9 of 137 saved answers named a customer, a parcel and a street. Refused. Never stale 7 were older than their help article. Refused. The rest is right Every answer served from the cache passed: 63% of Arabic and 58% of English help questions hit.",
+      "title": "Which saved answers may the cache serve?",
+      "text": "137 saved answers Which saved answers may the cache serve? Never personal 9 of 137 named a customer, a parcel and a street. Refused. Never stale 7 were older than their help article. Refused. The rest is right Every answer served passed. 63% of Arabic and 58% of English help questions found one.",
       "href": "../slides/day2.html#cache-rules"
     },
     {
@@ -707,8 +725,8 @@
       "id": "degraded-budget",
       "n": 34,
       "session": 3,
-      "title": "A degraded mode spends the quality budget slowly; an outage spends availability fast",
-      "text": "Modes and the budget A degraded mode spends the quality budget slowly; an outage spends availability fast 200× availability burn with the engine down and no mode: 100% fail ÷ 0.5% 3× the most quality burn of a mode that keeps the 85% minimum: 15% ÷ 5% 3.6 h · 10 d how long a 30-day budget lasts at 200× and at 3× 720 hours / 200 = 3.6 hours; 30 days / 3 = 10 days.",
+      "title": "The engine is down: how long does the budget last?",
+      "text": "Modes and the budget The engine is down: how long does the budget last? 200× availability burn with no mode: 100% fail ÷ 0.5% 3× the most quality burn of a mode that keeps the 85% minimum: 15% ÷ 5% 3.6 h · 10 d how long a 30-day budget lasts at 200× and at 3× A degraded mode spends the quality budget slowly; an outage spends availability fast.",
       "href": "../slides/day2.html#degraded-budget"
     },
     {
@@ -743,8 +761,8 @@
       "id": "chaos-method",
       "n": 38,
       "session": 4,
-      "title": "A chaos experiment is a hypothesis that could be false",
-      "text": "Chaos experiments A chaos experiment is a hypothesis that could be false Steady state measured → Hypothesis the minimum service holds → Inject one fault, small radius → Compare or abort Chaos Mesh (in a cluster) or Toxiproxy (on a connection) inject faults; the lab's simulator follows the same method.",
+      "title": "A chaos experiment tests a hypothesis that could be false",
+      "text": "Breaking things on purpose A chaos experiment tests a hypothesis that could be false Steady state normal service, measured → Hypothesis the minimum service holds → Inject one fault, on a small share of traffic: the blast radius → Compare or stop, on an abort condition Chaos Mesh (in a cluster) or Toxiproxy (on a connection) inject faults; the lab's simulator follows the same method.",
       "href": "../slides/day2.html#chaos-method"
     },
     {
@@ -752,8 +770,8 @@
       "id": "retrieval-outage",
       "n": 39,
       "session": 4,
-      "title": "With the cache, a retrieval outage costs answers, not errors",
-      "text": "Lab 2.4 · retrieval outage With the cache, a retrieval outage costs answers, not errors Tracking answered Help answered Silent failures cache on 100% 64.8% 0 cache off 100% 0% 2,377 4,000 simulated requests. Unanswered help questions get a plain \"not available now\" message.",
+      "title": "Retrieval is down. What do customers still get?",
+      "text": "First fault: no retrieval Retrieval is down. What do customers still get? Tracking answered Help answered Silent failures cache on 100% 64.8% 0 cache off 100% 0% 2,377 With the cache, the outage costs answers, not errors: the other help questions get a plain \"not available now\".",
       "href": "../slides/day2.html#retrieval-outage"
     },
     {
@@ -761,8 +779,8 @@
       "id": "timeout-length",
       "n": 40,
       "session": 4,
-      "title": "The client timeout decides whether the fallback is in time",
-      "text": "Lab 2.4 · provider timeout The client timeout decides whether the fallback is in time 3 s timeout 3.9 s p95 6 s timeout 6.9 s p95 10 s timeout 10.9 s p95 Every request waits the full timeout before the fallback starts. Only 3 s keeps the 5 s minimum service.",
+      "title": "How long should a client wait before the fallback?",
+      "text": "Second fault: a silent provider How long should a client wait before the fallback? Minimum service: p95 within 5 s. 3 s timeout 3.9 s p95 6 s timeout 6.9 s p95 10 s timeout 10.9 s p95 Every request waits the full timeout before the fallback starts. Only 3 s keeps the minimum service.",
       "href": "../slides/day2.html#timeout-length"
     },
     {
@@ -770,8 +788,8 @@
       "id": "retry-storm",
       "n": 41,
       "session": 4,
-      "title": "Client retries can outlive the fault; AE-204 owns the cure",
-      "text": "Recall · AE-203 and AE-204 Client retries can outlive the fault; AE-204 owns the cure A request that times out and is sent again adds load when the service has least AE-203 teaches retries on one model call; AE-204 retry budgets and backoff between services In a chaos experiment, keep clients as they really behave, or the result is kinder than production",
+      "title": "A slow service, and clients that try again: what happens?",
+      "text": "Clients ask again A slow service, and clients that try again: what happens? Each retry adds load when the service has least to give: a retry storm can outlive the fault In a chaos experiment, keep clients as they really behave, or the result is kinder than production",
       "href": "../slides/day2.html#retry-storm"
     },
     {
@@ -780,7 +798,7 @@
       "n": 42,
       "session": 4,
       "title": "The best chaos experiment tests the design you just made",
-      "text": "Testing your own design The best chaos experiment tests the design you just made Hypothesis With three zones of two, losing any one zone at the busiest hour keeps 95% of tracking within 1.5 s. Abort if Tracking within 1.5 s falls below 90% for one minute, in the real service behind a flag. Blast radius: the part of the service exposed to the fault. Start with one replica's share, not a whole zone.",
+      "text": "Third fault: a lost zone The best chaos experiment tests the design you just made Hypothesis With three zones of two, losing any one zone at the busiest hour keeps 95% of tracking within 1.5 s. Abort if Tracking within 1.5 s falls below 90% for one minute, in the real service behind a flag. Blast radius: start with one replica's share, not a whole zone.",
       "href": "../slides/day2.html#zone-loss-hypothesis"
     },
     {
@@ -788,8 +806,8 @@
       "id": "zone-loss-results",
       "n": 43,
       "session": 4,
-      "title": "Three zones keep tracking only with shedding in front",
-      "text": "Lab 2.4 · a lost zone Three zones keep tracking only with shedding in front After losing zone-a Tracking within 1.5 s Help within 1.5 s Help shed today, 3 + 2, gateway 81.1% 33.5% 66.5% 2 + 2 + 2, no gateway 94.4% 95.0% 0% 2 + 2 + 2, gateway 98.2% 93.3% 6.7% The hypothesis holds for the last row: the gateway is part of the capacity design, and help questions pay for it.",
+      "title": "Does the hypothesis hold?",
+      "text": "After losing zone-a Does the hypothesis hold? Placement Tracking within 1.5 s Help within 1.5 s Help shed today, 3 + 2, gateway 81.1% 33.5% 66.5% 2 + 2 + 2, no gateway 94.4% 95.0% 0% 2 + 2 + 2, gateway 98.2% 93.3% 6.7% Yes, with the gateway: it is part of the capacity design, and help questions pay for it.",
       "href": "../slides/day2.html#zone-loss-results"
     },
     {
@@ -834,7 +852,7 @@
       "n": 48,
       "session": 4,
       "title": "Day 3: incidents and release policy",
-      "text": "Next Day 3: incidents and release policy Session 2 is a game day without AI: incident lead, operator and scribe Optional reading: the Site Reliability Engineering (SRE) workbook chapters on alerting on service level objectives and its example error budget policy",
+      "text": "Next Day 3: incidents and release policy Session 2 is a game day without AI: incident lead, operator and scribe Optional reading: the Site Reliability Engineering (SRE) workbook chapters on alerting on service level objectives and its example policy for releases",
       "href": "../slides/day2.html#next"
     },
     {
@@ -879,7 +897,7 @@
       "n": 5,
       "session": 1,
       "title": "A model update can fail one language without a single error",
-      "text": "Silent regressions A model update can fail one language without a single error Every request returns 200, latency is normal, the probe is green Arabic answers fail 38% of the time; English is unchanged Only the sampled quality indicator moves, and only in its Arabic slice The replayed day replay_day.csv: 288 five-minute slots. Version 2.4 of the parcel assistant goes out at slot 130.",
+      "text": "The day after an update A model update can fail one language without a single error Every request returns 200, latency is normal, the probe is green About 40% of Arabic answers fail; English is unchanged: a silent regression Only the sampled quality indicator moves, and only in its Arabic slice The replayed day replay_day.csv: 288 five-minute slots. Version 2.4 of the parcel assistant goes out at slot 130.",
       "href": "../slides/day3.html#silent-regression"
     },
     {
@@ -887,8 +905,8 @@
       "id": "burn-rate",
       "n": 6,
       "session": 1,
-      "title": "Burn rate is how fast the budget is being spent",
-      "text": "Burn rate Burn rate is how fast the budget is being spent 1× spends the 30-day budget in 30 days 6× spends 5% of it in 6 hours 14.4× spends 2% of it in one hour Burn rate = error rate in the window ÷ (1 − objective). With a 95% quality objective, 14.4× means 72% of answers failing.",
+      "title": "How much of a month's budget goes in one hour?",
+      "text": "Burn rate How much of a month's budget goes in one hour? Burn rate = error rate in the window ÷ (1 − objective). 1× spends the 30-day budget in 30 days 6× spends 5% of it in 6 hours 14.4× spends 2% of it in one hour With a 95% quality objective, 14.4× means 72% of answers failing.",
       "href": "../slides/day3.html#burn-rate"
     },
     {
@@ -896,8 +914,8 @@
       "id": "two-windows",
       "n": 7,
       "session": 1,
-      "title": "Two windows: one proves it matters, one proves it is still happening",
-      "text": "Multi-window alerts Two windows: one proves it matters, one proves it is still happening def fires(g, long, short, rate): lw = U.burn_rate(g.bad, g.graded, 0.95, long) sw = U.burn_rate(g.bad, g.graded, 0.95, short) return (lw > rate) & (sw > rate) Without the short window, the alert keeps firing for hours after the fix; without the long one, a single bad five minutes pages someone.",
+      "title": "A multi-window alert fires only when a long and a short window both burn",
+      "text": "When to wake somebody A multi-window alert fires only when a long and a short window both burn Recap. A paging alert wakes the engineer on call; a ticket waits for working hours. def fires(g, long, short, rate): lw = U.burn_rate(g.bad, g.graded, 0.95, long) sw = U.burn_rate(g.bad, g.graded, 0.95, short) return (lw > rate) & (sw > rate) Without the short window, the alert keeps firing for hours after the fix Without the long one, a single bad five minutes pages someone",
       "href": "../slides/day3.html#two-windows"
     },
     {
@@ -905,8 +923,8 @@
       "id": "when-it-fires",
       "n": 8,
       "session": 1,
-      "title": "The averaged alert never fires; the Arabic one fires in 35 minutes",
-      "text": "Lab 3.1 · the replay The averaged alert never fires; the Arabic one fires in 35 minutes Tier All traffic Arabic slice fast page: 1 h and 5 min at 14.4× never never slow page: 6 h and 30 min at 6× never after 255 min quality: 1 h and 5 min at 6× never after 35 min After the update Arabic burns at about 8×, English at about 0.6×, all traffic at about 5×.",
+      "title": "Which alert fires, and how soon?",
+      "text": "The day, replayed Which alert fires, and how soon? Alert All traffic Arabic slice fast page: 1 h and 5 min at 14.4× never never slow page: 6 h and 30 min at 6× never after 255 min quality: 1 h and 5 min at 6× never after 35 min After the update Arabic burns at about 8×, English at about 0.6×, all traffic at about 5×.",
       "href": "../slides/day3.html#when-it-fires"
     },
     {
@@ -914,8 +932,8 @@
       "id": "locate-regression",
       "n": 9,
       "session": 1,
-      "title": "Put the change log next to the slice: slot 131 against a deploy at 130",
-      "text": "Locating it Put the change log next to the slice: slot 131 against a deploy at 130 slot 40 help index refresh (English) slot 130 model update: assistant-v2.4 slot 210 gateway configuration Arabic 30-minute error rate above 10% from slot 131, for the rest of the day The English slice did not move: the change is language-specific A step change right after a release points at the release",
+      "title": "Put the change log next to the slice",
+      "text": "Locating it Put the change log next to the slice slot 40 help index refresh (English) slot 130 model update: assistant-v2.4 slot 210 gateway configuration Arabic 30-minute error rate above 10% from slot 131 on A step change right after a release points at the release The English slice did not move: the change is language-specific",
       "href": "../slides/day3.html#locate-regression"
     },
     {
@@ -933,7 +951,7 @@
       "n": 11,
       "session": 1,
       "title": "Why did the alert stay silent?",
-      "text": "Checkpoint Why did the alert stay silent? After v2.4, 38% of Arabic answers fail and English is unchanged. Arabic is 60% of traffic. The 6× quality alert on all traffic never fires. Why? Too few answers are graded to see it The English slice keeps the combined burn rate near 5×, below the threshold The five-minute window is too short The 95% objective is too strict",
+      "text": "Checkpoint Why did the alert stay silent? After v2.4, about 40% of Arabic answers fail and English is unchanged. Arabic is 60% of traffic. The 6× quality alert on all traffic never fires. Why? Too few answers are graded to see it The English slice keeps the combined burn rate near 5×, below the threshold The five-minute window is too short The 95% objective is too strict",
       "href": "../slides/day3.html#check-averaged"
     },
     {
@@ -960,7 +978,7 @@
       "n": 14,
       "session": 2,
       "title": "Declare early: closing a small incident costs less than starting late",
-      "text": "Declaring Declare early: closing a small incident costs less than starting late Declare when a paging alert fires on an objective's indicator Declare when users can see the fault, or personal data may be exposed Declare when a second team must help, or an hour of analysis has not solved it Declaring names a lead and opens the log; it does not say the service is down",
+      "text": "Declaring Declare early: closing a small incident costs less than starting late Declare when a paging alert fires on an objective's indicator Declare when users can see the fault, or personal data may be exposed Declare when a second team must help, or an hour has not solved it Declaring names a lead and opens the log",
       "href": "../slides/day3.html#declare-early"
     },
     {
@@ -969,7 +987,7 @@
       "n": 15,
       "session": 2,
       "title": "Three roles keep deciding, doing and recording apart",
-      "text": "Incident roles Three roles keep deciding, doing and recording apart Incident lead Decides and sets priorities. Talks to the service owner. Does not type commands. Operator Runs the mitigation and reports what the system shows. Scribe Keeps the decision log: minute, role, decision, reason.",
+      "text": "Incident roles Three roles keep deciding, doing and recording apart Incident lead Decides and sets priorities. Talks to the service owner. Does not type commands. Operator Carries out the decision and reports what the system shows. Scribe Keeps the decision log: minute, role, decision, reason.",
       "href": "../slides/day3.html#three-roles"
     },
     {
@@ -977,8 +995,8 @@
       "id": "mitigate-first",
       "n": 16,
       "session": 2,
-      "title": "Mitigate first; diagnose on a copy",
-      "text": "The first rule Mitigate first; diagnose on a copy 5 min to mitigate when the lead rolls back first: 32 exposed answers 35 min when the team diagnoses first: 56 exposed answers Lab 3.2's simulator. A rollback is reversible; the minutes customers spend receiving wrong answers are not.",
+      "title": "What does it cost to look for the cause first?",
+      "text": "The first rule What does it cost to look for the cause first? Recap. To mitigate is to stop the harm, cause known or not. A rollback returns to the version before. 5 min to mitigate when the lead rolls back first: 32 exposed answers 35 min when the team diagnoses first: 56 exposed answers Mitigate first; diagnose on a copy. A rollback can be undone; a wrong answer already received cannot.",
       "href": "../slides/day3.html#mitigate-first"
     },
     {
@@ -987,7 +1005,7 @@
       "n": 17,
       "session": 2,
       "title": "Choose the reversible step that stops the harm with the fewest side effects",
-      "text": "Choosing a mitigation Choose the reversible step that stops the harm with the fewest side effects Roll back the last change: the first choice when a change came just before the alert Move one slice to a degraded mode of Day 2, such as Arabic to the fallback Turn off one feature, or drain one zone, when the fault is local Add capacity only when the cause is load: it does not fix a bad model",
+      "text": "Choosing a mitigation Choose the reversible step that stops the harm with the fewest side effects Roll back the last change: the first choice when a change came just before the alert Move one slice to a degraded mode of Day 2, such as Arabic to the fallback Turn off one feature, or drain one zone, for a local fault Add capacity only when the cause is load: it does not fix a bad model",
       "href": "../slides/day3.html#mitigation-options"
     },
     {
@@ -996,7 +1014,7 @@
       "n": 18,
       "session": 2,
       "title": "Every decision gets a minute, an owner and a reason",
-      "text": "The decision log Every decision gets a minute, an owner and a reason T+ Role Decision Reason 1 lead declare quality alert; release 35 minutes earlier 5 lead roll back v2.4 complaints confirm impact; only recent change; reversible 10 lead page the DPO a customer saw another customer's address 40 lead notify SDAIA names and addresses exposed: harm likely",
+      "text": "The log of one incident Every decision gets a minute, an owner and a reason T+ Role Decision Reason 1 lead declare quality alert; release 35 minutes earlier 5 lead roll back v2.4 complaints confirm impact; only recent change; reversible 10 lead page the data protection officer (DPO) a customer saw another customer's address 40 lead notify SDAIA names and addresses exposed: harm likely",
       "href": "../slides/day3.html#decision-log"
     },
     {
@@ -1004,8 +1022,8 @@
       "id": "status-updates",
       "n": 19,
       "session": 2,
-      "title": "Updates go out on a fixed rhythm, in both languages",
-      "text": "Communication Updates go out on a fixed rhythm, in both languages One owner sends the updates, so the lead keeps deciding Each update says what users see, what is being done and when the next update comes Customer services need words for callers in Arabic and English: Lab 3.2 sends them at T+6 Keep the promised rhythm, even when there is no news",
+      "title": "What do people outside the room hear?",
+      "text": "Communication What do people outside the room hear? One owner sends the updates, so the lead keeps deciding Each update says what users see, what is being done and when the next update comes Customer services need words for callers, in Arabic and English Keep the promised rhythm, even when there is no news",
       "href": "../slides/day3.html#status-updates"
     },
     {
@@ -1013,8 +1031,8 @@
       "id": "breach-procedure",
       "n": 20,
       "session": 2,
-      "title": "Personal data in answers is a breach: follow the procedure",
-      "text": "Recall · FN-106 Personal data in answers is a breach: follow the procedure Contain stop the exposure: the rollback → Assess data, people, likely harm, with the DPO → Notify SDAIA within 72 hours of awareness, if harm is expected → Document the notice, the actions, the lessons",
+      "title": "A customer read somebody else's address. What now?",
+      "text": "Personal data in an answer A customer read somebody else's address. What now? Recap. Personal data that reaches the wrong person is a personal data breach. Handling it takes four steps. Contain stop the exposure: the rollback → Assess which data, how many people, likely harm, with the DPO → Notify SDAIA within 72 hours of awareness, if harm is expected → Document the notice, the actions, the lessons",
       "href": "../slides/day3.html#breach-procedure"
     },
     {
@@ -1022,8 +1040,8 @@
       "id": "awareness-clock",
       "n": 21,
       "session": 2,
-      "title": "The 72 hours start at awareness, not at the root cause",
-      "text": "What goes wrong The 72 hours start at awareness, not at the root cause Awareness came at T+9, when a customer reported another person's address Waiting for the root cause before assessing spends the clock on the wrong question Preserve the evidence before the rollback overwrites the logs you will need",
+      "title": "At which minute does the clock start?",
+      "text": "The 72-hour clock At which minute does the clock start? Release 35 minutes before the page; page at T+0; a customer's report at T+9; root cause later At T+9: awareness came when a customer reported another person's address Waiting for the root cause spends the clock on the wrong question Preserve the evidence before the rollback overwrites the logs you will need",
       "href": "../slides/day3.html#awareness-clock"
     },
     {
@@ -1032,7 +1050,7 @@
       "n": 22,
       "session": 2,
       "title": "Hand over the lead out loud, and log it",
-      "text": "Hand-over Hand over the lead out loud, and log it A long incident outlasts a shift, so the lead changes at least once The outgoing lead states the impact, the mitigation, the open decisions and the next update time The new lead says so out loud; the scribe logs the minute and the new lead",
+      "text": "Hand-over Hand over the lead out loud, and log it A long incident outlasts a shift, so the lead changes at least once The outgoing lead states the impact, the mitigation, open decisions and the next update time The new lead accepts out loud; the scribe logs it",
       "href": "../slides/day3.html#lead-hand-over"
     },
     {
@@ -1076,8 +1094,8 @@
       "id": "release-policy",
       "n": 27,
       "session": 3,
-      "title": "The policy decides from the remaining budget of what the change touches",
-      "text": "The policy The policy decides from the remaining budget of what the change touches Lowest remaining budget among the objectives the change touches Decision 50% or more go 25% to 50% go behind a canary (the canary gate of AE-305) below 25% freeze: only security and reliability fixes go Remaining budget = 1 - bad events / allowed events, over the 30 days before the decision. Day 1 computed it once; a policy computes it every day.",
+      "title": "An error budget policy decides each release from what is left",
+      "text": "May this release go? An error budget policy decides each release from what is left Recap. A canary gives a release to a small share of users first, and watches it. Lowest remaining budget among the objectives the change touches Decision 50% or more go 25% to 50% go behind a canary below 25% freeze: only security and reliability fixes go Remaining budget = 1 - bad events / allowed events, over the 30 days before the decision.",
       "href": "../slides/day3.html#release-policy"
     },
     {
@@ -1086,7 +1104,7 @@
       "n": 28,
       "session": 3,
       "title": "Each class of change is charged to the objectives it can harm",
-      "text": "Change classes Each class of change is charged to the objectives it can harm Class Charged to Example prompt, index quality of its language a new English greeting; an Arabic index refresh model quality, both languages; first token model v2.6 for all languages engine first token; availability a larger batch, a scheduler upgrade config availability new gateway rate limits security, reliability fix none: they go during a freeze a gateway patch; the fix for an incident",
+      "text": "Change classes Each class of change is charged to the objectives it can harm Class Example Charged to prompt, index a new English greeting; an Arabic index refresh quality of its language model model v2.6 for all languages quality, both languages; first token engine a larger batch, a scheduler upgrade first token; availability config new gateway rate limits availability security, reliability fix a gateway patch; the fix for an incident none: they go during a freeze",
       "href": "../slides/day3.html#change-classes"
     },
     {
@@ -1094,8 +1112,8 @@
       "id": "five-requests",
       "n": 29,
       "session": 3,
-      "title": "The policy freezes the change most likely to fix Arabic",
-      "text": "Day 1's month · five pending releases The policy freezes the change most likely to fix Arabic Request Touches Decision RR-1 new model v2.5 quality ar, en; first token freeze (19% left) RR-2 shorter English prompt quality en go (57%) RR-3 larger engine batch first token, availability go (54%) RR-4 gateway security patch availability go (exempt) RR-5 Arabic index refresh quality ar freeze (19%)",
+      "title": "Apply the policy: which of these may go?",
+      "text": "Day 1's month, five requests Apply the policy: which of these may go? Budget left: availability 64%, first token 54%, English quality 57%, Arabic quality 19%. Request Touches Decision RR-1 new model v2.5 quality ar, en; first token freeze (19% left) RR-2 shorter English prompt quality en go (57%) RR-3 larger engine batch first token, availability go (54%) RR-4 gateway security patch availability go (exempt) RR-5 Arabic index refresh quality ar freeze (19%) The policy has frozen the change most likely to fix Arabic.",
       "href": "../slides/day3.html#five-requests"
     },
     {
@@ -1103,8 +1121,8 @@
       "id": "freeze-thaw",
       "n": 30,
       "session": 3,
-      "title": "A freeze ends when enough bad days leave the 30-day window",
-      "text": "Lab 3.3 · Arabic quality over the quarter A freeze ends when enough bad days leave the 30-day window 44% left on day 74, when R-05 breaks Arabic digits 21% on day 76: frozen until day 104 26% on day 105: thawed, behind a canary Nobody lifts the freeze. Day 74 leaves the window on day 105 and the budget is back above 25%, so a freeze after a large incident lasts about a month.",
+      "title": "Who lifts the freeze, and when?",
+      "text": "Arabic quality over the quarter Who lifts the freeze, and when? 44% left on day 74, when R-05 breaks Arabic digits 21% on day 76: frozen 26% on day 105: open again, behind a canary Nobody lifts it: day 74 leaves the 30-day window on day 105. A freeze after a large incident lasts about a month.",
       "href": "../slides/day3.html#freeze-thaw"
     },
     {
@@ -1113,7 +1131,7 @@
       "n": 31,
       "session": 3,
       "title": "The same model update was asked for three times",
-      "text": "Lab 3.3 · the quarter's requests The same model update was asked for three times Request Day Class Decision and reason R-05 Arabic index refresh 72 index canary: Arabic quality 44% left R-06 model v2.6 78 model freeze: Arabic quality 15% left R-07 restore digit normalisation 80 reliability go: the fix for INC-0815 R-09 model v2.6 95 model freeze: Arabic quality 15% left R-11 model v2.6 108 model canary: Arabic quality 45% left",
+      "text": "Five of the quarter's requests The same model update was asked for three times Request Day Class Decision and reason R-05 Arabic index refresh 72 index canary: Arabic quality 44% left R-06 model v2.6 78 model freeze: Arabic quality 15% left R-07 restore digit normalisation 80 reliability go: the fix for INC-0815 R-09 model v2.6 95 model freeze: Arabic quality 15% left R-11 model v2.6 108 model canary: Arabic quality 45% left",
       "href": "../slides/day3.html#quarter-log"
     },
     {
@@ -1122,7 +1140,7 @@
       "n": 32,
       "session": 3,
       "title": "Exceptions are written in advance, and there are few",
-      "text": "Exceptions Exceptions are written in advance, and there are few Security fixes go during a freeze: the risk of waiting is larger Reliability fixes go when they name the incident they fix and bring a test that failed before Burn caused by a dependency does not freeze your releases when its owning team froze its own Anything else is escalated to the executive named in the policy, with evidence, not argued in a meeting",
+      "text": "Exceptions Exceptions are written in advance, and there are few Security fixes go during a freeze: the risk of waiting is larger Reliability fixes go when they name the incident they fix and bring a test that failed before Burn caused by a dependency has a rule of its own (next slide) Anything else goes to the executive named in the policy, with evidence",
       "href": "../slides/day3.html#exceptions"
     },
     {
@@ -1130,8 +1148,8 @@
       "id": "dependency-burn",
       "n": 33,
       "session": 3,
-      "title": "Dependency burn still counts; it does not freeze your changes",
-      "text": "Lab 3.3 · burn caused by a dependency Dependency burn still counts; it does not freeze your changes 20% availability left on day 63, counting the tracking database failover of day 61 84% left for the parcel assistant's own changes, without that failover Users felt the failover, so the objective and its review keep it. R-03, a gateway change, is judged on the 84% and goes.",
+      "title": "Another team's database spent our budget. Are we frozen?",
+      "text": "A failover on day 61 Another team's database spent our budget. Are we frozen? 20% availability left on day 63, counting the tracking database failover 84% left for the parcel assistant's own changes, without that failover Not frozen, because the owning team froze its own releases. R-03, a gateway change, is judged on the 84% and goes. Users felt the failover, so it still counts in the objective.",
       "href": "../slides/day3.html#dependency-burn"
     },
     {
@@ -1140,7 +1158,7 @@
       "n": 34,
       "session": 3,
       "title": "An incident that spends over 20% of a budget gets a review with a first-priority action",
-      "text": "Large incidents An incident that spends over 20% of a budget gets a review with a first-priority action Incident Objective Share of a 30-day budget Review with action INC-0802 database failover availability 64% yes INC-0815 Arabic index refresh quality, Arabic 30% yes INC-0838 two campaign evenings first token 17% no The workbook's example uses 20% over four weeks for one incident, and 20% over a quarter for a class of outage.",
+      "text": "Large incidents An incident that spends over 20% of a budget gets a review with a first-priority action Incident Objective Share of a 30-day budget Review with action INC-0802 database failover availability 64% yes INC-0815 Arabic index refresh quality, Arabic 30% yes INC-0838 two campaign evenings first token 17% no",
       "href": "../slides/day3.html#big-incident-review"
     },
     {
@@ -1148,8 +1166,8 @@
       "id": "gate-as-policy",
       "n": 35,
       "session": 3,
-      "title": "The release gate is the error budget policy, automated",
-      "text": "The standard you set The release gate is the error budget policy, automated read: remaining budget per objective, 30 days before today, from the metrics store exclude: bad events of dependency incidents whose owner froze its releases charge: the objectives of the change's class decide: go | canary | freeze, from the lowest remaining budget log: request, day, decision, reason, budgets read; posted to the release ticket override: only by the executive named in the policy, logged with the evidence",
+      "title": "A release gate is the policy, run by the pipeline",
+      "text": "The standard you set A release gate is the policy, run by the pipeline read: remaining budget per objective, 30 days before today, from the metrics store exclude: bad events of dependency incidents whose owner froze its releases charge: the objectives of the change's class decide: go | canary | freeze, from the lowest remaining budget log: request, day, decision, reason, budgets read; posted to the release ticket override: only by the executive named in the policy, logged with the evidence",
       "href": "../slides/day3.html#gate-as-policy"
     },
     {
@@ -1185,7 +1203,7 @@
       "n": 39,
       "session": 4,
       "title": "Set the review triggers before the incident, so nobody argues after it",
-      "text": "When to write a review Set the review triggers before the incident, so nobody argues after it User-visible harm above a threshold, such as 20% of one budget Any loss or exposure of data, as in INC-0731 Any on-call intervention: a rollback, a drained zone or a mode switch A fault that a person reported before monitoring did",
+      "text": "When to write a review Set the review triggers before the incident, so nobody argues after it User-visible harm above a threshold, such as 20% of one budget Any loss or exposure of data, as in the game day's incident, INC-0731 Any on-call intervention: a rollback, a drained zone or a mode switch A fault that a person reported before monitoring did",
       "href": "../slides/day3.html#review-triggers"
     },
     {
@@ -1194,7 +1212,7 @@
       "n": 40,
       "session": 4,
       "title": "A blameless review asks what made the error easy, not who made it",
-      "text": "Blameless reviews A blameless review asks what made the error easy, not who made it Not a factor \"The engineer did not test Arabic.\" A factor \"The evaluation set had no Arabic tracking questions and no Eastern Arabic digits.\" The Site Reliability Engineering (SRE) book: a blameless postmortem focuses on the contributing causes without indicting any individual or team.",
+      "text": "Writing without blame A blameless review asks what made the error easy, not who made it Blame \"The engineer did not test Arabic.\" A contributing factor \"The evaluation set had no Arabic tracking questions and no Eastern Arabic digits.\" A factor is a condition of the system that somebody can change.",
       "href": "../slides/day3.html#blameless"
     },
     {
@@ -1203,7 +1221,7 @@
       "n": 41,
       "session": 4,
       "title": "Five conditions made the incident possible",
-      "text": "Lab 3.4 · INC-0731 Five conditions made the incident possible The offline evaluation set had no Arabic tracking questions The v2.4 prompt template dropped digit normalisation The tracking lookup fell back to the nearest parcel instead of refusing The release went to everyone at once, with no quality gate On-call had no written authority to roll back",
+      "text": "INC-0731 Five conditions made the incident possible The offline evaluation set had no Arabic tracking questions The v2.4 prompt template dropped digit normalisation The tracking lookup fell back to the nearest parcel instead of refusing The release went to everyone at once, with no quality gate On-call had no written authority to roll back",
       "href": "../slides/day3.html#contributing-factors"
     },
     {
@@ -1212,7 +1230,7 @@
       "n": 42,
       "session": 4,
       "title": "State the impact in counts and minutes, not adjectives",
-      "text": "Lab 3.4 · the impact section State the impact in counts and minutes, not adjectives 1,900 wrong Arabic answers between release and rollback 40 answers exposed another customer's name and address; 37 customers affected 49 min from release to rollback: 35 before the page, 14 after Add the share of each budget spent, from the month's valid events: the number the release policy reads.",
+      "text": "The impact section State the impact in counts and minutes, not adjectives 1,900 wrong Arabic answers between release and rollback 40 answers exposed another customer's name and address; 37 customers affected 49 min from release to rollback: 35 before the page, 14 after Add the share of each budget spent, from the month's valid events: the number the release policy reads.",
       "href": "../slides/day3.html#impact-in-numbers"
     },
     {
@@ -1220,8 +1238,8 @@
       "id": "owned-actions",
       "n": 43,
       "session": 4,
-      "title": "An action has an owning role, a date and a check",
-      "text": "Corrective actions An action has an owning role, a date and a check Action Owner Days Done when Normalise digits in the gateway model platform 7 unit test with Eastern Arabic digits passes Lookup refuses inexact matches tracking API team 7 unknown number returns \"not found\" Every model release through a canary with an Arabic quality gate release engineer 21 pipeline refuses a release without a verdict",
+      "title": "A corrective action has an owning role, a date and a check",
+      "text": "What changes now A corrective action has an owning role, a date and a check Action Owner Days Done when Normalise digits in the gateway model platform 7 unit test with Eastern Arabic digits passes Lookup refuses inexact matches tracking API team 7 unknown number returns \"not found\" Every model release through a canary with an Arabic quality gate release engineer 21 pipeline refuses a release without a verdict",
       "href": "../slides/day3.html#owned-actions"
     },
     {
@@ -1230,7 +1248,7 @@
       "n": 44,
       "session": 4,
       "title": "A review is finished when its actions are closed, not when it is written",
-      "text": "Following through A review is finished when its actions are closed, not when it is written Each action becomes a ticket in the owning team's queue, linked from the review The reliability lead checks open actions weekly and reports late ones at the service review An action closes only when its check passes, such as the regression test running in CI A repeat incident with an open action is a finding about the process, not the team",
+      "text": "Following through A review is finished when its actions are closed, not when it is written Each action becomes a ticket in the owning team's queue, linked from the review The reliability lead checks open actions weekly and reports late ones An action closes only when its check passes A repeat with an open action is a finding about the process",
       "href": "../slides/day3.html#actions-to-closure"
     },
     {
@@ -1238,8 +1256,8 @@
       "id": "case-to-test",
       "n": 45,
       "session": 4,
-      "title": "The incident's cases become a test that failed before the fix",
-      "text": "From case to test The incident's cases become a test that failed before the fix def check_case(answer, case): a = U.normalise_digits(answer) problems = [] if case[\"asked_parcel\"] not in a: problems.append(\"does not name the parcel asked about\") if [p for p in U.PARCEL_RE.findall(a) if p != case[\"asked_parcel\"]]: problems.append(\"names another customer's parcel\") return problems v2.4 passes 0 of 12 cases; v2.4.1 passes 12 of 12.",
+      "title": "The incident's cases become a regression test",
+      "text": "From case to test The incident's cases become a regression test def check_case(answer, case): a = U.normalise_digits(answer) problems = [] if case[\"asked_parcel\"] not in a: problems.append(\"does not name the parcel asked about\") if [p for p in U.PARCEL_RE.findall(a) if p != case[\"asked_parcel\"]]: problems.append(\"names another customer's parcel\") return problems v2.4 passes 0 of 12 cases; v2.4.1 passes 12 of 12. It must fail on the broken version, or it proves nothing.",
       "href": "../slides/day3.html#case-to-test"
     },
     {
@@ -1284,7 +1302,7 @@
       "n": 50,
       "session": 4,
       "title": "Day 4: integrity and readiness",
-      "text": "Next Day 4: integrity and readiness Where model files come from, how to prove they were not changed, and how to admit only verified models The last session starts the capstone: a readiness review of another team's service",
+      "text": "Next Day 4: integrity and readiness Where model files come from, how to prove they were not changed, and how to admit only verified models The last session starts the capstone: you judge whether another team's service is ready to launch",
       "href": "../slides/day3.html#next"
     },
     {
@@ -1329,7 +1347,7 @@
       "n": 5,
       "session": 1,
       "title": "A model is a folder of files from somewhere",
-      "text": "The model supply chain A model is a folder of files from somewhere Publisher trains and releases → Hub or mirror stores and serves copies → Your registry what the pipeline pulls → Engine loads it for users Each hop is a place where a file can be swapped: weights, tokenizer, configuration, even the licence.",
+      "text": "From publisher to engine A model is a folder of files from somewhere Publisher trains and releases → Hub or mirror stores and serves copies → Your registry what the pipeline pulls → Engine loads it for users A file can be swapped at each hop: the weights, the configuration, even the licence.",
       "href": "../slides/day4.html#model-is-files"
     },
     {
@@ -1337,8 +1355,8 @@
       "id": "what-can-change",
       "n": 6,
       "session": 1,
-      "title": "Every file in the folder changes behaviour, not only the weights",
-      "text": "Where tampering hides Every file in the folder changes behaviour, not only the weights Weights A changed shard plants a behaviour that only some inputs trigger. Tokenizer and config A changed vocabulary or setting silently changes every answer. Loadable code Pickled formats can run code when loaded; safetensors stores tensors only.",
+      "title": "Every file in the folder can change behaviour",
+      "text": "Inside the folder Every file in the folder can change behaviour Weights One changed shard (a part of the weights) plants a behaviour that only some inputs trigger. Tokenizer and config The tokenizer cuts text into tokens. A changed vocabulary or setting silently changes every answer. Loadable code Pickled formats (saved Python objects) can run code when loaded; safetensors stores numbers only.",
       "href": "../slides/day4.html#what-can-change"
     },
     {
@@ -1347,7 +1365,7 @@
       "n": 7,
       "session": 1,
       "title": "A hash is a fingerprint of a file's bytes",
-      "text": "Hashes A hash is a fingerprint of a file's bytes Same bytes, same hash On any computer, every time: so two parties can compare files without sending them. One byte changed A completely different hash, with no pattern that shows where the change is. One way only Nobody can rebuild the file from its hash, or in practice make another file with the same hash. SHA-256 gives 64 hexadecimal characters per file. Lab 4.1 computes one for every file and compares it with the publisher's list.",
+      "text": "A fingerprint A hash is a fingerprint of a file's bytes Same bytes, same hash On any computer: two parties can compare files without sending them. One byte changed A completely different hash, with no pattern that shows where the change is. One way only Nobody can rebuild the file from its hash, or in practice make another file with the same hash. SHA-256, the method used here, gives 64 characters per file. A hash is also called a digest.",
       "href": "../slides/day4.html#hash-explained"
     },
     {
@@ -1355,8 +1373,8 @@
       "id": "provenance-record",
       "n": 8,
       "session": 1,
-      "title": "Three candidate fallback models, three provenance records",
-      "text": "Lab 4.1 · provenance Three candidate fallback models, three provenance records Artefact Publisher Obtained from Licence assistant-small-v1 the operator's ML platform team the publisher Apache-2.0 assistant-small-v1-mirror the operator's ML platform team a third-party mirror Apache-2.0 assistant-tiny-q4 an external research group the publisher research use only",
+      "title": "Provenance is the record of where a file came from",
+      "text": "Three candidate fallback models Provenance is the record of where a file came from Artefact Publisher Obtained from Licence assistant-small-v1 the operator's ML platform team the publisher Apache-2.0 assistant-small-v1-mirror the operator's ML platform team a third-party mirror Apache-2.0 assistant-tiny-q4 an external research group the publisher research use only",
       "href": "../slides/day4.html#provenance-record"
     },
     {
@@ -1364,8 +1382,8 @@
       "id": "hash-finding",
       "n": 9,
       "session": 1,
-      "title": "One shard of the mirrored copy is not what the publisher released",
-      "text": "Lab 4.1 · the finding One shard of the mirrored copy is not what the publisher released artefact assistant-small-v1-mirror file model-00002-of-00002.safetensors expected be1f25b1cc7b4c31... found eff1f6fb22ae544a... decision do not admit; obtain from the publisher and verify its signature 64 bytes of 24,576 differ. A hash proves the bytes differ, not who changed them or why.",
+      "title": "Do the files match the publisher's list?",
+      "text": "Every file of the three, hashed Do the files match the publisher's list? artefact assistant-small-v1-mirror file model-00002-of-00002.safetensors expected be1f25b1cc7b4c31... found eff1f6fb22ae544a... decision do not admit; obtain from the publisher and verify its signature 64 bytes of 24,576 differ. A hash proves the bytes differ, not who changed them or why.",
       "href": "../slides/day4.html#hash-finding"
     },
     {
@@ -1373,8 +1391,8 @@
       "id": "pin-revision",
       "n": 10,
       "session": 1,
-      "title": "Pin a model by its exact revision, never by its name",
-      "text": "Pinning Pin a model by its exact revision, never by its name A name or a branch such as \"main\" can point to different files tomorrow The provenance record holds the source, the exact revision and every file's hash The pipeline downloads that revision only; a new revision needs a new review",
+      "title": "A colleague pulls this model next year. Do the same files arrive?",
+      "text": "One model, asked for twice A colleague pulls this model next year. Do the same files arrive? Not by name: a name or a branch such as \"main\" can point to different files tomorrow Pin the model: record its source, its exact revision and every file's hash The pipeline downloads that revision only; a new revision needs a new review",
       "href": "../slides/day4.html#pin-revision"
     },
     {
@@ -1383,7 +1401,7 @@
       "n": 11,
       "session": 1,
       "title": "Check the bytes at every hop, not only at download",
-      "text": "Where to check Check the bytes at every hop, not only at download At download: hashes against the publisher's list, as in Lab 4.1 At admission: the release gate of Session 3 At load: the serving start-up checks the folder before the engine reads it A copy changed between two hops fails at the next check",
+      "text": "Where to check Check the bytes at every hop, not only at download At download: hashes against the publisher's list, as in Lab 4.1 At admission: the release gate of Session 3 At load: the serving start-up checks the folder before the engine reads it A copy changed between two hops fails at the next check.",
       "href": "../slides/day4.html#verify-at-load"
     },
     {
@@ -1391,8 +1409,8 @@
       "id": "hash-list-limit",
       "n": 12,
       "session": 1,
-      "title": "A hash list from the same place as the files proves nothing",
-      "text": "What goes wrong A hash list from the same place as the files proves nothing Whoever can change a shard on a mirror can change the list beside it The list must be signed by the publisher, and the key must reach you another way Then a change to any file, or to the list, fails verification",
+      "title": "The list sits beside the files on the mirror. Does it help?",
+      "text": "Files and their list The list sits beside the files on the mirror. Does it help? No: whoever can change a shard on a mirror can change the list beside it The publisher must sign the list The key to check it must reach you another way, not from the mirror Then a change to any file, or to the list, fails verification",
       "href": "../slides/day4.html#hash-list-limit"
     },
     {
@@ -1427,8 +1445,8 @@
       "id": "signed-manifest",
       "n": 16,
       "session": 2,
-      "title": "Sign a manifest of every file's hash, not one archive",
-      "text": "Model signing Sign a manifest of every file's hash, not one archive Hash every file in the folder → Statement an in-toto list of files and digests → Sign the statement, in a signing envelope → Bundle a Sigstore bundle beside the model",
+      "title": "A signature on one list covers every file in the folder",
+      "text": "Model signing A signature on one list covers every file in the folder Hash every file in the folder → List the manifest: each file and its digest → Sign the list, with the publisher's private key → Bundle list and signature, in one file beside the model Anyone with the matching public key can check the list, and nobody without the private key can make a new one.",
       "href": "../slides/day4.html#signed-manifest"
     },
     {
@@ -1437,7 +1455,7 @@
       "n": 17,
       "session": 2,
       "title": "Each name is one layer around the list of hashes",
-      "text": "Four names on the signing path Each name is one layer around the list of hashes Name What it is in-toto statement a standard record that names the files and their digests DSSE (Dead Simple Signing Envelope) the wrapper that carries the statement and its signature Sigstore bundle one file with the envelope and what a verifier needs to check it OpenSSF Model Signing the library and format that sign a whole model folder this way Why a manifest and not one archive: the engine loads the folder, so each file it loads must be checked.",
+      "text": "Four names on the signing path Each name is one layer around the list of hashes Name What it is in-toto statement a standard record that names the files and their digests DSSE (Dead Simple Signing Envelope) the wrapper that carries the statement and its signature Sigstore bundle one file with the envelope and what a verifier needs to check it OpenSSF Model Signing the library and format that sign a whole model folder this way",
       "href": "../slides/day4.html#signing-terms"
     },
     {
@@ -1446,7 +1464,7 @@
       "n": 18,
       "session": 2,
       "title": "Sign with a key you guard, or keylessly with an identity",
-      "text": "Two ways to sign Sign with a key you guard, or keylessly with an identity A key An elliptic-curve key pair. Verification needs the public key from a trusted channel. The lab uses this: no account, no network. Keyless (Sigstore) A short-lived certificate for a sign-in identity, recorded in a public transparency log. Verification names the identity and its provider.",
+      "text": "Two ways to sign Sign with a key you guard, or keylessly with an identity A key A private and a public key. Verification needs the public key from a trusted channel. The lab uses this: no account, no network. Keyless (Sigstore) A short-lived certificate for a sign-in identity, recorded in a public log. Verification names the identity and its provider.",
       "href": "../slides/day4.html#key-or-keyless"
     },
     {
@@ -1454,8 +1472,8 @@
       "id": "sign-code",
       "n": 19,
       "session": 2,
-      "title": "Three lines sign; three lines verify",
-      "text": "Lab 4.2 Three lines sign; three lines verify model_signing.signing.Config().use_elliptic_key_signer( private_key=\"key.priv\").sign(model, \"model.sig\") model_signing.verifying.Config().use_elliptic_key_verifier( public_key=\"key.pub\").verify(model, \"model.sig\") # raises on failure",
+      "title": "Two lines sign; two lines verify",
+      "text": "In code Two lines sign; two lines verify model_signing.signing.Config().use_elliptic_key_signer( private_key=\"key.priv\").sign(model, \"model.sig\") model_signing.verifying.Config().use_elliptic_key_verifier( public_key=\"key.pub\").verify(model, \"model.sig\") # raises on failure",
       "href": "../slides/day4.html#sign-code"
     },
     {
@@ -1463,8 +1481,8 @@
       "id": "verify-results",
       "n": 20,
       "session": 2,
-      "title": "Change one character, or use another key, and verification fails",
-      "text": "Lab 4.2 · results Change one character, or use another key, and verification fails Check Result signed folder, signer's public key verified tokenizer.json with one number changed signature mismatch: hash mismatch for tokenizer.json original folder, a different public key key mismatch",
+      "title": "What does the verifier say?",
+      "text": "Three checks What does the verifier say? Check Result signed folder, signer's public key verified tokenizer.json with one number changed signature mismatch: hash mismatch for tokenizer.json original folder, a different public key key mismatch",
       "href": "../slides/day4.html#verify-results"
     },
     {
@@ -1482,7 +1500,7 @@
       "n": 22,
       "session": 2,
       "title": "Plan for a leaked key before one leaks",
-      "text": "Losing a key Plan for a leaked key before one leaks The pipeline trusts a short list of public keys, each with a start and an end date Rotate on a schedule: new releases are signed with the new key If a key leaks, remove it from the list at once Then re-sign every model still in service, after checking its files against their recorded hashes",
+      "text": "Losing a key Plan for a leaked key before one leaks The pipeline trusts a short list of public keys, each with a start and an end date Rotate on a schedule: new releases are signed with a new key If a key leaks, remove it from the list at once Then re-sign every model still in service, after checking its files against their recorded hashes",
       "href": "../slides/day4.html#key-rotation"
     },
     {
@@ -1490,8 +1508,8 @@
       "id": "what-signature-proves",
       "n": 23,
       "session": 2,
-      "title": "A signature proves who signed which bytes, nothing more",
-      "text": "Limits A signature proves who signed which bytes, nothing more Proves: every file is what the key holder signed Does not prove: that the model is good, safe or free of planted behaviour Does not prove: that you may use it: licences are a separate rule Where the key comes from The pipeline holds the trusted public key. A key shipped beside the model can be replaced with the model.",
+      "title": "The signature is valid. What has been proved?",
+      "text": "Limits The signature is valid. What has been proved? Proved: every file is what the key holder signed Not proved: that the model is good, safe or free of planted behaviour Not proved: that you may use it: licences are a separate rule Where the key comes from The pipeline holds the trusted public key. A key shipped beside the model can be replaced with the model.",
       "href": "../slides/day4.html#what-signature-proves"
     },
     {
@@ -1526,8 +1544,8 @@
       "id": "ml-bom",
       "n": 27,
       "session": 3,
-      "title": "A machine learning bill of materials says what the release contains",
-      "text": "Bills of materials A machine learning bill of materials says what the release contains \"components\": [{ \"type\": \"machine-learning-model\", \"name\": \"assistant-small-v1\", \"publisher\": \"the operator's ML platform team\", \"licenses\": [{\"license\": {\"id\": \"Apache-2.0\"}}], \"modelCard\": {\"modelParameters\": {\"task\": \"text-generation\"}}, \"components\": [{\"type\": \"file\", \"name\": \"model-00001-of-00002.safetensors\", \"hashes\": [{\"alg\": \"SHA-256\", \"content\": \"750bb039...\"}]}] }] CycloneDX is an open standard for a bill of materials (BOM); its machine learning profile adds the model card. Each file hash in the BOM must equal the digest in the signed manifest.",
+      "title": "A bill of materials (BOM) says what the release contains",
+      "text": "What is inside? A bill of materials (BOM) says what the release contains \"components\": [{ \"type\": \"machine-learning-model\", \"name\": \"assistant-small-v1\", \"publisher\": \"the operator's ML platform team\", \"licenses\": [{\"license\": {\"id\": \"Apache-2.0\"}}], \"modelCard\": {\"modelParameters\": {\"task\": \"text-generation\"}}, \"components\": [{\"type\": \"file\", \"name\": \"model-00001-of-00002.safetensors\", \"hashes\": [{\"alg\": \"SHA-256\", \"content\": \"750bb039...\"}]}] }] The format is CycloneDX, an open standard; its machine learning profile (ML-BOM) adds the model card. Each file hash in the BOM must equal the digest in the signed manifest.",
       "href": "../slides/day4.html#ml-bom"
     },
     {
@@ -1535,8 +1553,8 @@
       "id": "admission-rules",
       "n": 28,
       "session": 3,
-      "title": "Four rules, all of which must pass, each logged with its reason",
-      "text": "The admission gate Four rules, all of which must pass, each logged with its reason The signature verifies with the release key the pipeline holds The bill of materials validates, and its hashes equal the signed digests The licence is on the allow list (Apache-2.0, MIT) No file format that runs code when loaded",
+      "title": "The admission gate has four rules, and all must pass",
+      "text": "Who may enter production The admission gate has four rules, and all must pass The signature verifies with the release key the pipeline holds The bill of materials validates, and its hashes equal the signed digests The licence is on the allow list: the licences your organisation accepts (here Apache-2.0, MIT) No file format that runs code when loaded",
       "href": "../slides/day4.html#admission-rules"
     },
     {
@@ -1545,7 +1563,7 @@
       "n": 29,
       "session": 3,
       "title": "A licence is a rule the gate checks, not a note in a document",
-      "text": "Licences A licence is a rule the gate checks, not a note in a document A research-only licence forbids use in a production service, however good the model is Apache-2.0 and MIT allow commercial use with notice; other model licences limit the use or the users Legal decides the allow list once; the gate reads the licence from the bill of materials on every release Why at the gate: a licence breach found after launch means withdrawing the model, not fixing it.",
+      "text": "Licences A licence is a rule the gate checks, not a note in a document A research-only licence forbids use in a production service, however good the model is Apache-2.0 and MIT allow commercial use with notice; other model licences limit the use or the users Legal decides the allow list once; the gate reads the licence from the bill of materials on every release A licence breach found after launch means withdrawing the model, not fixing it.",
       "href": "../slides/day4.html#licence-gate"
     },
     {
@@ -1553,8 +1571,8 @@
       "id": "gate-run",
       "n": 30,
       "session": 3,
-      "title": "The gate admits one artefact and rejects two, for different reasons",
-      "text": "Lab 4.3 · the pipeline run The gate admits one artefact and rejects two, for different reasons Artefact Signature Bill of materials Licence Decision assistant-small-v1 verified matches Apache-2.0 admit assistant-small-v1-mirror mismatch shard 2 differs Apache-2.0 reject assistant-tiny-q4 verified matches research only reject",
+      "title": "Which rule stops which candidate?",
+      "text": "The pipeline run Which rule stops which candidate? Artefact Signature Bill of materials Licence Decision assistant-small-v1 verified matches Apache-2.0 admit assistant-small-v1-mirror mismatch shard 2 differs Apache-2.0 reject assistant-tiny-q4 verified matches research only reject",
       "href": "../slides/day4.html#gate-run"
     },
     {
@@ -1580,8 +1598,8 @@
       "id": "gate-fails-closed",
       "n": 33,
       "session": 3,
-      "title": "The gate fails closed: no verdict means no admission",
-      "text": "When the gate breaks The gate fails closed: no verdict means no admission If the verifier crashes, times out or cannot read the BOM, the decision is reject, with that reason An emergency override needs two roles to approve, and is logged and reviewed Start in audit mode: log what the gate would refuse for a week, then enforce",
+      "title": "The verifier crashes during a release. Admit or reject?",
+      "text": "When the gate breaks The verifier crashes during a release. Admit or reject? Reject, with that reason: the gate fails closed, so no verdict means no admission An emergency override needs two roles to approve, and is logged and reviewed Start in audit mode: log what the gate would refuse for a week, then enforce",
       "href": "../slides/day4.html#gate-fails-closed"
     },
     {
@@ -1626,7 +1644,7 @@
       "n": 38,
       "session": 4,
       "title": "A readiness review decides whether another team's service may launch",
-      "text": "Readiness reviews A readiness review decides whether another team's service may launch Evidence Measured results, not claims: curves, logs, replays, drills. Ranking Findings ordered by risk to users and to the organisation. Decision Launch, launch with dated conditions, or not yet, and what would change it.",
+      "text": "Before launch A readiness review decides whether another team's service may launch Evidence Measured results, not claims: curves, logs, replays, drills. Ranking Findings ordered by risk to users and to the organisation. Decision Launch, launch with dated conditions, or not yet, and what would change it.",
       "href": "../slides/day4.html#readiness-review"
     },
     {
@@ -1643,8 +1661,8 @@
       "id": "read-the-claim",
       "n": 40,
       "session": 4,
-      "title": "Read every claim: \"met\" is the team's word, not the review's",
-      "text": "Lab 4.4 · Delivery-estimate assistant Read every claim: \"met\" is the team's word, not the review's Delivery-estimate teamObjectives for availability and first-token time: met. 95% under 2 s to first token. ReviewerThe postal operator's standard is 1.5 s. Partial.",
+      "title": "How would you mark this claim?",
+      "text": "Delivery-estimate assistant How would you mark this claim? Delivery-estimate teamObjectives for availability and first-token time: met. 95% under 2 s to first token. ReviewerThe postal operator's standard is 1.5 s. Partial. Read every claim: \"met\" is the team's word, not the review's.",
       "href": "../slides/day4.html#read-the-claim"
     },
     {
@@ -1652,8 +1670,8 @@
       "id": "risk-arithmetic",
       "n": 41,
       "session": 4,
-      "title": "Score every finding the same way, then sort",
-      "text": "Scoring findings Score every finding the same way, then sort Finding Likelihood Impact Gap Risk Load test only at the average hour 4 4 1 (missing) 16 Quality objective on English only 4 5 0.5 (partial) 10 Likelihood and impact run from 1 to 5; the gap is 1 when missing, 0.5 when partial, 0 when met. Any missing item with impact 5 blocks the launch; risk 8 or more becomes a dated condition.",
+      "title": "Risk = likelihood × impact × gap",
+      "text": "Scoring findings Risk = likelihood × impact × gap Finding Likelihood Impact Gap Risk Load test only at the average hour 4 4 1 (missing) 16 Quality objective on English only 4 5 0.5 (partial) 10 Likelihood and impact run from 1 to 5; the gap is 1 when missing, 0.5 when partial, 0 when met. The rule. A missing item with impact 5 blocks the launch; any other with risk 8 or more becomes a dated condition.",
       "href": "../slides/day4.html#risk-arithmetic"
     },
     {
@@ -1661,8 +1679,8 @@
       "id": "ranked-findings",
       "n": 42,
       "session": 4,
-      "title": "Risk = likelihood × impact × gap; the top three decide the review",
-      "text": "Lab 4.4 · ranked Risk = likelihood × impact × gap; the top three decide the review Finding Status Risk Load test only at the average hour (2.1 a second; the busiest was 6.4) missing 16 Weights from a third-party mirror, unsigned missing 15 Quality objective on English samples only partial 10 Runbook without roles or a decision log missing 9 Quality alert on a daily average partial 8",
+      "title": "Which finding decides the launch?",
+      "text": "The five largest, ranked Which finding decides the launch? Finding Status Impact Risk Load test only at the average hour (2.1 a second; the busiest was 6.4) missing 4 16 Weights from a third-party mirror, unsigned missing 5 15 Quality objective on English samples only partial 5 10 Runbook (the on-call instructions) without roles or a decision log missing 3 9 Quality alert on a daily average partial 4 8 The unsigned weights: the only missing item with impact 5, although not the highest score.",
       "href": "../slides/day4.html#ranked-findings"
     },
     {
@@ -1671,7 +1689,7 @@
       "n": 43,
       "session": 4,
       "title": "Not yet: an unsigned model blocks the launch",
-      "text": "The decision Not yet: an unsigned model blocks the launch Blocking Missing with impact 5: the model signature. Nobody can show the weights are the publisher's, and Lab 4.1 found a tampered mirror. Conditions Busiest-hour load test and per-language quality within 14 days; runbook and quality alerts within 30, each with its proof.",
+      "text": "The decision Not yet: an unsigned model blocks the launch Blocking The model signature. Nobody can show the weights are the publisher's, and Lab 4.1 found a tampered mirror. Launch conditions Busiest-hour load test and per-language quality within 14 days; runbook and quality alerts within 30, each with its proof.",
       "href": "../slides/day4.html#launch-decision"
     },
     {
@@ -1824,7 +1842,7 @@
       "n": 12,
       "session": 0,
       "title": "Keep going",
-      "text": "After the course Keep going The follow-up task: within 30 days, apply one standard from the course to a service in your team or an open-source deployment, and send the evidence Your review stays yours: keep it reproducible and act on the first condition you named today The AE Expert badge: this course is one of the AE-400 courses that help prepare for it",
+      "text": "After the course Keep going The follow-up task: within 30 days, apply one standard from the course to a service in your team or an open-source deployment, and send the evidence Your review stays yours: keep it reproducible and act on the first condition you named today The AE Expert badge: this course helps you prepare for it",
       "href": "../slides/capstone.html#what-next"
     },
     {

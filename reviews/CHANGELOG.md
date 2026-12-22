@@ -2,7 +2,7 @@
 
 ## 2027.6.0 (2026-12-22)
 
-One approved point: the admission policy for the cluster uses the format that Kyverno enforces today. No lab result, checkpoint or answer key changed.
+One change: the admission policy for the cluster uses the format that Kyverno enforces today. No lab result, checkpoint or answer key changed.
 
 - `labs/release/kyverno-model-admission.yaml` is now a ValidatingPolicy (`policies.kyverno.io/v1`, action Deny). It holds the same three rules: a verified signature, a bill of materials, an allowed licence. The old file was a ClusterPolicy, which Kyverno 1.20 and later do not enforce.
 - Day 4: the slide `cluster-admission` shows the new form. Its notes, and those of `gate-fails-closed`, warn that copied examples of the old kind protect nothing.

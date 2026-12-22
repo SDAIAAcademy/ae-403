@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.5.0"
+version: "2027.6.0"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -1986,13 +1986,15 @@ A licence breach found after launch means withdrawing the model, not fixing it.
 
 ```
 # file: release/kyverno-model-admission.yaml
-validate:
-  failureAction: Enforce
-  pattern:
-    metadata:
-      annotations:
-        models.example/signature: "verified"
-        models.example/licence: "Apache-2.0 | MIT"
+kind: ValidatingPolicy
+spec:
+  validationActions: [Deny]
+  validations:
+  - expression: >-
+      has(object.metadata.annotations) &&
+      "models.example/signature" in object.metadata.annotations &&
+      object.metadata.annotations["models.example/signature"] == "verified"
+  # the same form for the bill of materials and the licence
 ```
 
 #### [day4#bom-with-release] Keep the bill of materials with the release record

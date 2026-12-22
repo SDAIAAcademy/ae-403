@@ -2,16 +2,16 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T13:34:36Z",
-    "version": "2027.5.0",
-    "commit": "7e2bb75"
+    "at": "2026-12-22T13:30:08Z",
+    "version": "2027.6.0",
+    "commit": "fcd312e"
   },
   "lang": "en",
   "dir": "ltr",
   "totals": {
     "decks": 5,
     "slides": 205,
-    "words": 13076,
+    "words": 13094,
     "notes": 185,
     "notes_ratio": 0.9,
     "activities": 19,
@@ -674,7 +674,7 @@
       "label": "Day 4",
       "title": "Integrity and readiness",
       "slides": 48,
-      "words": 2875,
+      "words": 2893,
       "notes": 43,
       "notes_ratio": 0.9,
       "activities": 5,
@@ -796,7 +796,7 @@
           "label": "Session 3",
           "title": "Bills of materials and admission",
           "slides": 11,
-          "words": 620,
+          "words": 638,
           "notes": 10,
           "notes_ratio": 0.91,
           "activities": 1,

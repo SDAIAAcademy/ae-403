@@ -2,29 +2,39 @@
 # The release gate verifies the signature, the bill of materials and the licence, then writes
 # its verdict into the inference pod's annotations; the cluster refuses any pod without them.
 # The labs run the gate itself in Python.
-# ClusterPolicy works up to Kyverno 1.19. Kyverno 1.20 and later do not enforce it: write the same
-# rule as a ValidatingPolicy (policies.kyverno.io/v1) there.
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+# This is a ValidatingPolicy. The older kind, ClusterPolicy (kyverno.io/v1), is no longer enforced from
+# Kyverno 1.20 on: a cluster that still holds only the old kind is not protected.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
 metadata:
   name: assistant-model-admission
 spec:
-  background: false
-  rules:
-    - name: require-admitted-model
-      match:
-        any:
-          - resources:
-              kinds:
-                - Pod
-              namespaces:
-                - assistant
-      validate:
-        failureAction: Enforce
-        message: "Model artefacts must pass the release gate: verified signature, bill of materials and an allowed licence."
-        pattern:
-          metadata:
-            annotations:
-              models.example/signature: "verified"
-              models.example/bom: "?*"
-              models.example/licence: "Apache-2.0 | MIT"
+  validationActions: [Deny]
+  evaluation:
+    background:
+      enabled: false
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: assistant
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - message: "The release gate must have verified the model's signature."
+      expression: >-
+        has(object.metadata.annotations) &&
+        "models.example/signature" in object.metadata.annotations &&
+        object.metadata.annotations["models.example/signature"] == "verified"
+    - message: "The model must have a bill of materials from the release gate."
+      expression: >-
+        has(object.metadata.annotations) &&
+        "models.example/bom" in object.metadata.annotations &&
+        object.metadata.annotations["models.example/bom"] != ""
+    - message: "The model's licence must be on the allow list: Apache-2.0 or MIT."
+      expression: >-
+        has(object.metadata.annotations) &&
+        "models.example/licence" in object.metadata.annotations &&
+        object.metadata.annotations["models.example/licence"] in ["Apache-2.0", "MIT"]

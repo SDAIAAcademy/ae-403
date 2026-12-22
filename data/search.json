@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T13:34:36Z",
-    "version": "2027.5.0",
-    "commit": "7e2bb75"
+    "at": "2026-12-22T13:30:08Z",
+    "version": "2027.6.0",
+    "commit": "fcd312e"
   },
   "lang": "en",
   "dir": "ltr",
@@ -1581,7 +1581,7 @@
       "n": 31,
       "session": 3,
       "title": "The cluster refuses any pod the gate did not admit",
-      "text": "In the cluster The cluster refuses any pod the gate did not admit validate: failureAction: Enforce pattern: metadata: annotations: models.example/signature: \"verified\" models.example/licence: \"Apache-2.0 | MIT\"",
+      "text": "In the cluster The cluster refuses any pod the gate did not admit kind: ValidatingPolicy spec: validationActions: [Deny] validations: - expression: >- has(object.metadata.annotations) && \"models.example/signature\" in object.metadata.annotations && object.metadata.annotations[\"models.example/signature\"] == \"verified\" # the same form for the bill of materials and the licence",
       "href": "../slides/day4.html#cluster-admission"
     },
     {

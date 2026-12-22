@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.5.0"
+version: "2027.6.0"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-403/index.html"
@@ -204,7 +204,7 @@ A production readiness review of a peer's or a supplied AI service, covering obj
 - [OpenSSF Model Signing (sigstore/model-transparency)](https://github.com/sigstore/model-transparency)
 - [CycloneDX: Machine Learning Bill of Materials (ML-BOM)](https://cyclonedx.org/capabilities/mlbom/)
 - [CycloneDX specification overview](https://cyclonedx.org/specification/overview/)
-- [Kyverno: validate rules](https://kyverno.io/docs/policy-types/cluster-policy/validate/)
+- [Kyverno: ValidatingPolicy](https://kyverno.io/docs/policy-types/validating-policy/)
 - [Kyverno 1.20 release announcement (end of ClusterPolicy)](https://kyverno.io/blog/2026/11/12/announcing-kyverno-release-1.20)
 
 ### National references
@@ -219,4 +219,4 @@ A production readiness review of a peer's or a supplied AI service, covering obj
 
 SDAIA Academy · AI Engineering Track · Reliability Engineering for AI Services
 
-Course version 2027.5.0 · engine 1.1.2 · built 2026-12-20 · commit 7e2bb75
+Course version 2027.6.0 · engine 1.1.2 · built 2026-12-22 · commit fcd312e

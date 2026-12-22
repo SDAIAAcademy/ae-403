@@ -3,7 +3,7 @@
   "engine": "1",
   "id": "ae-403",
   "code": "AE-403",
-  "version": "2027.5.0",
+  "version": "2027.6.0",
   "lang": "en",
   "title": {
     "en": "Reliability Engineering for AI Services",
@@ -935,8 +935,8 @@
           "url": "https://cyclonedx.org/specification/overview/"
         },
         {
-          "title": "Kyverno: validate rules",
-          "url": "https://kyverno.io/docs/policy-types/cluster-policy/validate/"
+          "title": "Kyverno: ValidatingPolicy",
+          "url": "https://kyverno.io/docs/policy-types/validating-policy/"
         },
         {
           "title": "Kyverno 1.20 release announcement (end of ClusterPolicy)",

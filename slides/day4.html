@@ -321,14 +321,16 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
 <section class="slide" id="cluster-admission" data-lo="LO5">
   <div class="kicker">In the cluster</div>
   <h2>The cluster refuses any pod the gate did not admit</h2>
-  <pre class="code s" data-file="release/kyverno-model-admission.yaml"><code>validate:
-  failureAction: Enforce
-  pattern:
-    metadata:
-      annotations:
-        models.example/signature: "verified"
-        models.example/licence: "Apache-2.0 | MIT"</code></pre>
-  <aside class="notes"><p>No presses. A pod is the unit the cluster starts; an annotation is a label on it. Ask: "This rule trusts two labels. How would you get a bad model past it?" Write the labels yourself: so who may write them is itself a control to review.</p><p>Kyverno is one example of an admission controller; this policy is a ClusterPolicy, with failureAction set per validate rule. Kyverno runs that kind up to version 1.19. From 1.20 it no longer enforces it, and the same rule is written as a ValidatingPolicy: check the version of your cluster first.</p><p>Sources: Kyverno documentation, Validate Rules; Kyverno 1.20 release announcement.</p></aside>
+  <pre class="code s" data-file="release/kyverno-model-admission.yaml"><code>kind: ValidatingPolicy
+spec:
+  validationActions: [Deny]
+  validations:
+  - expression: &gt;-
+      has(object.metadata.annotations) &amp;&amp;
+      "models.example/signature" in object.metadata.annotations &amp;&amp;
+      object.metadata.annotations["models.example/signature"] == "verified"
+  # the same form for the bill of materials and the licence</code></pre>
+  <aside class="notes"><p>No presses. A pod is the unit the cluster starts; an annotation is a label on it. Ask: "This rule trusts labels. How would you get a bad model past it?" Write the labels yourself: so who may write them is itself a control to review.</p><p>Kyverno is one example of an admission controller; this policy is a ValidatingPolicy. Many examples online still show the older kind, ClusterPolicy. Kyverno 1.20 and later do not enforce it, so a copied one protects nothing: check your cluster's version and policies.</p><p>Sources: Kyverno documentation, ValidatingPolicy; Kyverno 1.20 release announcement.</p></aside>
 </section>
 
 <section class="slide" id="bom-with-release" data-lo="LO5">
@@ -350,7 +352,7 @@ model_signing.verifying.Config().use_elliptic_key_verifier(
     <li class="frag">An emergency override needs two roles to approve, and is logged and reviewed</li>
     <li class="frag">Start in <dfn>audit mode</dfn>: log what the gate would refuse for a week, then enforce</li>
   </ul>
-  <aside class="notes"><p>Take a vote on the heading. Press 1: reject; the same when the verifier times out or cannot read the BOM. Ask: "And when the release is the fix for a running incident?" Press 2: an override, by two roles. Ask: "How do you switch on such a strict gate without stopping every team on day one?" Press 3.</p><p>A Kyverno ClusterPolicy names the two settings Audit and Enforce (a ValidatingPolicy says Audit and Deny): Audit reports a violation and lets the resource through; Enforce blocks it. A week in Audit shows what Enforce would have broken.</p><p>An override that nobody reviews becomes the normal path. Count overrides in the monthly service review.</p></aside>
+  <aside class="notes"><p>Take a vote on the heading. Press 1: reject; the same when the verifier times out or cannot read the BOM. Ask: "And when the release is the fix for a running incident?" Press 2: an override, by two roles. Ask: "How do you switch on such a strict gate without stopping every team on day one?" Press 3.</p><p>A Kyverno ValidatingPolicy names the two settings Audit and Deny: Audit reports a violation and lets the resource through; Deny blocks it. A week in Audit shows what Deny would have broken.</p><p>An override that nobody reviews becomes the normal path. Count overrides in the monthly service review.</p></aside>
 </section>
 
 <section class="slide" id="classification-note" data-lo="LO5">

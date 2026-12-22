@@ -142,7 +142,7 @@ Each line is a capability; the examples are interchangeable.
 - [OpenSSF Model Signing (sigstore/model-transparency)](https://github.com/sigstore/model-transparency)
 - [CycloneDX: Machine Learning Bill of Materials (ML-BOM)](https://cyclonedx.org/capabilities/mlbom/)
 - [CycloneDX specification overview](https://cyclonedx.org/specification/overview/)
-- [Kyverno: validate rules](https://kyverno.io/docs/policy-types/cluster-policy/validate/)
+- [Kyverno: ValidatingPolicy](https://kyverno.io/docs/policy-types/validating-policy/)
 - [Kyverno 1.20 release announcement (end of ClusterPolicy)](https://kyverno.io/blog/2026/11/12/announcing-kyverno-release-1.20)
 
 ### National references

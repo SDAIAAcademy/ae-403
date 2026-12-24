@@ -5,6 +5,7 @@
 No outcome, slide id, lab, data or question changed.
 
 - Capstone: the last slide names the AI Engineering badge's Expert level, and the notes no longer use the badge's level for the defence.
+- Notes: the deadline of the follow-up task is the one on the slide, and the note on the capacity standard (Day 2) no longer speaks of an expert.
 
 ## 2027.6.1 (2026-12-24)
 

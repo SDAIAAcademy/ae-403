@@ -1,5 +1,11 @@
 # Changes
 
+## 2027.6.2 (2026-12-24)
+
+No outcome, slide id, lab, data or question changed.
+
+- Capstone: the last slide names the AI Engineering badge's Expert level, and the notes no longer use the badge's level for the defence.
+
 ## 2027.6.1 (2026-12-24)
 
 No slide face, lab, data, outcome or question changed.

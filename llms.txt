@@ -1,6 +1,6 @@
 # Reliability Engineering for AI Services
 
-> Set, measure and defend the reliability standards of an AI service: objectives and error budgets, capacity that survives a lost zone, degraded modes, incidents, release policy and verified models. SDAIA Academy course AE-403, version 2027.6.0, in English.
+> Set, measure and defend the reliability standards of an AI service: objectives and error budgets, capacity that survives a lost zone, degraded modes, incidents, release policy and verified models. SDAIA Academy course AE-403, version 2027.6.1, in English.
 
 Each slide is a heading such as "#### [day1#slide-id] Title": cite slides by that id, and each citation is a link (slides/day1.html#slide-id). These files are what a trainee sees: no speaker notes and no answer keys.
 

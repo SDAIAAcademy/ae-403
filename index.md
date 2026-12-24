@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.6.0"
+version: "2027.6.1"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-403/index.html"
@@ -17,7 +17,7 @@ Set, measure and defend the reliability standards of an AI service: objectives a
 
 Participants set and defend reliability standards for AI services that other teams build. For a fictional postal and parcels operator running a bilingual tracking assistant on a self-hosted open-weight model with retrieval, they write service level objectives for availability, latency and answer quality, size and spread capacity so that the objectives survive the loss of a zone, set admission limits and shedding priorities, design and chaos-test degradation paths, lead incident drills and blameless reviews, decide releases from the remaining error budget, and admit models only after verifying signatures and bills of materials.
 
-**Who it is for:** Specialists. Engineers who have completed the level 300 core or can show equivalent work: a production AI system they built, operated and can defend.
+**Who it is for:** Practitioners. Engineers who have completed the level 300 core or can show equivalent work: a production AI system they built, operated and can defend.
 
 **Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
 
@@ -219,4 +219,4 @@ A production readiness review of a peer's or a supplied AI service, covering obj
 
 SDAIA Academy · AI Engineering Track · Reliability Engineering for AI Services
 
-Course version 2027.6.0 · engine 1.1.2 · built 2026-12-22 · commit fcd312e
+Course version 2027.6.1 · engine 1.1.2 · built 2026-12-24 · commit ab34bcb

@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.6.1"
+version: "2027.6.2"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -2286,7 +2286,7 @@ Rehearse once, record a backup, open your service or the simulator on this scree
 
 - **The follow-up task:** within 30 days, apply one standard from the course to a service in your team or an open-source deployment, and send the evidence
 - **Your review stays yours:** keep it reproducible and act on the first condition you named today
-- **The AE Expert badge:** this course helps you prepare for it
+- **The AI Engineering badge:** this course helps you prepare for the badge's Expert level
 
 #### [capstone#thanks] Thank you
 

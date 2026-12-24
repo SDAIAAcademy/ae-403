@@ -1,7 +1,7 @@
 ---
 course: "Reliability Engineering for AI Services"
 code: "AE-403"
-version: "2027.6.1"
+version: "2027.6.2"
 deck: "day2"
 day: 2
 language: "en"

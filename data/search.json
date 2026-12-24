@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-24T03:13:34Z",
-    "version": "2027.6.1",
-    "commit": "ab34bcb"
+    "at": "2026-12-24T07:39:54Z",
+    "version": "2027.6.2",
+    "commit": "935f8d0"
   },
   "lang": "en",
   "dir": "ltr",
@@ -1842,7 +1842,7 @@
       "n": 12,
       "session": 0,
       "title": "Keep going",
-      "text": "After the course Keep going The follow-up task: within 30 days, apply one standard from the course to a service in your team or an open-source deployment, and send the evidence Your review stays yours: keep it reproducible and act on the first condition you named today The AE Expert badge: this course helps you prepare for it",
+      "text": "After the course Keep going The follow-up task: within 30 days, apply one standard from the course to a service in your team or an open-source deployment, and send the evidence Your review stays yours: keep it reproducible and act on the first condition you named today The AI Engineering badge: this course helps you prepare for the badge's Expert level",
       "href": "../slides/capstone.html#what-next"
     },
     {

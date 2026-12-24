@@ -2,16 +2,16 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-24T03:13:34Z",
-    "version": "2027.6.1",
-    "commit": "ab34bcb"
+    "at": "2026-12-24T07:39:54Z",
+    "version": "2027.6.2",
+    "commit": "935f8d0"
   },
   "lang": "en",
   "dir": "ltr",
   "totals": {
     "decks": 5,
     "slides": 205,
-    "words": 13094,
+    "words": 13097,
     "notes": 185,
     "notes_ratio": 0.9,
     "activities": 19,
@@ -881,7 +881,7 @@
       "label": "Capstone",
       "title": "Readiness review defences",
       "slides": 13,
-      "words": 587,
+      "words": 590,
       "notes": 13,
       "notes_ratio": 1,
       "activities": 0,
